@@ -8,7 +8,7 @@ import { PortalActionButton } from '../../components/portal/layout/PortalPageToo
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, offerStatus } from '../../portal/format'
+import { dateTime, offerStatus, priceRuleError } from '../../portal/format'
 import { useCatalogReference, useOffer, useOfferMutations } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -330,7 +330,11 @@ export default function PortalOfferDetailPage() {
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <PortalField label="Preço por mês (R$)">
+              <PortalField
+                label="Preço por mês (R$)"
+                hint="Regra comercial: preço inteiro terminado em 7 (ex.: 297)."
+                error={priceRuleError(terms.price, terms.onRequest)}
+              >
                 <PortalInput
                   inputMode="decimal"
                   value={terms.price}
