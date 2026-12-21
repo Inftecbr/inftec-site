@@ -1,0 +1,40 @@
+/**
+ * Tipos do back-office gerados do OpenAPI "inftec-portal" do core.
+ * Regenerar: npm run generate:portal-types (usa openapi/inftec-portal.swagger.json).
+ */
+import type { components } from '../../types/portal/openapi'
+
+type Schemas = components['schemas']
+
+export type BackofficeMe = Schemas['BackofficeMeDto']
+export type BackofficeOverview = Schemas['BackofficeOverviewDto']
+export type BackofficeHealth = Schemas['BackofficeHealthDto']
+export type TeamMember = Schemas['BackofficeTeamMember']
+
+export type TenantPage = Schemas['TenantCommercialOverviewPage']
+export type TenantItem = Schemas['TenantCommercialOverviewItem']
+export type TenantDetail = Schemas['TenantCommercialDetail']
+export type TenantAction = Schemas['BackofficeAction']
+export type TenantLifecycleResult = Schemas['TenantLifecycleResultDto']
+export type ActivatePlanResult = Schemas['ActivateCommercialPlanResult']
+export type CourtesyStatus = Schemas['CourtesyStatusDto']
+export type CourtesyGrant = Schemas['CourtesyGrantDto']
+
+export type InvoicePage = Schemas['BackofficeInvoicePageDto']
+export type InvoiceRow = Schemas['BackofficeInvoiceDto']
+export type InvoiceTotals = Schemas['InvoiceTotals']
+export type Invoice = Schemas['Invoice']
+
+export type Offer = Schemas['OfferDto']
+export type OfferVersion = Schemas['OfferVersionDto']
+export type OfferQuota = Schemas['OfferQuotaDto']
+export type OfferTermsRequest = Schemas['OfferTermsRequest']
+export type CreateOfferRequest = Schemas['CreateOfferRequest']
+export type UpdateOfferPresentationRequest = Schemas['UpdateOfferPresentationRequest']
+export type ShowcaseItem = Schemas['ShowcaseItemRequest']
+export type CatalogModule = Schemas['CatalogModuleDto']
+export type CatalogProduct = Schemas['CatalogProductDto']
+export type QuotaType = Schemas['QuotaTypeDto']
+
+export type InvoiceSituation = 'pending' | 'overdue' | 'paid' | 'cancelled'
+export type TenantStatusFilter = 'trial' | 'active' | 'suspended' | 'expired'

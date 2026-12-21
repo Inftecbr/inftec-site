@@ -6,13 +6,13 @@ import ProtectedRoute from '../components/auth/ProtectedRoute'
 // the public site never download it.
 const PortalLayout = lazy(() => import('../pages/portal/PortalLayout'))
 const PortalDashboardPage = lazy(() => import('../pages/portal/PortalDashboardPage'))
-const PortalUsersPage = lazy(() => import('../pages/portal/PortalUsersPage'))
 const PortalTenantsPage = lazy(() => import('../pages/portal/PortalTenantsPage'))
 const PortalTenantDetailPage = lazy(() => import('../pages/portal/PortalTenantDetailPage'))
-const PortalPlansPage = lazy(() => import('../pages/portal/PortalPlansPage'))
-const PortalFeaturesPage = lazy(() => import('../pages/portal/PortalFeaturesPage'))
+const PortalOffersPage = lazy(() => import('../pages/portal/PortalOffersPage'))
+const PortalOfferDetailPage = lazy(() => import('../pages/portal/PortalOfferDetailPage'))
+const PortalModulesPage = lazy(() => import('../pages/portal/PortalModulesPage'))
 const PortalBillingPage = lazy(() => import('../pages/portal/PortalBillingPage'))
-const PortalIntegrationsPage = lazy(() => import('../pages/portal/PortalIntegrationsPage'))
+const PortalTeamPage = lazy(() => import('../pages/portal/PortalTeamPage'))
 const PortalDiagnosticsPage = lazy(() => import('../pages/portal/PortalDiagnosticsPage'))
 const PortalSettingsPage = lazy(() => import('../pages/portal/PortalSettingsPage'))
 
@@ -31,16 +31,21 @@ export function portalRoutes() {
         <Route element={onDemand(<PortalLayout />)}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={onDemand(<PortalDashboardPage />)} />
-          <Route path="users" element={onDemand(<PortalUsersPage />)} />
           <Route path="tenants" element={onDemand(<PortalTenantsPage />)} />
           <Route path="tenants/:tenantId" element={onDemand(<PortalTenantDetailPage />)} />
-          <Route path="plans" element={onDemand(<PortalPlansPage />)} />
-          <Route path="features" element={onDemand(<PortalFeaturesPage />)} />
+          <Route path="offers" element={onDemand(<PortalOffersPage />)} />
+          <Route path="offers/:offerId" element={onDemand(<PortalOfferDetailPage />)} />
+          <Route path="modules" element={onDemand(<PortalModulesPage />)} />
           <Route path="billing" element={onDemand(<PortalBillingPage />)} />
-          <Route path="subscriptions" element={<Navigate to="/app/tenants" replace />} />
-          <Route path="integrations" element={onDemand(<PortalIntegrationsPage />)} />
+          <Route path="team" element={onDemand(<PortalTeamPage />)} />
           <Route path="diagnostics" element={onDemand(<PortalDiagnosticsPage />)} />
           <Route path="settings" element={onDemand(<PortalSettingsPage />)} />
+          {/* Endereços antigos */}
+          <Route path="plans" element={<Navigate to="/app/offers" replace />} />
+          <Route path="features" element={<Navigate to="/app/modules" replace />} />
+          <Route path="users" element={<Navigate to="/app/team" replace />} />
+          <Route path="subscriptions" element={<Navigate to="/app/tenants" replace />} />
+          <Route path="integrations" element={<Navigate to="/app/diagnostics" replace />} />
         </Route>
       </Route>
     </>

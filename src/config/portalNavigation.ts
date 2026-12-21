@@ -16,33 +16,30 @@ export const PORTAL_NAV_GROUPS: PortalNavGroup[] = [
   {
     id: 'overview',
     label: 'Visão geral',
-    items: [{ to: '/app/dashboard', label: 'Dashboard', shortLabel: 'Home' }],
+    items: [{ to: '/app/dashboard', label: 'Painel', shortLabel: 'Home' }],
   },
   {
     id: 'clients',
-    label: 'Clientes & Acesso',
-    items: [
-      { to: '/app/tenants', label: 'Tenants', shortLabel: 'Tnt' },
-      { to: '/app/users', label: 'Usuários', shortLabel: 'Usr' },
-    ],
+    label: 'Clientes',
+    items: [{ to: '/app/tenants', label: 'Clientes', shortLabel: 'Cli' }],
   },
   {
     id: 'catalog',
     label: 'Catálogo',
     items: [
-      { to: '/app/plans', label: 'Planos', shortLabel: 'Pln' },
-      { to: '/app/features', label: 'Features', shortLabel: 'Ftr' },
+      { to: '/app/offers', label: 'Ofertas', shortLabel: 'Ofe' },
+      { to: '/app/modules', label: 'Módulos', shortLabel: 'Mód' },
     ],
   },
   {
     id: 'finance',
     label: 'Financeiro',
-    items: [{ to: '/app/billing', label: 'Billing', shortLabel: 'Bill' }],
+    items: [{ to: '/app/billing', label: 'Cobrança', shortLabel: 'Cob' }],
   },
   {
-    id: 'platform',
-    label: 'Plataforma',
-    items: [{ to: '/app/integrations', label: 'Integrações', shortLabel: 'Int' }],
+    id: 'team',
+    label: 'Acesso',
+    items: [{ to: '/app/team', label: 'Equipe INFTEC', shortLabel: 'Eqp' }],
   },
   {
     id: 'system',
@@ -59,48 +56,37 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = PORTAL_NAV_GROUPS.flatMap((g) =
 /** Rotas registradas no router — detalhe/redirects não entram no menu principal. */
 export const PORTAL_APP_ROUTES = [
   '/app/dashboard',
-  '/app/users',
   '/app/tenants',
-  '/app/plans',
-  '/app/features',
+  '/app/tenants/:tenantId',
+  '/app/offers',
+  '/app/offers/:offerId',
+  '/app/modules',
   '/app/billing',
-  '/app/integrations',
+  '/app/team',
   '/app/diagnostics',
   '/app/settings',
-  '/app/tenants/:tenantId',
-  '/app/subscriptions',
 ] as const
 
 export const PORTAL_MODULES = [
   {
-    title: 'Tenants',
-    description: 'Hub operacional — plano, assinatura e billing por cliente.',
+    title: 'Clientes',
+    description: 'Situação comercial de cada cliente, oferta, faturas e suspensão com motivo.',
     to: '/app/tenants',
   },
   {
-    title: 'Planos',
-    description: 'Catálogo comercial e capabilities por plano.',
-    to: '/app/plans',
+    title: 'Ofertas',
+    description: 'Catálogo do SaleFast: preço, trial, módulos e cotas, com versões e publicação.',
+    to: '/app/offers',
   },
   {
-    title: 'Features',
-    description: 'Capabilities vinculadas aos planos.',
-    to: '/app/features',
-  },
-  {
-    title: 'Billing',
-    description: 'Visão global de faturas e histórico financeiro.',
+    title: 'Cobrança',
+    description: 'Faturas de todos os clientes, com situação e totais.',
     to: '/app/billing',
   },
   {
-    title: 'Usuários',
-    description: 'Contas, status e bloqueios da plataforma.',
-    to: '/app/users',
-  },
-  {
-    title: 'Integrações',
-    description: 'Conectores e Meta Business.',
-    to: '/app/integrations',
+    title: 'Equipe INFTEC',
+    description: 'Quem tem acesso ao back-office; dar e tirar acesso.',
+    to: '/app/team',
   },
 ] as const
 

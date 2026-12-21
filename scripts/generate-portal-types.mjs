@@ -25,7 +25,7 @@ async function main() {
   }
 
   const { execSync } = await import('node:child_process')
-  execSync(`npx openapi-typescript "${specPath}" -o "${outFile}"`, { stdio: 'inherit', cwd: root })
+  execSync(`npx openapi-typescript "${specPath}" -o "${outFile}" --properties-required-by-default`, { stdio: 'inherit', cwd: root })
   console.log(`Tipos gerados em ${outFile}`)
 }
 

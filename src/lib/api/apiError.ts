@@ -33,3 +33,10 @@ export class ApiError extends Error {
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError
 }
+
+/** Texto para o usuário a partir de qualquer erro de chamada. */
+export function errorMessage(error: unknown, fallback = 'Não foi possível concluir a ação.'): string {
+  if (isApiError(error)) return error.friendlyMessage
+  if (error instanceof Error && error.message) return error.message
+  return fallback
+}
