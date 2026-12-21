@@ -34,13 +34,24 @@ async function parseJsonBody(response: Response): Promise<unknown> {
   }
 }
 
+/** Mensagem do core (`{ error, message }` ou ProblemDetails), em português, quando houver. */
+function serverMessage(body: unknown): string | undefined {
+  if (typeof body !== 'object' || body === null) return undefined
+  const record = body as Record<string, unknown>
+  for (const key of ['message', 'detail', 'title']) {
+    const value = record[key]
+    if (typeof value === 'string' && value.trim() !== '') return value
+  }
+  return undefined
+}
+
 function mapHttpError(status: number, body: unknown): ApiError {
+  const fromServer = serverMessage(body)
   if (status === 401) {
     return new ApiError({
       kind: 'unauthorized',
       message: 'Unauthorized',
-      friendlyMessage:
-        'Login funcionando, mas token/scopes/audience ainda não autorizam a API.',
+      friendlyMessage: 'Sua sessão não foi aceita pela API. Saia e entre de novo.',
       status,
       body,
     })
@@ -49,8 +60,7 @@ function mapHttpError(status: number, body: unknown): ApiError {
     return new ApiError({
       kind: 'forbidden',
       message: 'Forbidden',
-      friendlyMessage:
-        'Login funcionando, mas token/scopes/audience ainda não autorizam a API.',
+      friendlyMessage: fromServer ?? 'Sem permissão. Só a equipe INFTEC com acesso ativo usa o back-office.',
       status,
       body,
     })
@@ -59,8 +69,7 @@ function mapHttpError(status: number, body: unknown): ApiError {
     return new ApiError({
       kind: 'not_found',
       message: 'Not found',
-      friendlyMessage:
-        'Endpoint não encontrado na API local. Verifique se o backend em execução possui o Swagger INFTEC Portal atualizado.',
+      friendlyMessage: fromServer ?? 'Não encontrado.',
       status,
       body,
     })
@@ -69,8 +78,7 @@ function mapHttpError(status: number, body: unknown): ApiError {
     return new ApiError({
       kind: 'server_error',
       message: `HTTP ${status}`,
-      friendlyMessage:
-        'A API respondeu com erro interno. O Portal está autenticado e conseguiu chamar a rota, mas o backend falhou.',
+      friendlyMessage: 'A API respondeu com erro interno. Tente de novo; se continuar, veja o Diagnóstico.',
       status,
       body,
     })
@@ -78,7 +86,7 @@ function mapHttpError(status: number, body: unknown): ApiError {
   return new ApiError({
     kind: 'http',
     message: `HTTP ${status}`,
-    friendlyMessage: `Erro na API (HTTP ${status}).`,
+    friendlyMessage: fromServer ?? `Erro na API (HTTP ${status}).`,
     status,
     body,
   })

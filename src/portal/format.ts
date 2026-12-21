@@ -1,0 +1,120 @@
+/** Formatação e rótulos em português das telas do back-office. */
+
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+const dateTimeFmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+export function money(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : brl.format(value)
+}
+
+export function date(value: string | null | undefined): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d)
+}
+
+export function dateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d)
+}
+
+/** Competência AAAAMM → "12/2026". */
+export function yearMonth(value: number | null | undefined): string {
+  if (!value) return '—'
+  const text = String(value)
+  return `${text.slice(4, 6)}/${text.slice(0, 4)}`
+}
+
+export function currentYearMonth(now = new Date()): number {
+  return now.getFullYear() * 100 + (now.getMonth() + 1)
+}
+
+export type Tone = 'success' | 'warning' | 'muted' | 'data'
+
+const TENANT_STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: 'Ativo', tone: 'success' },
+  trial: { label: 'Trial', tone: 'data' },
+  suspended: { label: 'Suspenso', tone: 'warning' },
+  expired: { label: 'Expirado', tone: 'muted' },
+}
+
+export function tenantStatus(status: string | null | undefined) {
+  return TENANT_STATUS[(status ?? '').toLowerCase()] ?? { label: status || 'Indisponível', tone: 'muted' as Tone }
+}
+
+const SUBSCRIPTION_STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: 'Ativa', tone: 'success' },
+  trial: { label: 'Trial', tone: 'data' },
+  expired: { label: 'Expirada', tone: 'muted' },
+  canceled: { label: 'Cancelada', tone: 'muted' },
+  courtesy: { label: 'Cortesia', tone: 'data' },
+}
+
+export function subscriptionStatus(status: string | null | undefined) {
+  return SUBSCRIPTION_STATUS[(status ?? '').toLowerCase()] ?? { label: status || 'Sem assinatura', tone: 'muted' as Tone }
+}
+
+const INVOICE_SITUATION: Record<string, { label: string; tone: Tone }> = {
+  pending: { label: 'Em aberto', tone: 'data' },
+  overdue: { label: 'Vencida', tone: 'warning' },
+  paid: { label: 'Paga', tone: 'success' },
+  cancelled: { label: 'Cancelada', tone: 'muted' },
+}
+
+export function invoiceSituation(situation: string | null | undefined) {
+  return INVOICE_SITUATION[(situation ?? '').toLowerCase()] ?? { label: situation || '—', tone: 'muted' as Tone }
+}
+
+const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {
+  draft: { label: 'Rascunho', tone: 'muted' },
+  published: { label: 'À venda', tone: 'success' },
+  retired: { label: 'Aposentada', tone: 'muted' },
+}
+
+export function offerStatus(status: string | null | undefined) {
+  return OFFER_STATUS[(status ?? '').toLowerCase()] ?? { label: status || '—', tone: 'muted' as Tone }
+}
+
+const ACTIONS: Record<string, string> = {
+  'tenant.suspended': 'Suspendeu o cliente',
+  'tenant.reactivated': 'Reativou o cliente',
+  'tenant.plan_activated': 'Ativou uma oferta',
+  'tenant.courtesy_granted': 'Concedeu cortesia',
+  'tenant.courtesy_revoked': 'Encerrou a cortesia',
+  'tenant.courtesy_expired': 'Cortesia venceu',
+  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de oferta',
+}
+
+const COURTESY_STATE: Record<string, { label: string; tone: Tone }> = {
+  open: { label: 'Em andamento', tone: 'data' },
+  revoked: { label: 'Encerrada pela equipe', tone: 'muted' },
+  expired: { label: 'Venceu', tone: 'muted' },
+  superseded: { label: 'Substituída por oferta', tone: 'muted' },
+}
+
+export function courtesyState(state: string | null | undefined) {
+  return COURTESY_STATE[state ?? ''] ?? { label: state || '—', tone: 'muted' as Tone }
+}
+
+export function actionLabel(action: string | null | undefined): string {
+  return ACTIONS[action ?? ''] ?? action ?? '—'
+}
+
+export function healthStatus(status: string | null | undefined) {
+  switch ((status ?? '').toLowerCase()) {
+    case 'ok':
+      return { label: 'OK', tone: 'success' as Tone }
+    case 'degraded':
+      return { label: 'Degradado', tone: 'warning' as Tone }
+    default:
+      return { label: 'Fora do ar', tone: 'warning' as Tone }
+  }
+}

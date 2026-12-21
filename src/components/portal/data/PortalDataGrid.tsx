@@ -38,7 +38,7 @@ export default function PortalDataGrid<T>({
   }
 
   if (rows.length === 0) {
-    return <PortalEmptyState title={emptyTitle ?? 'Nenhum registro'} message={emptyMessage} />
+    return <PortalEmptyState title={emptyTitle ?? 'Nenhum registro'} message={emptyMessage ?? ''} />
   }
 
   return (

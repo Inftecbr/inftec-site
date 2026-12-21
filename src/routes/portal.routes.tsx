@@ -1,34 +1,51 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
-import PortalLayout from '../pages/portal/PortalLayout'
-import PortalDashboardPage from '../pages/portal/PortalDashboardPage'
-import PortalUsersPage from '../pages/portal/PortalUsersPage'
-import PortalTenantsPage from '../pages/portal/PortalTenantsPage'
-import PortalTenantDetailPage from '../pages/portal/PortalTenantDetailPage'
-import PortalPlansPage from '../pages/portal/PortalPlansPage'
-import PortalFeaturesPage from '../pages/portal/PortalFeaturesPage'
-import PortalBillingPage from '../pages/portal/PortalBillingPage'
-import PortalIntegrationsPage from '../pages/portal/PortalIntegrationsPage'
-import PortalDiagnosticsPage from '../pages/portal/PortalDiagnosticsPage'
-import PortalSettingsPage from '../pages/portal/PortalSettingsPage'
+
+// The back-office (/app) is used only by the INFTEC team. Its code is loaded on demand, so visitors of
+// the public site never download it.
+const PortalLayout = lazy(() => import('../pages/portal/PortalLayout'))
+const PortalDashboardPage = lazy(() => import('../pages/portal/PortalDashboardPage'))
+const PortalTenantsPage = lazy(() => import('../pages/portal/PortalTenantsPage'))
+const PortalTenantDetailPage = lazy(() => import('../pages/portal/PortalTenantDetailPage'))
+const PortalOffersPage = lazy(() => import('../pages/portal/PortalOffersPage'))
+const PortalOfferDetailPage = lazy(() => import('../pages/portal/PortalOfferDetailPage'))
+const PortalModulesPage = lazy(() => import('../pages/portal/PortalModulesPage'))
+const PortalBillingPage = lazy(() => import('../pages/portal/PortalBillingPage'))
+const PortalTeamPage = lazy(() => import('../pages/portal/PortalTeamPage'))
+const PortalDiagnosticsPage = lazy(() => import('../pages/portal/PortalDiagnosticsPage'))
+const PortalSettingsPage = lazy(() => import('../pages/portal/PortalSettingsPage'))
+
+const fallback = (
+  <div className="py-24 text-center text-sm text-text-muted">Carregando…</div>
+)
+
+function onDemand(element: ReactNode) {
+  return <Suspense fallback={fallback}>{element}</Suspense>
+}
 
 export function portalRoutes() {
   return (
     <>
       <Route path="/app" element={<ProtectedRoute />}>
-        <Route element={<PortalLayout />}>
+        <Route element={onDemand(<PortalLayout />)}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<PortalDashboardPage />} />
-          <Route path="users" element={<PortalUsersPage />} />
-          <Route path="tenants" element={<PortalTenantsPage />} />
-          <Route path="tenants/:tenantId" element={<PortalTenantDetailPage />} />
-          <Route path="plans" element={<PortalPlansPage />} />
-          <Route path="features" element={<PortalFeaturesPage />} />
-          <Route path="billing" element={<PortalBillingPage />} />
+          <Route path="dashboard" element={onDemand(<PortalDashboardPage />)} />
+          <Route path="tenants" element={onDemand(<PortalTenantsPage />)} />
+          <Route path="tenants/:tenantId" element={onDemand(<PortalTenantDetailPage />)} />
+          <Route path="offers" element={onDemand(<PortalOffersPage />)} />
+          <Route path="offers/:offerId" element={onDemand(<PortalOfferDetailPage />)} />
+          <Route path="modules" element={onDemand(<PortalModulesPage />)} />
+          <Route path="billing" element={onDemand(<PortalBillingPage />)} />
+          <Route path="team" element={onDemand(<PortalTeamPage />)} />
+          <Route path="diagnostics" element={onDemand(<PortalDiagnosticsPage />)} />
+          <Route path="settings" element={onDemand(<PortalSettingsPage />)} />
+          {/* Endereços antigos */}
+          <Route path="plans" element={<Navigate to="/app/offers" replace />} />
+          <Route path="features" element={<Navigate to="/app/modules" replace />} />
+          <Route path="users" element={<Navigate to="/app/team" replace />} />
           <Route path="subscriptions" element={<Navigate to="/app/tenants" replace />} />
-          <Route path="integrations" element={<PortalIntegrationsPage />} />
-          <Route path="diagnostics" element={<PortalDiagnosticsPage />} />
-          <Route path="settings" element={<PortalSettingsPage />} />
+          <Route path="integrations" element={<Navigate to="/app/diagnostics" replace />} />
         </Route>
       </Route>
     </>

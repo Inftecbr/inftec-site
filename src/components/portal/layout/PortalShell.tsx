@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { portalQueryClient } from '../../../portal/query/client'
@@ -8,6 +8,7 @@ import { PortalToastProvider } from '../feedback/PortalToastProvider'
 import PortalSidebar from './PortalSidebar'
 import PortalTopbar from './PortalTopbar'
 import PortalMobileDrawer from './PortalMobileDrawer'
+import BackofficeAccessGate from './BackofficeAccessGate'
 
 const COLLAPSE_KEY = 'inftec-portal-sidebar-collapsed'
 
@@ -21,7 +22,17 @@ function PortalShellLayout() {
 
   const sidebarWidth = collapsed ? PORTAL_SIDEBAR_COLLAPSED_WIDTH : PORTAL_SIDEBAR_WIDTH
 
+  const withoutMenu = (content: ReactNode) => (
+    <div className="min-h-screen w-full min-w-0 bg-bg-deep">
+      <PortalTopbar />
+      <main className="w-full min-h-screen pt-16">
+        <div className="portal-main-shell max-w-[1360px] w-full mx-auto">{content}</div>
+      </main>
+    </div>
+  )
+
   return (
+    <BackofficeAccessGate fallbackShell={withoutMenu}>
     <div
       className="min-h-screen w-full min-w-0 bg-bg-deep"
       style={{ ['--portal-sidebar' as string]: `${sidebarWidth}px` }}
@@ -35,6 +46,7 @@ function PortalShellLayout() {
         </div>
       </main>
     </div>
+    </BackofficeAccessGate>
   )
 }
 

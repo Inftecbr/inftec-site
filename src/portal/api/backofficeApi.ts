@@ -1,0 +1,109 @@
+import type { ApiClient } from '../../lib/api/apiClient'
+import type {
+  ActivatePlanResult,
+  CourtesyGrant,
+  CourtesyStatus,
+  BackofficeHealth,
+  BackofficeMe,
+  BackofficeOverview,
+  CatalogModule,
+  CatalogProduct,
+  CreateOfferRequest,
+  Invoice,
+  InvoicePage,
+  InvoiceSituation,
+  Offer,
+  OfferTermsRequest,
+  QuotaType,
+  ShowcaseItem,
+  TeamMember,
+  TenantAction,
+  TenantDetail,
+  TenantLifecycleResult,
+  TenantPage,
+  TenantStatusFilter,
+  UpdateOfferPresentationRequest,
+} from './schema'
+
+/** Rotas do back-office no core. O cliente sempre vem da URL; nada age na organização do operador. */
+const enc = encodeURIComponent
+
+function query(params: Record<string, string | number | boolean | undefined | null>): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue
+    search.set(key, String(value))
+  }
+  const text = search.toString()
+  return text ? `?${text}` : ''
+}
+
+async function data<T>(promise: Promise<{ data: T }>): Promise<T> {
+  return (await promise).data
+}
+
+export type TenantSearch = { search?: string; status?: TenantStatusFilter; page: number; pageSize: number }
+export type InvoiceSearch = {
+  situation?: InvoiceSituation
+  yearMonth?: number
+  tenantId?: string
+  page: number
+  pageSize: number
+}
+
+export const backofficeApi = {
+  // Equipe e painel
+  me: (c: ApiClient) => data(c.get<BackofficeMe>('/backoffice/me')),
+  overview: (c: ApiClient) => data(c.get<BackofficeOverview>('/backoffice/overview')),
+  health: (c: ApiClient) => data(c.get<BackofficeHealth>('/backoffice/health')),
+  team: (c: ApiClient, includeRevoked: boolean) =>
+    data(c.get<TeamMember[]>(`/backoffice/team${query({ includeRevoked })}`)),
+  grantTeam: (c: ApiClient, email: string) => data(c.post<TeamMember>('/backoffice/team', { email })),
+  revokeTeam: (c: ApiClient, identityId: string) => data(c.delete<void>(`/backoffice/team/${enc(identityId)}`)),
+
+  // Clientes
+  tenants: (c: ApiClient, s: TenantSearch) => data(c.get<TenantPage>(`/tenants${query(s)}`)),
+  tenant: (c: ApiClient, tenantId: string) => data(c.get<TenantDetail>(`/tenants/${enc(tenantId)}`)),
+  tenantHistory: (c: ApiClient, tenantId: string) =>
+    data(c.get<TenantAction[]>(`/tenants/${enc(tenantId)}/history${query({ take: 50 })}`)),
+  activateOffer: (c: ApiClient, tenantId: string, offerId: string) =>
+    data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, { planId: offerId })),
+  courtesy: (c: ApiClient, tenantId: string) => data(c.get<CourtesyStatus>(`/tenants/${enc(tenantId)}/courtesy`)),
+  grantCourtesy: (c: ApiClient, tenantId: string, offerId: string, endsAtUtc: string, reason: string) =>
+    data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy`, { offerId, endsAtUtc, reason })),
+  revokeCourtesy: (c: ApiClient, tenantId: string, reason: string) =>
+    data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy/revoke`, { reason })),
+  suspendTenant: (c: ApiClient, tenantId: string, reason: string) =>
+    data(c.post<TenantLifecycleResult>(`/tenants/${enc(tenantId)}/suspend`, { reason })),
+  reactivateTenant: (c: ApiClient, tenantId: string, reason: string) =>
+    data(c.post<TenantLifecycleResult>(`/tenants/${enc(tenantId)}/reactivate`, { reason })),
+
+  // Cobrança
+  invoices: (c: ApiClient, s: InvoiceSearch) => data(c.get<InvoicePage>(`/billing/admin/invoices${query(s)}`)),
+  generateInvoice: (c: ApiClient, tenantId: string, yearMonth: number) =>
+    data(c.post<Invoice>(`/tenants/${enc(tenantId)}/billing/invoices/generate${query({ yearMonth })}`)),
+  markInvoicePaid: (c: ApiClient, tenantId: string, invoiceId: string, externalReference: string) =>
+    data(
+      c.post<unknown>(`/tenants/${enc(tenantId)}/billing/invoices/${enc(invoiceId)}/internal-pay`, {
+        externalReference: externalReference || null,
+      })
+    ),
+
+  // Catálogo
+  products: (c: ApiClient) => data(c.get<CatalogProduct[]>('/catalog/products')),
+  modules: (c: ApiClient) => data(c.get<CatalogModule[]>('/catalog/modules')),
+  quotaTypes: (c: ApiClient) => data(c.get<QuotaType[]>('/catalog/quota-types')),
+  offers: (c: ApiClient, productCode?: string) => data(c.get<Offer[]>(`/catalog/offers${query({ productCode })}`)),
+  offer: (c: ApiClient, offerId: string) => data(c.get<Offer>(`/catalog/offers/${enc(offerId)}`)),
+  createOffer: (c: ApiClient, body: CreateOfferRequest) => data(c.post<Offer>('/catalog/offers', body)),
+  updatePresentation: (c: ApiClient, offerId: string, body: UpdateOfferPresentationRequest) =>
+    data(c.put<Offer>(`/catalog/offers/${enc(offerId)}`, body)),
+  updateDraftTerms: (c: ApiClient, offerId: string, body: OfferTermsRequest) =>
+    data(c.put<Offer>(`/catalog/offers/${enc(offerId)}/draft`, body)),
+  discardDraft: (c: ApiClient, offerId: string) => data(c.delete<Offer>(`/catalog/offers/${enc(offerId)}/draft`)),
+  replaceShowcaseItems: (c: ApiClient, offerId: string, items: ShowcaseItem[]) =>
+    data(c.put<Offer>(`/catalog/offers/${enc(offerId)}/showcase-items`, { items })),
+  publishOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/publish`)),
+  newOfferVersion: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/versions`)),
+  retireOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/retire`)),
+}
