@@ -1,415 +1,197 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { isApiError } from '../../lib/api/apiError'
-import {
-  mapFeatures,
-  mapInvoices,
-  mapMetaIntegration,
-  mapPlans,
-  mapPricingList,
-  mapSubscription,
-  mapTenants,
-  mapUsers,
-} from '../../lib/portal/normalize'
-import {
-  listRegistryTenants,
-  mergeTenantLists,
-  registerTenantFromResponse,
-} from '../../lib/portal/tenantRegistry'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePortalApiClient } from '../../hooks/usePortalApiClient'
-import { probePortalApi } from '../../hooks/usePortalApiProbe'
-import {
-  createFeature,
-  listFeatures,
-} from '../../services/inftecPortal/featuresService'
-import {
-  createInvoice,
-  calculateBillingEvents,
-  createPricing,
-  generateInvoices,
-  generateTenantInvoices,
-  getActivePricing,
-  getInvoice,
-  getPricingByFeature,
-  getPricingHistory,
-  internalPayInvoice,
-  listInvoices,
-  listTenantInvoices,
-  postBillingEvent,
-} from '../../services/inftecPortal/billingService'
-import {
-  deleteMetaIntegration,
-  getMetaIntegration,
-  setMetaIntegration,
-} from '../../services/inftecPortal/integrationsService'
-import {
-  addPlanFeature,
-  createPlan,
-  deletePlan,
-  listPlanFeatures,
-  listPlans,
-  removePlanFeature,
-  updatePlan,
-} from '../../services/inftecPortal/plansService'
-import {
-  createSubscription,
-  createTenantSubscription,
-  getActiveSubscription,
-  getTenantActiveSubscription,
-} from '../../services/inftecPortal/subscriptionsService'
-import {
-  createTenant,
-  getTenantPlan,
-  listTenants,
-  setTenantPlan,
-  setTenantPlanForTenant,
-} from '../../services/inftecPortal/tenantsService'
-import {
-  blockUser,
-  createUser,
-  listUsers,
-  unblockUser,
-} from '../../services/inftecPortal/usersService'
+import { backofficeApi, type InvoiceSearch, type TenantSearch } from '../api/backofficeApi'
+import type {
+  CreateOfferRequest,
+  OfferTermsRequest,
+  ShowcaseItem,
+  UpdateOfferPresentationRequest,
+} from '../api/schema'
 import { portalKeys } from './keys'
 
-export function usePortalUsersQuery() {
+// ---- Equipe, painel e diagnóstico ----
+
+export function useBackofficeMe() {
   const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.users.list(),
-    queryFn: async () => mapUsers((await listUsers(client)).data),
-  })
+  return useQuery({ queryKey: portalKeys.me(), queryFn: () => backofficeApi.me(client), staleTime: 60_000, retry: 1 })
 }
 
-export function usePortalUserMutations() {
+export function useBackofficeOverview() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.overview(), queryFn: () => backofficeApi.overview(client) })
+}
+
+export function useBackofficeHealth() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.health(), queryFn: () => backofficeApi.health(client), staleTime: 15_000 })
+}
+
+export function useTeam(includeRevoked: boolean) {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.team(includeRevoked), queryFn: () => backofficeApi.team(client, includeRevoked) })
+}
+
+export function useTeamMutations() {
   const client = usePortalApiClient()
   const qc = useQueryClient()
-  const invalidate = () => void qc.invalidateQueries({ queryKey: portalKeys.users.list() })
-
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: [...portalKeys.all, 'team'] })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+  }
   return {
-    create: useMutation({
-      mutationFn: (body: unknown) => createUser(client, body),
-      onSuccess: () => {
-        invalidate()
-      },
-    }),
-    block: useMutation({
-      mutationFn: (id: string) => blockUser(client, id),
-      onSuccess: () => invalidate(),
-    }),
-    unblock: useMutation({
-      mutationFn: (id: string) => unblockUser(client, id),
-      onSuccess: () => invalidate(),
+    grant: useMutation({ mutationFn: (email: string) => backofficeApi.grantTeam(client, email), onSuccess: refresh }),
+    revoke: useMutation({
+      mutationFn: (identityId: string) => backofficeApi.revokeTeam(client, identityId),
+      onSuccess: refresh,
     }),
   }
 }
 
-export const PORTAL_TENANTS_LIST_TAKE = 200
+// ---- Clientes ----
 
-export function usePortalTenantsQuery(take = PORTAL_TENANTS_LIST_TAKE) {
+export function useTenants(search: TenantSearch) {
   const client = usePortalApiClient()
   return useQuery({
-    queryKey: portalKeys.tenants.list(take),
-    queryFn: async () => {
-      const registry = listRegistryTenants()
-      try {
-        const res = await listTenants(client, { take })
-        return mergeTenantLists(mapTenants(res.data, 'api'), registry)
-      } catch (error) {
-        if (isApiError(error) && (error.kind === 'not_found' || error.status === 404)) {
-          return registry
-        }
-        throw error
-      }
-    },
+    queryKey: portalKeys.tenants.list(search),
+    queryFn: () => backofficeApi.tenants(client, search),
+    placeholderData: keepPreviousData,
   })
 }
 
-export function usePortalTenantFromList(tenantId: string | undefined) {
-  const tenants = usePortalTenantsQuery()
-  const tenant = tenants.data?.find((t) => t.id === tenantId)
-  return { tenants, tenant }
-}
-
-export function usePortalTenantMutations() {
-  const client = usePortalApiClient()
-  const qc = useQueryClient()
-  const invalidate = () => void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
-
-  return {
-    create: useMutation({
-      mutationFn: async (body: unknown) => {
-        const res = await createTenant(client, body)
-        registerTenantFromResponse(res.data ?? body)
-        return res
-      },
-      onSuccess: () => invalidate(),
-    }),
-    /** Fluxo principal — POST /tenants/{tenantId}/plan */
-    setPlanForTenant: useMutation({
-      mutationFn: ({ tenantId, planId }: { tenantId: string; planId: string }) =>
-        setTenantPlanForTenant(client, tenantId, { planId, plan: planId, planoId: planId }),
-      onSuccess: (_, v) => {
-        invalidate()
-        void qc.invalidateQueries({ queryKey: portalKeys.tenants.detail(v.tenantId) })
-      },
-    }),
-    /** Legado — POST /tenants/plan */
-    setPlanLegacy: useMutation({
-      mutationFn: (body: unknown) => setTenantPlan(client, body),
-      onSuccess: () => invalidate(),
-    }),
-    loadPlanLegacy: useMutation({
-      mutationFn: () => getTenantPlan(client),
-    }),
-  }
-}
-
-export function usePortalTenantActiveSubscriptionQuery(tenantId: string | null) {
+export function useTenant(tenantId: string) {
   const client = usePortalApiClient()
   return useQuery({
-    queryKey: portalKeys.tenants.subscription(tenantId ?? ''),
+    queryKey: portalKeys.tenants.detail(tenantId),
+    queryFn: () => backofficeApi.tenant(client, tenantId),
     enabled: Boolean(tenantId),
-    queryFn: async () => {
-      try {
-        return mapSubscription((await getTenantActiveSubscription(client, tenantId!)).data)
-      } catch (error) {
-        if (isApiError(error) && (error.kind === 'not_found' || error.status === 404)) {
-          return null
-        }
-        throw error
-      }
-    },
   })
 }
 
-export function usePortalTenantSubscriptionMutations(tenantId: string) {
-  const client = usePortalApiClient()
-  const qc = useQueryClient()
-  const invalidate = () => {
-    void qc.invalidateQueries({ queryKey: portalKeys.tenants.subscription(tenantId) })
-    void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
-  }
-  return useMutation({
-    mutationFn: (planId: string) => createTenantSubscription(client, tenantId, planId),
-    onSuccess: () => invalidate(),
-  })
-}
-
-export function usePortalTenantInvoicesQuery(tenantId: string | null) {
+export function useTenantHistory(tenantId: string) {
   const client = usePortalApiClient()
   return useQuery({
-    queryKey: portalKeys.tenants.invoices(tenantId ?? ''),
+    queryKey: portalKeys.tenants.history(tenantId),
+    queryFn: () => backofficeApi.tenantHistory(client, tenantId),
     enabled: Boolean(tenantId),
-    queryFn: async () => mapInvoices((await listTenantInvoices(client, tenantId!)).data),
   })
 }
 
-export function usePortalTenantBillingMutations(tenantId: string) {
+export function useTenantMutations(tenantId: string) {
   const client = usePortalApiClient()
   const qc = useQueryClient()
-  const invalidate = () => {
-    void qc.invalidateQueries({ queryKey: portalKeys.tenants.invoices(tenantId) })
-    void qc.invalidateQueries({ queryKey: portalKeys.billing.invoices() })
+  const refresh = () => {
     void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.invoices.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
   }
   return {
-    generateInvoices: useMutation({
-      mutationFn: (body?: unknown) => generateTenantInvoices(client, tenantId, body),
-      onSuccess: () => invalidate(),
+    activateOffer: useMutation({
+      mutationFn: (offerId: string) => backofficeApi.activateOffer(client, tenantId, offerId),
+      onSuccess: refresh,
+    }),
+    suspend: useMutation({
+      mutationFn: (reason: string) => backofficeApi.suspendTenant(client, tenantId, reason),
+      onSuccess: refresh,
+    }),
+    reactivate: useMutation({
+      mutationFn: (reason: string) => backofficeApi.reactivateTenant(client, tenantId, reason),
+      onSuccess: refresh,
+    }),
+    generateInvoice: useMutation({
+      mutationFn: (yearMonth: number) => backofficeApi.generateInvoice(client, tenantId, yearMonth),
+      onSuccess: refresh,
     }),
   }
 }
 
-export function usePortalPlansQuery() {
+// ---- Cobrança ----
+
+export function useInvoices(search: InvoiceSearch) {
   const client = usePortalApiClient()
   return useQuery({
-    queryKey: portalKeys.plans.list(),
-    queryFn: async () => mapPlans((await listPlans(client)).data),
+    queryKey: portalKeys.invoices.list(search),
+    queryFn: () => backofficeApi.invoices(client, search),
+    placeholderData: keepPreviousData,
   })
 }
 
-export function usePortalPlanFeaturesQuery(planId: string | null) {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.plans.features(planId ?? ''),
-    enabled: Boolean(planId),
-    queryFn: async () => {
-      const res = await listPlanFeatures(client, planId!)
-      return res.data
-    },
-  })
-}
-
-export function usePortalPlanMutations() {
-  const client = usePortalApiClient()
-  const qc = useQueryClient()
-  const invalidate = () => void qc.invalidateQueries({ queryKey: portalKeys.plans.all() })
-
-  return {
-    create: useMutation({ mutationFn: (body: unknown) => createPlan(client, body), onSuccess: invalidate }),
-    update: useMutation({
-      mutationFn: ({ id, body }: { id: string; body: unknown }) => updatePlan(client, id, body),
-      onSuccess: invalidate,
-    }),
-    remove: useMutation({ mutationFn: (id: string) => deletePlan(client, id), onSuccess: invalidate }),
-    addFeature: useMutation({
-      mutationFn: ({ planId, body }: { planId: string; body: unknown }) => addPlanFeature(client, planId, body),
-      onSuccess: (_, v) => {
-        invalidate()
-        void qc.invalidateQueries({ queryKey: portalKeys.plans.features(v.planId) })
-      },
-    }),
-    removeFeature: useMutation({
-      mutationFn: ({ planId, featureKey }: { planId: string; featureKey: string }) =>
-        removePlanFeature(client, planId, featureKey),
-      onSuccess: (_, v) => {
-        invalidate()
-        void qc.invalidateQueries({ queryKey: portalKeys.plans.features(v.planId) })
-      },
-    }),
-  }
-}
-
-export function usePortalFeaturesQuery() {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.features.list(),
-    queryFn: async () => mapFeatures((await listFeatures(client)).data),
-  })
-}
-
-export function usePortalFeatureMutations() {
+export function useMarkInvoicePaid() {
   const client = usePortalApiClient()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: unknown) => createFeature(client, body),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: portalKeys.features.list() }),
+    mutationFn: (v: { tenantId: string; invoiceId: string; externalReference: string }) =>
+      backofficeApi.markInvoicePaid(client, v.tenantId, v.invoiceId, v.externalReference),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: portalKeys.invoices.all() })
+      void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
+      void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+    },
   })
 }
 
-export function usePortalInvoicesQuery() {
+// ---- Catálogo ----
+
+export function useCatalogReference() {
+  const client = usePortalApiClient()
+  const products = useQuery({
+    queryKey: portalKeys.catalog.products(),
+    queryFn: () => backofficeApi.products(client),
+    staleTime: 5 * 60_000,
+  })
+  const modules = useQuery({
+    queryKey: portalKeys.catalog.modules(),
+    queryFn: () => backofficeApi.modules(client),
+    staleTime: 5 * 60_000,
+  })
+  const quotaTypes = useQuery({
+    queryKey: portalKeys.catalog.quotaTypes(),
+    queryFn: () => backofficeApi.quotaTypes(client),
+    staleTime: 5 * 60_000,
+  })
+  return { products, modules, quotaTypes }
+}
+
+export function useOffers() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.catalog.offers(), queryFn: () => backofficeApi.offers(client) })
+}
+
+export function useOffer(offerId: string) {
   const client = usePortalApiClient()
   return useQuery({
-    queryKey: portalKeys.billing.invoices(),
-    queryFn: async () => mapInvoices((await listInvoices(client)).data),
+    queryKey: portalKeys.catalog.offer(offerId),
+    queryFn: () => backofficeApi.offer(client, offerId),
+    enabled: Boolean(offerId),
   })
 }
 
-export function usePortalBillingMutations() {
+export function useOfferMutations() {
   const client = usePortalApiClient()
   const qc = useQueryClient()
-  const invalidate = () => void qc.invalidateQueries({ queryKey: portalKeys.billing.all() })
-
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: portalKeys.catalog.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+  }
   return {
-    createInvoice: useMutation({ mutationFn: (body: unknown) => createInvoice(client, body), onSuccess: invalidate }),
-    generateInvoices: useMutation({ mutationFn: (body?: unknown) => generateInvoices(client, body), onSuccess: invalidate }),
-    internalPay: useMutation({
-      mutationFn: ({ id, body }: { id: string; body?: unknown }) => internalPayInvoice(client, id, body),
-      onSuccess: invalidate,
+    create: useMutation({ mutationFn: (body: CreateOfferRequest) => backofficeApi.createOffer(client, body), onSuccess: refresh }),
+    updatePresentation: useMutation({
+      mutationFn: (v: { offerId: string; body: UpdateOfferPresentationRequest }) =>
+        backofficeApi.updatePresentation(client, v.offerId, v.body),
+      onSuccess: refresh,
     }),
-    getInvoice: useMutation({ mutationFn: (id: string) => getInvoice(client, id) }),
-    postEvent: useMutation({ mutationFn: (body: unknown) => postBillingEvent(client, body), onSuccess: invalidate }),
-    calculateEvents: useMutation({ mutationFn: (body: unknown) => calculateBillingEvents(client, body) }),
-    createPricing: useMutation({ mutationFn: (body: unknown) => createPricing(client, body), onSuccess: invalidate }),
+    updateDraftTerms: useMutation({
+      mutationFn: (v: { offerId: string; body: OfferTermsRequest }) =>
+        backofficeApi.updateDraftTerms(client, v.offerId, v.body),
+      onSuccess: refresh,
+    }),
+    replaceShowcaseItems: useMutation({
+      mutationFn: (v: { offerId: string; items: ShowcaseItem[] }) =>
+        backofficeApi.replaceShowcaseItems(client, v.offerId, v.items),
+      onSuccess: refresh,
+    }),
+    publish: useMutation({ mutationFn: (offerId: string) => backofficeApi.publishOffer(client, offerId), onSuccess: refresh }),
+    newVersion: useMutation({ mutationFn: (offerId: string) => backofficeApi.newOfferVersion(client, offerId), onSuccess: refresh }),
+    discardDraft: useMutation({ mutationFn: (offerId: string) => backofficeApi.discardDraft(client, offerId), onSuccess: refresh }),
+    retire: useMutation({ mutationFn: (offerId: string) => backofficeApi.retireOffer(client, offerId), onSuccess: refresh }),
   }
-}
-
-export function usePortalActivePricingQuery() {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.billing.pricingActive(),
-    queryFn: async () => mapPricingList((await getActivePricing(client)).data),
-  })
-}
-
-export function usePortalPricingFeatureQuery(feature: string | null) {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.billing.pricingFeature(feature ?? ''),
-    enabled: Boolean(feature),
-    queryFn: async () => mapPricingList((await getPricingByFeature(client, feature!)).data),
-  })
-}
-
-export function usePortalPricingHistoryQuery(feature: string | null) {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.billing.pricingHistory(feature ?? ''),
-    enabled: Boolean(feature),
-    queryFn: async () => mapPricingList((await getPricingHistory(client, feature!)).data),
-  })
-}
-
-export function usePortalSubscriptionQuery() {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.subscriptions.active(),
-    queryFn: async () => {
-      try {
-        return mapSubscription((await getActiveSubscription(client)).data)
-      } catch (error) {
-        if (isApiError(error) && (error.kind === 'not_found' || error.status === 404)) {
-          return null
-        }
-        throw error
-      }
-    },
-  })
-}
-
-export function usePortalSubscriptionMutations() {
-  const client = usePortalApiClient()
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (body: unknown) => createSubscription(client, body),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: portalKeys.subscriptions.active() }),
-  })
-}
-
-export function usePortalMetaIntegrationQuery() {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.integrations.meta(),
-    queryFn: async () => {
-      try {
-        return mapMetaIntegration((await getMetaIntegration(client)).data)
-      } catch (error) {
-        if (isApiError(error) && (error.kind === 'not_found' || error.status === 404)) {
-          return mapMetaIntegration(null)
-        }
-        throw error
-      }
-    },
-    retry: false,
-  })
-}
-
-export function usePortalMetaMutations() {
-  const client = usePortalApiClient()
-  const qc = useQueryClient()
-  const invalidate = () => void qc.invalidateQueries({ queryKey: portalKeys.integrations.meta() })
-
-  return {
-    save: useMutation({ mutationFn: (body: unknown) => setMetaIntegration(client, body), onSuccess: invalidate }),
-    remove: useMutation({ mutationFn: () => deleteMetaIntegration(client), onSuccess: invalidate }),
-  }
-}
-
-export function usePortalApiProbeQuery() {
-  const client = usePortalApiClient()
-  return useQuery({
-    queryKey: portalKeys.health.probe(),
-    queryFn: () => probePortalApi(client),
-    staleTime: 60_000,
-  })
-}
-
-export function usePortalDashboardSnapshot() {
-  const users = usePortalUsersQuery()
-  const tenants = usePortalTenantsQuery()
-  const plans = usePortalPlansQuery()
-  const invoices = usePortalInvoicesQuery()
-  const meta = usePortalMetaIntegrationQuery()
-  const probe = usePortalApiProbeQuery()
-
-  return { users, tenants, plans, invoices, meta, probe }
 }
