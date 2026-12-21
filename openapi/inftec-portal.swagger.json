@@ -3198,6 +3198,195 @@
                 "x-api-exposure": "Public/Public"
             }
         },
+        "/tenants/{tenantId}/courtesy": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Courtesy`  \n**Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.  \n**Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.  \n**Current route:** `(none)`",
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyStatusDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyStatusDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyStatusDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Platform administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Commercial.Courtesy",
+                "x-api-exposure": "Public/Admin"
+            },
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Courtesy`  \n**Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.  \n**Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.  \n**Current route:** `(none)`",
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GrantCourtesyRequestDto"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GrantCourtesyRequestDto"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GrantCourtesyRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Platform administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Commercial.Courtesy",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/tenants/{tenantId}/courtesy/revoke": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Courtesy`  \n**Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.  \n**Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.  \n**Current route:** `(none)`",
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RevokeCourtesyRequestDto"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RevokeCourtesyRequestDto"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RevokeCourtesyRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourtesyGrantDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Platform administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Commercial.Courtesy",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/tenants/{tenantId}/suspend": {
             "post": {
                 "tags": [
@@ -4216,6 +4405,77 @@
                 },
                 "additionalProperties": false
             },
+            "CourtesyGrantDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "tenantId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "offerId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "offerVersionId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "startsAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "endsAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "grantedBy": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "state": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "endedAtUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "endedBy": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "endReason": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CourtesyStatusDto": {
+                "type": "object",
+                "properties": {
+                    "open": {
+                        "$ref": "#/components/schemas/CourtesyGrantDto"
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CourtesyGrantDto"
+                        },
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
             "CreateCommercialSegmentRequestDto": {
                 "type": "object",
                 "properties": {
@@ -4360,6 +4620,24 @@
                 "type": "object",
                 "properties": {
                     "email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "GrantCourtesyRequestDto": {
+                "type": "object",
+                "properties": {
+                    "offerId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "endsAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "reason": {
                         "type": "string",
                         "nullable": true
                     }
@@ -5276,6 +5554,16 @@
                 },
                 "additionalProperties": false
             },
+            "RevokeCourtesyRequestDto": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
             "SetOrganizationEntitlementsCommand": {
                 "type": "object",
                 "properties": {
@@ -5372,7 +5660,8 @@
                     0,
                     1,
                     2,
-                    3
+                    3,
+                    4
                 ],
                 "type": "integer",
                 "format": "int32"

@@ -55,6 +55,7 @@ const SUBSCRIPTION_STATUS: Record<string, { label: string; tone: Tone }> = {
   trial: { label: 'Trial', tone: 'data' },
   expired: { label: 'Expirada', tone: 'muted' },
   canceled: { label: 'Cancelada', tone: 'muted' },
+  courtesy: { label: 'Cortesia', tone: 'data' },
 }
 
 export function subscriptionStatus(status: string | null | undefined) {
@@ -86,6 +87,21 @@ const ACTIONS: Record<string, string> = {
   'tenant.suspended': 'Suspendeu o cliente',
   'tenant.reactivated': 'Reativou o cliente',
   'tenant.plan_activated': 'Ativou uma oferta',
+  'tenant.courtesy_granted': 'Concedeu cortesia',
+  'tenant.courtesy_revoked': 'Encerrou a cortesia',
+  'tenant.courtesy_expired': 'Cortesia venceu',
+  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de oferta',
+}
+
+const COURTESY_STATE: Record<string, { label: string; tone: Tone }> = {
+  open: { label: 'Em andamento', tone: 'data' },
+  revoked: { label: 'Encerrada pela equipe', tone: 'muted' },
+  expired: { label: 'Venceu', tone: 'muted' },
+  superseded: { label: 'Substituída por oferta', tone: 'muted' },
+}
+
+export function courtesyState(state: string | null | undefined) {
+  return COURTESY_STATE[state ?? ''] ?? { label: state || '—', tone: 'muted' as Tone }
 }
 
 export function actionLabel(action: string | null | undefined): string {

@@ -1,6 +1,8 @@
 import type { ApiClient } from '../../lib/api/apiClient'
 import type {
   ActivatePlanResult,
+  CourtesyGrant,
+  CourtesyStatus,
   BackofficeHealth,
   BackofficeMe,
   BackofficeOverview,
@@ -66,6 +68,11 @@ export const backofficeApi = {
     data(c.get<TenantAction[]>(`/tenants/${enc(tenantId)}/history${query({ take: 50 })}`)),
   activateOffer: (c: ApiClient, tenantId: string, offerId: string) =>
     data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, { planId: offerId })),
+  courtesy: (c: ApiClient, tenantId: string) => data(c.get<CourtesyStatus>(`/tenants/${enc(tenantId)}/courtesy`)),
+  grantCourtesy: (c: ApiClient, tenantId: string, offerId: string, endsAtUtc: string, reason: string) =>
+    data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy`, { offerId, endsAtUtc, reason })),
+  revokeCourtesy: (c: ApiClient, tenantId: string, reason: string) =>
+    data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy/revoke`, { reason })),
   suspendTenant: (c: ApiClient, tenantId: string, reason: string) =>
     data(c.post<TenantLifecycleResult>(`/tenants/${enc(tenantId)}/suspend`, { reason })),
   reactivateTenant: (c: ApiClient, tenantId: string, reason: string) =>

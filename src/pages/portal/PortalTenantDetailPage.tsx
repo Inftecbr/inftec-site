@@ -10,6 +10,7 @@ import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader 
 import { errorMessage } from '../../lib/api/apiError'
 import {
   actionLabel,
+  courtesyState,
   currentYearMonth,
   date,
   dateTime,
@@ -21,20 +22,31 @@ import {
   useInvoices,
   useOffers,
   useTenant,
+  useTenantCourtesy,
   useTenantHistory,
   useTenantMutations,
 } from '../../portal/query/hooks'
 
-type TabId = 'overview' | 'offer' | 'invoices' | 'history'
+type TabId = 'overview' | 'offer' | 'courtesy' | 'invoices' | 'history'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Visão geral' },
   { id: 'offer', label: 'Oferta' },
+  { id: 'courtesy', label: 'Cortesia' },
   { id: 'invoices', label: 'Faturas' },
   { id: 'history', label: 'Histórico' },
 ]
 
 type LifecycleAction = 'suspend' | 'reactivate'
+
+/** Data (AAAA-MM-DD) daqui a N dias, no fuso do navegador. */
+function dateInDays(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const MAX_COURTESY_DAYS = 365
 
 export default function PortalTenantDetailPage() {
   const { tenantId = '' } = useParams()
@@ -43,6 +55,7 @@ export default function PortalTenantDetailPage() {
 
   const detail = useTenant(tenantId)
   const history = useTenantHistory(tenantId)
+  const courtesy = useTenantCourtesy(tenantId)
   const invoices = useInvoices({ tenantId, page: 1, pageSize: 50 })
   const offers = useOffers()
   const actions = useTenantMutations(tenantId)
@@ -52,6 +65,12 @@ export default function PortalTenantDetailPage() {
   const [offerOpen, setOfferOpen] = useState(false)
   const [offerId, setOfferId] = useState('')
   const [generateOpen, setGenerateOpen] = useState(false)
+  const [courtesyOpen, setCourtesyOpen] = useState(false)
+  const [courtesyOfferId, setCourtesyOfferId] = useState('')
+  const [courtesyEnd, setCourtesyEnd] = useState(dateInDays(30))
+  const [courtesyReason, setCourtesyReason] = useState('')
+  const [revokeOpen, setRevokeOpen] = useState(false)
+  const [revokeReason, setRevokeReason] = useState('')
   const [competence, setCompetence] = useState(String(currentYearMonth()))
 
   if (!tenantId) {
@@ -62,6 +81,8 @@ export default function PortalTenantDetailPage() {
   const status = tenantStatus(overview?.status)
   const isSuspended = (overview?.status ?? '').toLowerCase() === 'suspended'
   const sellable = (offers.data ?? []).filter((o) => o.sellable)
+  const hasPaidPlan = (overview?.activeSubscription?.status ?? '').toLowerCase() === 'active'
+  const offerName = (id: string) => (offers.data ?? []).find((o) => o.id === id)?.name || 'Oferta'
 
   async function confirmLifecycle() {
     if (!lifecycle) return
@@ -93,6 +114,50 @@ export default function PortalTenantDetailPage() {
       await actions.activateOffer.mutateAsync(offerId)
       toast.success('Oferta ativada para o cliente.')
       setOfferOpen(false)
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+
+  async function confirmCourtesy() {
+    const text = courtesyReason.trim()
+    if (!courtesyOfferId) {
+      toast.error('Escolha a oferta da cortesia.')
+      return
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(courtesyEnd) || courtesyEnd <= dateInDays(0)) {
+      toast.error('A data de fim precisa ser depois de hoje.')
+      return
+    }
+    if (courtesyEnd > dateInDays(MAX_COURTESY_DAYS)) {
+      toast.error(`A cortesia pode durar no máximo ${MAX_COURTESY_DAYS} dias.`)
+      return
+    }
+    if (text.length < 5) {
+      toast.error('Escreva o motivo (pelo menos 5 caracteres).')
+      return
+    }
+    try {
+      // Termina no fim do dia escolhido, no fuso de quem concedeu.
+      const endsAtUtc = new Date(`${courtesyEnd}T23:59:59`).toISOString()
+      await actions.grantCourtesy.mutateAsync({ offerId: courtesyOfferId, endsAtUtc, reason: text })
+      toast.success('Cortesia concedida. Os módulos da oferta já estão liberados.')
+      setCourtesyOpen(false)
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+
+  async function confirmRevoke() {
+    const text = revokeReason.trim()
+    if (text.length < 5) {
+      toast.error('Escreva o motivo (pelo menos 5 caracteres).')
+      return
+    }
+    try {
+      await actions.revokeCourtesy.mutateAsync(text)
+      toast.success('Cortesia encerrada. Os módulos foram desligados.')
+      setRevokeOpen(false)
     } catch (e) {
       toast.error(errorMessage(e))
     }
@@ -235,6 +300,90 @@ export default function PortalTenantDetailPage() {
             </PortalDataCard>
           ) : null}
 
+          {tab === 'courtesy' ? (
+            <div className="space-y-6">
+              <PortalDataCard title="Cortesia">
+                <div className="p-4 space-y-4">
+                  <p className="text-xs text-text-muted">
+                    Libera uma oferta publicada sem cobrança até a data de fim. Na data, os módulos são desligados
+                    sozinhos. Trocar a oferta do cliente durante a cortesia encerra a cortesia e mantém a oferta nova.
+                  </p>
+                  {courtesy.isLoading ? (
+                    <PortalLoadingState label="Carregando cortesia…" />
+                  ) : courtesy.isError ? (
+                    <PortalErrorState message={errorMessage(courtesy.error)} onRetry={() => void courtesy.refetch()} />
+                  ) : courtesy.data?.open ? (
+                    <>
+                      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                        <Row label="Oferta" value={offerName(courtesy.data.open.offerId)} />
+                        <Row
+                          label="Período"
+                          value={`${date(courtesy.data.open.startsAtUtc)} até ${date(courtesy.data.open.endsAtUtc)}`}
+                        />
+                        <Row label="Motivo" value={courtesy.data.open.reason || '—'} />
+                        <Row label="Concedida por" value={courtesy.data.open.grantedBy || '—'} />
+                      </dl>
+                      <PortalActionButton
+                        onClick={() => {
+                          setRevokeReason('')
+                          setRevokeOpen(true)
+                        }}
+                      >
+                        Encerrar cortesia
+                      </PortalActionButton>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm text-text-secondary">Este cliente não tem cortesia em andamento.</p>
+                      <PortalActionButton
+                        variant="primary"
+                        disabled={isSuspended || hasPaidPlan}
+                        onClick={() => {
+                          setCourtesyOfferId('')
+                          setCourtesyEnd(dateInDays(30))
+                          setCourtesyReason('')
+                          setCourtesyOpen(true)
+                        }}
+                      >
+                        Conceder cortesia
+                      </PortalActionButton>
+                      {isSuspended ? (
+                        <p className="text-xs text-warning">Reative o cliente antes de conceder uma cortesia.</p>
+                      ) : hasPaidPlan ? (
+                        <p className="text-xs text-warning">
+                          Este cliente já tem um plano ativo. A cortesia é para quem está sem plano ou em trial.
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              </PortalDataCard>
+              <PortalDataCard title="Cortesias anteriores">
+                <PortalDataGrid
+                  loading={courtesy.isLoading}
+                  rows={(courtesy.data?.history ?? []).filter((g) => g.state !== 'open')}
+                  rowKey={(g) => g.id}
+                  emptyTitle="Nenhuma cortesia encerrada"
+                  emptyMessage="Cortesias que venceram ou foram encerradas aparecem aqui."
+                  columns={[
+                    { id: 'offer', header: 'Oferta', render: (g) => offerName(g.offerId) },
+                    { id: 'period', header: 'Período', render: (g) => `${date(g.startsAtUtc)} até ${date(g.endsAtUtc)}` },
+                    {
+                      id: 'state',
+                      header: 'Situação',
+                      render: (g) => {
+                        const s = courtesyState(g.state)
+                        return <PortalStatusBadge label={s.label} tone={s.tone} />
+                      },
+                    },
+                    { id: 'ended', header: 'Encerrada em', render: (g) => date(g.endedAtUtc) },
+                    { id: 'reason', header: 'Motivo', render: (g) => g.reason },
+                  ]}
+                />
+              </PortalDataCard>
+            </div>
+          ) : null}
+
           {tab === 'invoices' ? (
             <>
               <PortalPageToolbar
@@ -356,6 +505,73 @@ export default function PortalTenantDetailPage() {
             />
           </PortalField>
         )}
+      </PortalModalShell>
+
+      <PortalModalShell
+        open={courtesyOpen}
+        title="Conceder cortesia"
+        description="O cliente recebe os módulos e as cotas da oferta, sem cobrança, até a data de fim."
+        onClose={() => setCourtesyOpen(false)}
+        footer={
+          <>
+            <PortalActionButton onClick={() => setCourtesyOpen(false)}>Cancelar</PortalActionButton>
+            <PortalActionButton
+              variant="primary"
+              onClick={() => void confirmCourtesy()}
+              disabled={actions.grantCourtesy.isPending}
+            >
+              {actions.grantCourtesy.isPending ? 'Aguarde…' : 'Conceder'}
+            </PortalActionButton>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <PortalField label="Oferta">
+            <PortalSelect
+              value={courtesyOfferId}
+              onChange={(e) => setCourtesyOfferId(e.target.value)}
+              options={[
+                { value: '', label: offers.isLoading ? 'Carregando…' : 'Selecione…' },
+                ...sellable.map((o) => ({ value: o.id, label: o.name ?? o.code ?? o.id })),
+              ]}
+            />
+          </PortalField>
+          <PortalField label="Termina em" hint={`Até ${MAX_COURTESY_DAYS} dias. Vale até o fim do dia escolhido.`}>
+            <PortalInput
+              type="date"
+              value={courtesyEnd}
+              min={dateInDays(1)}
+              max={dateInDays(MAX_COURTESY_DAYS)}
+              onChange={(e) => setCourtesyEnd(e.target.value)}
+            />
+          </PortalField>
+          <PortalField label="Motivo" hint="Fica no histórico do cliente. De 5 a 500 caracteres.">
+            <PortalTextarea value={courtesyReason} onChange={(e) => setCourtesyReason(e.target.value)} maxLength={500} />
+          </PortalField>
+        </div>
+      </PortalModalShell>
+
+      <PortalModalShell
+        open={revokeOpen}
+        title="Encerrar cortesia"
+        description="Os módulos da oferta são desligados agora."
+        onClose={() => setRevokeOpen(false)}
+        footer={
+          <>
+            <PortalActionButton onClick={() => setRevokeOpen(false)}>Cancelar</PortalActionButton>
+            <PortalActionButton
+              variant="primary"
+              onClick={() => void confirmRevoke()}
+              disabled={actions.revokeCourtesy.isPending}
+            >
+              {actions.revokeCourtesy.isPending ? 'Aguarde…' : 'Encerrar'}
+            </PortalActionButton>
+          </>
+        }
+      >
+        <PortalField label="Motivo" hint="Fica no histórico do cliente. De 5 a 500 caracteres.">
+          <PortalTextarea value={revokeReason} onChange={(e) => setRevokeReason(e.target.value)} maxLength={500} />
+        </PortalField>
       </PortalModalShell>
 
       <PortalModalShell

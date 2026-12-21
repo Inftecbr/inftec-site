@@ -76,6 +76,15 @@ export function useTenantHistory(tenantId: string) {
   })
 }
 
+export function useTenantCourtesy(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.courtesy(tenantId),
+    queryFn: () => backofficeApi.courtesy(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
 export function useTenantMutations(tenantId: string) {
   const client = usePortalApiClient()
   const qc = useQueryClient()
@@ -87,6 +96,15 @@ export function useTenantMutations(tenantId: string) {
   return {
     activateOffer: useMutation({
       mutationFn: (offerId: string) => backofficeApi.activateOffer(client, tenantId, offerId),
+      onSuccess: refresh,
+    }),
+    grantCourtesy: useMutation({
+      mutationFn: (input: { offerId: string; endsAtUtc: string; reason: string }) =>
+        backofficeApi.grantCourtesy(client, tenantId, input.offerId, input.endsAtUtc, input.reason),
+      onSuccess: refresh,
+    }),
+    revokeCourtesy: useMutation({
+      mutationFn: (reason: string) => backofficeApi.revokeCourtesy(client, tenantId, reason),
       onSuccess: refresh,
     }),
     suspend: useMutation({

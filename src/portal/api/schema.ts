@@ -17,6 +17,8 @@ export type TenantDetail = Schemas['TenantCommercialDetail']
 export type TenantAction = Schemas['BackofficeAction']
 export type TenantLifecycleResult = Schemas['TenantLifecycleResultDto']
 export type ActivatePlanResult = Schemas['ActivateCommercialPlanResult']
+export type CourtesyStatus = Schemas['CourtesyStatusDto']
+export type CourtesyGrant = Schemas['CourtesyGrantDto']
 
 export type InvoicePage = Schemas['BackofficeInvoicePageDto']
 export type InvoiceRow = Schemas['BackofficeInvoiceDto']

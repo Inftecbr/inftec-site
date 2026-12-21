@@ -3165,6 +3165,149 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tenants/{tenantId}/courtesy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Platform administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Courtesy`
+         *     **Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.
+         *     **Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.
+         *     **Current route:** `(none)`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CourtesyStatusDto"];
+                        "application/json": components["schemas"]["CourtesyStatusDto"];
+                        "text/json": components["schemas"]["CourtesyStatusDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Platform administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Courtesy`
+         *     **Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.
+         *     **Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.
+         *     **Current route:** `(none)`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GrantCourtesyRequestDto"];
+                    "text/json": components["schemas"]["GrantCourtesyRequestDto"];
+                    "application/*+json": components["schemas"]["GrantCourtesyRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CourtesyGrantDto"];
+                        "application/json": components["schemas"]["CourtesyGrantDto"];
+                        "text/json": components["schemas"]["CourtesyGrantDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenants/{tenantId}/courtesy/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Platform administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Courtesy`
+         *     **Purpose:** Cortesia de oferta por cliente, com motivo, prazo e trilha de auditoria.
+         *     **Operational flow:** Back-office courtesy: grant enables the offer modules without billing until the end date; revoke or expiry disables them.
+         *     **Current route:** `(none)`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RevokeCourtesyRequestDto"];
+                    "text/json": components["schemas"]["RevokeCourtesyRequestDto"];
+                    "application/*+json": components["schemas"]["RevokeCourtesyRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CourtesyGrantDto"];
+                        "application/json": components["schemas"]["CourtesyGrantDto"];
+                        "text/json": components["schemas"]["CourtesyGrantDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenants/{tenantId}/suspend": {
         parameters: {
             query?: never;
@@ -3842,6 +3985,31 @@ export interface components {
             /** Format: date-time */
             updatedAtUtc: string;
         };
+        CourtesyGrantDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tenantId: string;
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            offerVersionId: string;
+            /** Format: date-time */
+            startsAtUtc: string;
+            /** Format: date-time */
+            endsAtUtc: string;
+            reason: string | null;
+            grantedBy: string | null;
+            state: string | null;
+            /** Format: date-time */
+            endedAtUtc: string | null;
+            endedBy: string | null;
+            endReason: string | null;
+        };
+        CourtesyStatusDto: {
+            open: components["schemas"]["CourtesyGrantDto"];
+            history: components["schemas"]["CourtesyGrantDto"][] | null;
+        };
         CreateCommercialSegmentRequestDto: {
             segmentId: string | null;
             displayName: string | null;
@@ -3888,6 +4056,13 @@ export interface components {
         };
         GrantBackofficeAccessRequestDto: {
             email: string | null;
+        };
+        GrantCourtesyRequestDto: {
+            /** Format: uuid */
+            offerId: string;
+            /** Format: date-time */
+            endsAtUtc: string;
+            reason: string | null;
         };
         InviteOrganizationMemberCommand: {
             email: string | null;
@@ -4179,6 +4354,9 @@ export interface components {
         ReplaceShowcaseItemsRequest: {
             items: components["schemas"]["ShowcaseItemRequest"][] | null;
         };
+        RevokeCourtesyRequestDto: {
+            reason: string | null;
+        };
         SetOrganizationEntitlementsCommand: {
             enabledModules: string[] | null;
         };
@@ -4214,7 +4392,7 @@ export interface components {
          * Format: int32
          * @enum {integer}
          */
-        SubscriptionStatus: 0 | 1 | 2 | 3;
+        SubscriptionStatus: 0 | 1 | 2 | 3 | 4;
         TenantBillingSummary: {
             /** Format: int32 */
             pendingInvoiceCount: number;
