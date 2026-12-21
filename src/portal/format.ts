@@ -118,3 +118,12 @@ export function healthStatus(status: string | null | undefined) {
       return { label: 'Fora do ar', tone: 'warning' as Tone }
   }
 }
+
+/** Commercial rule enforced by the core at publish time: whole reais ending in 7. */
+export function priceRuleError(price: string, onRequest: boolean): string | undefined {
+  if (onRequest || price.trim() === '') return undefined
+  const value = Number(price.replace(',', '.'))
+  if (!Number.isFinite(value)) return undefined
+  if (Number.isInteger(value) && value % 10 === 7) return undefined
+  return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
+}
