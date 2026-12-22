@@ -22,6 +22,7 @@ export type CourtesyGrant = Schemas['CourtesyGrantDto']
 
 export type InvoicePage = Schemas['BackofficeInvoicePageDto']
 export type InvoiceRow = Schemas['BackofficeInvoiceDto']
+export type TenantOptionalModules = Schemas['ContractedOptionalModulesDto']
 export type InvoiceTotals = Schemas['InvoiceTotals']
 export type Invoice = Schemas['Invoice']
 

@@ -15,6 +15,7 @@ import {
   date,
   dateTime,
   money,
+  optionalModuleState,
   subscriptionStatus,
   tenantStatus,
 } from '../../portal/format'
@@ -25,6 +26,7 @@ import {
   useTenantCourtesy,
   useTenantHistory,
   useTenantMutations,
+  useTenantOptionalModules,
 } from '../../portal/query/hooks'
 
 type TabId = 'overview' | 'offer' | 'courtesy' | 'invoices' | 'history'
@@ -56,6 +58,7 @@ export default function PortalTenantDetailPage() {
   const detail = useTenant(tenantId)
   const history = useTenantHistory(tenantId)
   const courtesy = useTenantCourtesy(tenantId)
+  const optional = useTenantOptionalModules(tenantId)
   const invoices = useInvoices({ tenantId, page: 1, pageSize: 50 })
   const offers = useOffers()
   const actions = useTenantMutations(tenantId)
@@ -79,6 +82,7 @@ export default function PortalTenantDetailPage() {
 
   const overview = detail.data?.overview
   const status = tenantStatus(overview?.status)
+  const turningOff = optional.data?.modules?.find((x) => x.state === 'turning_off')
   const isSuspended = (overview?.status ?? '').toLowerCase() === 'suspended'
   const sellable = (offers.data ?? []).filter((o) => o.sellable)
   const hasPaidPlan = (overview?.activeSubscription?.status ?? '').toLowerCase() === 'active'
@@ -279,6 +283,21 @@ export default function PortalTenantDetailPage() {
                   Oferta atual:{' '}
                   <span className="font-medium text-text-primary">{overview.currentPlanName || 'Sem oferta'}</span>
                 </p>
+                {optional.data?.modules?.length ? (
+                  <dl className="space-y-3 text-sm">
+                    <Row
+                      label={turningOff ? `Mensalidade a partir de ${date(turningOff.offFromUtc)}` : 'Mensalidade'}
+                      value={optional.data.isCourtesy ? 'Sem cobrança durante a cortesia' : `${money(optional.data.monthlyAmount)}/mês`}
+                    />
+                    {optional.data.modules.map((x) => (
+                      <Row
+                        key={x.key}
+                        label={`${x.name} · ${money(x.amount)}/mês`}
+                        value={optionalModuleState(x.state, x.offFromUtc)}
+                      />
+                    ))}
+                  </dl>
+                ) : null}
                 <p className="text-xs text-text-muted">
                   Trocar a oferta cria a assinatura na versão publicada e libera os módulos dela. Só ofertas à venda
                   aparecem na lista.

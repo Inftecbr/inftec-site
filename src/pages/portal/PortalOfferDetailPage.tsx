@@ -8,7 +8,7 @@ import { PortalActionButton } from '../../components/portal/layout/PortalPageToo
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, offerStatus, priceRuleError } from '../../portal/format'
+import { dateTime, money, offerStatus, optionalAmountError, priceRuleError } from '../../portal/format'
 import { useCatalogReference, useOffer, useOfferMutations } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -18,6 +18,8 @@ type TermsDraft = {
   onRequest: boolean
   trialDays: string
   modules: string[]
+  /** Valor por mês dos módulos que o cliente pode desligar. */
+  optional: Record<string, string>
   quotas: Record<string, QuotaDraft>
 }
 
@@ -27,6 +29,7 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
     onRequest: Boolean(version?.priceOnRequest),
     trialDays: String(version?.trialDays ?? 0),
     modules: [...(version?.modules ?? [])],
+    optional: Object.fromEntries((version?.optionalModules ?? []).map((x) => [x.moduleKey ?? '', String(x.amount)])),
     quotas: Object.fromEntries(
       (version?.quotas ?? []).map((q) => [
         q.quotaKey ?? '',
@@ -107,6 +110,7 @@ export default function PortalOfferDetailPage() {
     )
   }
 
+  const moduleName = (key: string) => modules.data?.find((x) => x.key === key)?.name ?? key
   const retired = o.status === 'retired'
   const draft = o.draftVersion
   const status = offerStatus(o.status)
@@ -151,6 +155,15 @@ export default function PortalOfferDetailPage() {
       toast.error('Informe o preço em reais (zero ou mais) ou marque "sob consulta".')
       return
     }
+    const optionalModules = terms.onRequest
+      ? []
+      : terms.modules
+          .filter((key) => key in terms.optional)
+          .map((key) => ({ moduleKey: key, amount: Number(terms.optional[key].replace(',', '.')) }))
+    if (optionalModules.some((x) => !(x.amount > 0))) {
+      toast.error('Informe o valor por mês de cada módulo que o cliente pode desligar.')
+      return
+    }
     const quotas = visibleQuotaTypes()
       .map((q) => ({ key: q.key ?? '', draft: terms.quotas[q.key ?? ''] }))
       .filter((q) => q.draft && (q.draft.unlimited || q.draft.limit.trim() !== ''))
@@ -167,6 +180,7 @@ export default function PortalOfferDetailPage() {
             priceAmount: terms.onRequest ? null : Number(price),
             trialDays: Number(terms.trialDays) || 0,
             modules: terms.modules,
+            optionalModules,
             quotas,
           },
         }),
@@ -204,6 +218,13 @@ export default function PortalOfferDetailPage() {
       ...t,
       modules: t.modules.includes(key) ? t.modules.filter((k) => k !== key) : [...t.modules, key],
     }))
+  }
+
+  function setOptional(key: string, amount: string | null) {
+    setTerms((t) => {
+      const { [key]: _removed, ...others } = t.optional
+      return { ...t, optional: amount === null ? others : { ...others, [key]: amount } }
+    })
   }
 
   function setQuota(key: string, patch: Partial<QuotaDraft>) {
@@ -307,7 +328,7 @@ export default function PortalOfferDetailPage() {
 
         <PortalDataCard title="Versão publicada">
           {o.publishedVersion ? (
-            <VersionSummary version={o.publishedVersion} moduleName={(k) => modules.data?.find((x) => x.key === k)?.name ?? k} />
+            <VersionSummary version={o.publishedVersion} moduleName={moduleName} />
           ) : (
             <p className="p-4 text-sm text-text-secondary">
               Ainda não publicada. Esta oferta não aparece na vitrine e não pode ser atribuída a clientes.
@@ -374,6 +395,15 @@ export default function PortalOfferDetailPage() {
                 ))}
               </div>
             </div>
+
+            {!terms.onRequest && terms.modules.length > 0 ? (
+              <OptionalModulesFields
+                terms={terms}
+                moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => terms.modules.includes(key))}
+                moduleName={moduleName}
+                onChange={setOptional}
+              />
+            ) : null}
 
             <div>
               <p className="text-sm font-medium text-text-primary">Cotas por mês</p>
@@ -504,6 +534,56 @@ export default function PortalOfferDetailPage() {
   )
 }
 
+function OptionalModulesFields({
+  terms,
+  moduleKeys,
+  moduleName,
+  onChange,
+}: {
+  terms: TermsDraft
+  moduleKeys: string[]
+  moduleName: (key: string) => string
+  onChange: (key: string, amount: string | null) => void
+}) {
+  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => Number(terms.optional[key].replace(',', '.')) || 0)
+  const price = Number(terms.price.replace(',', '.'))
+  const base = price - amounts.reduce((sum, amount) => sum + amount, 0)
+  return (
+    <div>
+      <p className="text-sm font-medium text-text-primary">Módulos que o cliente pode desligar</p>
+      <p className="text-xs text-text-muted mt-0.5">
+        Vêm ligados. O valor já está dentro do preço da oferta e sai da mensalidade quando o cliente desliga.
+      </p>
+      <div className="mt-3 space-y-3">
+        {moduleKeys.map((key) => {
+          const amount = terms.optional[key]
+          const optional = amount !== undefined
+          return (
+            <div key={key} className="grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
+              <Check label={moduleName(key)} checked={optional} onChange={(v) => onChange(key, v ? '' : null)} />
+              {optional ? (
+                <PortalField label="Valor por mês (R$)" error={optionalAmountError(amount)}>
+                  <PortalInput
+                    inputMode="decimal"
+                    value={amount}
+                    aria-label={`Valor por mês de ${moduleName(key)}`}
+                    onChange={(e) => onChange(key, e.target.value)}
+                  />
+                </PortalField>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+      {amounts.length > 0 && base > 0 ? (
+        <p className="mt-3 text-sm text-text-secondary">
+          Com tudo ligado: {money(price)}/mês. Com todos desligados: {money(base)}/mês.
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function VersionSummary({ version, moduleName }: { version: OfferVersion; moduleName: (key: string) => string }) {
   return (
     <dl className="p-4 space-y-3 text-sm">
@@ -525,6 +605,15 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
         <dt className="text-text-muted text-xs">Módulos</dt>
         <dd className="text-text-primary">{(version.modules ?? []).map(moduleName).join(', ') || '—'}</dd>
       </div>
+      {version.optionalModules?.length ? (
+        <div>
+          <dt className="text-text-muted text-xs">O cliente pode desligar</dt>
+          <dd className="text-text-primary">
+            {version.optionalModules.map((x) => `${x.name}: ${money(x.amount)}/mês`).join(' · ')}
+            <span className="block text-xs text-text-muted">Com todos desligados: {money(version.basePriceAmount)}/mês</span>
+          </dd>
+        </div>
+      ) : null}
       <div>
         <dt className="text-text-muted text-xs">Cotas por mês</dt>
         <dd className="text-text-primary">

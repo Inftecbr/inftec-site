@@ -1778,6 +1778,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organization/optional-modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.OptionalModules`
+         *     **Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.
+         *     **Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.
+         *     **Current route:** `api/organization/optional-modules`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractedOptionalModulesDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/optional-modules/{moduleKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.OptionalModules`
+         *     **Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.
+         *     **Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.
+         *     **Current route:** `api/organization/optional-modules`
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    moduleKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SwitchOptionalModuleRequest"];
+                    "text/json": components["schemas"]["SwitchOptionalModuleRequest"];
+                    "application/*+json": components["schemas"]["SwitchOptionalModuleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractedOptionalModulesDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organization/capabilities": {
         parameters: {
             query?: never;
@@ -1868,6 +1966,51 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["OrganizationMemberSnapshot"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Authenticated tenant members`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Organization.Foundation`
+         *     **Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).
+         *     **Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.
+         *     **Current route:** `api/organization`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationMemberSnapshot"];
                     };
                 };
             };
@@ -3418,6 +3561,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tenants/{tenantId}/optional-modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Platform administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.OptionalModules`
+         *     **Purpose:** Módulos opcionais que o cliente mantém ligados e a mensalidade resultante.
+         *     **Operational flow:** Consulta do back-office; nada é alterado.
+         *     **Current route:** `tenants/{tenantId:guid}/optional-modules`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ContractedOptionalModulesDto"];
+                        "application/json": components["schemas"]["ContractedOptionalModulesDto"];
+                        "text/json": components["schemas"]["ContractedOptionalModulesDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenants/plan": {
         parameters: {
             query?: never;
@@ -3921,6 +4113,7 @@ export interface components {
             /** Format: date-time */
             paidAtUtc: string | null;
             paymentLink: string | null;
+            items: components["schemas"]["InvoiceItem"][] | null;
         };
         BackofficeInvoicePageDto: {
             items: components["schemas"]["BackofficeInvoiceDto"][] | null;
@@ -3984,6 +4177,24 @@ export interface components {
             createdAtUtc: string;
             /** Format: date-time */
             updatedAtUtc: string;
+        };
+        ContractedOptionalModuleDto: {
+            key: string | null;
+            name: string | null;
+            /** Format: double */
+            amount: number;
+            state: string | null;
+            /** Format: date-time */
+            offFromUtc: string | null;
+        };
+        ContractedOptionalModulesDto: {
+            offerName: string | null;
+            /** Format: double */
+            monthlyAmount: number | null;
+            isCourtesy: boolean;
+            /** Format: date-time */
+            nextMonthUtc: string | null;
+            modules: components["schemas"]["ContractedOptionalModuleDto"][] | null;
         };
         CourtesyGrantDto: {
             /** Format: uuid */
@@ -4087,12 +4298,23 @@ export interface components {
             dueAtUtc: string;
             /** Format: double */
             amount: number;
+            items: components["schemas"]["InvoiceItem"][] | null;
             status: components["schemas"]["InvoiceStatus"];
             /** Format: date-time */
             readonly paidAtUtc: string | null;
             readonly externalPaymentId: string | null;
             readonly paymentLink: string | null;
             readonly pixQrCode: string | null;
+        };
+        InvoiceItem: {
+            feature: string | null;
+            description: string | null;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            amount: number;
         };
         /**
          * Format: int32
@@ -4165,6 +4387,7 @@ export interface components {
             trialDays: number;
             modules: string[] | null;
             quotas: components["schemas"]["OfferQuotaRequest"][] | null;
+            optionalModules: components["schemas"]["OptionalModuleRequest"][] | null;
         };
         OfferVersionDto: {
             /** Format: uuid */
@@ -4180,6 +4403,9 @@ export interface components {
             /** Format: int32 */
             trialDays: number;
             modules: string[] | null;
+            optionalModules: components["schemas"]["OptionalModuleDto"][] | null;
+            /** Format: double */
+            basePriceAmount: number | null;
             quotas: components["schemas"]["OfferQuotaDto"][] | null;
             missingQuotaKeys: string[] | null;
             /** Format: date-time */
@@ -4188,6 +4414,17 @@ export interface components {
             /** Format: date-time */
             publishedAtUtc: string | null;
             publishedBy: string | null;
+        };
+        OptionalModuleDto: {
+            moduleKey: string | null;
+            name: string | null;
+            /** Format: double */
+            amount: number;
+        };
+        OptionalModuleRequest: {
+            moduleKey: string | null;
+            /** Format: double */
+            amount: number;
         };
         OrganizationAuditHttpEntry: {
             /** Format: uuid */
@@ -4393,6 +4630,9 @@ export interface components {
          * @enum {integer}
          */
         SubscriptionStatus: 0 | 1 | 2 | 3 | 4;
+        SwitchOptionalModuleRequest: {
+            enabled: boolean;
+        };
         TenantBillingSummary: {
             /** Format: int32 */
             pendingInvoiceCount: number;

@@ -2,7 +2,7 @@
     "openapi": "3.0.1",
     "info": {
         "title": "INFTEC Portal API",
-        "description": "BFF.Admin surfaces for INFTEC Portal only.\n\n## Product surface (BFF-oriented)\nThe platform is organized by **product BFFs**, not by technical modules:\n- **BFF.Operation** \u2014 War Room (queue, workspace, context, assets, realtime)\n- **BFF.Onboarding** \u2014 tenant and channel setup\n- **BFF.Analytics** \u2014 behavioral intelligence and outcomes\n- **BFF.Admin** \u2014 tenants, users, plans, billing, integrations\n- **Technical / Internal** \u2014 health, webhooks, diagnostics (not for product UI)\n- **Deprecated / Legacy** \u2014 portal and CRM surfaces superseded by War Room\n\n## Consumption rules\n1. Frontend must consume only operations marked **`x-frontend-allowed: true`**.\n2. **`/api/journeys/*`** routes are journey-first product surfaces.\n3. **`internal/*`** is exclusive to BFF/platform orchestration \u2014 never from the browser.\n4. **Deprecated / Legacy** must not be used in new Operation flows.\n5. **War Room** canonical surface: `BFF.Operation / War Room/*`.\n6. Do **not** compose domain logic in the frontend; use screen-ready BFF payloads.\n7. Do **not** mix **Portal** or **CRM** legacy APIs with War Room.\n8. Prefer front-specific OpenAPI documents (/swagger/{front}/swagger.json) for SDK generation.\n9. Check **x-target-front** on every operation before calling from a browser app.\n\n**Frontend applications must consume journey APIs only. Do not compose product screens from internal, deprecated, or technical endpoints.**\n\n## API Semantic Taxonomy (technical metadata)\nLegacy journey axis metadata is retained in `x-api-*` extensions for governance.\n",
+        "description": "BFF.Admin surfaces for INFTEC Portal only.\n\n## Product surface (BFF-oriented)\nThe platform is organized by **product BFFs**, not by technical modules:\n- **BFF.Operation** — War Room (queue, workspace, context, assets, realtime)\n- **BFF.Onboarding** — tenant and channel setup\n- **BFF.Analytics** — behavioral intelligence and outcomes\n- **BFF.Admin** — tenants, users, plans, billing, integrations\n- **Technical / Internal** — health, webhooks, diagnostics (not for product UI)\n- **Deprecated / Legacy** — portal and CRM surfaces superseded by War Room\n\n## Consumption rules\n1. Frontend must consume only operations marked **`x-frontend-allowed: true`**.\n2. **`/api/journeys/*`** routes are journey-first product surfaces.\n3. **`internal/*`** is exclusive to BFF/platform orchestration — never from the browser.\n4. **Deprecated / Legacy** must not be used in new Operation flows.\n5. **War Room** canonical surface: `BFF.Operation / War Room/*`.\n6. Do **not** compose domain logic in the frontend; use screen-ready BFF payloads.\n7. Do **not** mix **Portal** or **CRM** legacy APIs with War Room.\n8. Prefer front-specific OpenAPI documents (/swagger/{front}/swagger.json) for SDK generation.\n9. Check **x-target-front** on every operation before calling from a browser app.\n\n**Frontend applications must consume journey APIs only. Do not compose product screens from internal, deprecated, or technical endpoints.**\n\n## API Semantic Taxonomy (technical metadata)\nLegacy journey axis metadata is retained in `x-api-*` extensions for governance.\n",
         "version": "v1"
     },
     "paths": {
@@ -11,7 +11,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Overview`  \n**Purpose:** Painel de n\u00fameros do back-office e diagn\u00f3stico de sa\u00fade da API para a equipe INFTEC.  \n**Operational flow:** Back-office home: customers, billing, catalog and team summary; health of the API dependencies.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Overview`  \n**Purpose:** Painel de números do back-office e diagnóstico de saúde da API para a equipe INFTEC.  \n**Operational flow:** Back-office home: customers, billing, catalog and team summary; health of the API dependencies.  \n**Current route:** `backoffice`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -51,7 +51,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Overview`  \n**Purpose:** Painel de n\u00fameros do back-office e diagn\u00f3stico de sa\u00fade da API para a equipe INFTEC.  \n**Operational flow:** Back-office home: customers, billing, catalog and team summary; health of the API dependencies.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Overview`  \n**Purpose:** Painel de números do back-office e diagnóstico de saúde da API para a equipe INFTEC.  \n**Operational flow:** Back-office home: customers, billing, catalog and team summary; health of the API dependencies.  \n**Current route:** `backoffice`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -91,7 +91,7 @@
                 "tags": [
                     "BFF.Admin / Users"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem \u00e9 equipe INFTEC no back-office e gest\u00e3o desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem é equipe INFTEC no back-office e gestão desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -131,7 +131,7 @@
                 "tags": [
                     "BFF.Admin / Users"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem \u00e9 equipe INFTEC no back-office e gest\u00e3o desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem é equipe INFTEC no back-office e gestão desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
                 "parameters": [
                     {
                         "name": "includeRevoked",
@@ -188,7 +188,7 @@
                 "tags": [
                     "BFF.Admin / Users"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem \u00e9 equipe INFTEC no back-office e gest\u00e3o desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem é equipe INFTEC no back-office e gestão desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -247,7 +247,7 @@
                 "tags": [
                     "BFF.Admin / Users"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem \u00e9 equipe INFTEC no back-office e gest\u00e3o desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
+                "description": "**Product surface:** `BFF.Admin / Users`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Backoffice.Team`  \n**Purpose:** Quem é equipe INFTEC no back-office e gestão desse acesso pela tabela de administradores do IAM.  \n**Operational flow:** Back-office staff access: self check, list, grant by e-mail and revoke with trail.  \n**Current route:** `backoffice`",
                 "parameters": [
                     {
                         "name": "identityId",
@@ -281,7 +281,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.TenantInvoices`  \n**Purpose:** Consulta das faturas do pr\u00f3prio tenant.  \n**Operational flow:** Tenant reads its own invoices; charges are created and settled by INFTEC commercial authority.  \n**Current route:** `billing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.TenantInvoices`  \n**Purpose:** Consulta das faturas do próprio tenant.  \n**Operational flow:** Tenant reads its own invoices; charges are created and settled by INFTEC commercial authority.  \n**Current route:** `billing`",
                 "parameters": [
                     {
                         "name": "take",
@@ -315,7 +315,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.TenantInvoices`  \n**Purpose:** Consulta das faturas do pr\u00f3prio tenant.  \n**Operational flow:** Tenant reads its own invoices; charges are created and settled by INFTEC commercial authority.  \n**Current route:** `billing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.TenantInvoices`  \n**Purpose:** Consulta das faturas do próprio tenant.  \n**Operational flow:** Tenant reads its own invoices; charges are created and settled by INFTEC commercial authority.  \n**Current route:** `billing`",
                 "parameters": [
                     {
                         "name": "invoiceId",
@@ -349,7 +349,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Gera\u00e7\u00e3o, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Geração, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -418,7 +418,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Gera\u00e7\u00e3o, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Geração, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -478,7 +478,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Gera\u00e7\u00e3o, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Geração, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -545,7 +545,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Gera\u00e7\u00e3o, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Geração, consulta e baixa interna de faturas de um cliente pela autoridade comercial INFTEC.  \n**Operational flow:** Back-office invoice generation from usage, listing and internal settlement for a named tenant.  \n**Current route:** `tenants/{tenantId:guid}/billing/invoices`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -607,7 +607,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.UsageEventsAndComputation`  \n**Purpose:** Registra eventos de uso de billing e executa c\u00e1lculos de cobran\u00e7a em tempo de execu\u00e7\u00e3o.  \n**Operational flow:** Runtime usage registration and monetization computation cycle.  \n**Current route:** `billing/events`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.UsageEventsAndComputation`  \n**Purpose:** Registra eventos de uso de billing e executa cálculos de cobrança em tempo de execução.  \n**Operational flow:** Runtime usage registration and monetization computation cycle.  \n**Current route:** `billing/events`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -649,7 +649,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.UsageEventsAndComputation`  \n**Purpose:** Registra eventos de uso de billing e executa c\u00e1lculos de cobran\u00e7a em tempo de execu\u00e7\u00e3o.  \n**Operational flow:** Runtime usage registration and monetization computation cycle.  \n**Current route:** `billing/events`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.UsageEventsAndComputation`  \n**Purpose:** Registra eventos de uso de billing e executa cálculos de cobrança em tempo de execução.  \n**Operational flow:** Runtime usage registration and monetization computation cycle.  \n**Current route:** `billing/events`",
                 "parameters": [
                     {
                         "name": "yearMonth",
@@ -682,7 +682,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Vis\u00e3o global de faturas de todos os clientes, com situa\u00e7\u00e3o e totais, para a equipe INFTEC.  \n**Operational flow:** Back-office billing overview across tenants: filter by situation, month and client.  \n**Current route:** `billing/admin/invoices`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.CommercialAuthority`  \n**Purpose:** Visão global de faturas de todos os clientes, com situação e totais, para a equipe INFTEC.  \n**Operational flow:** Back-office billing overview across tenants: filter by situation, month and client.  \n**Current route:** `billing/admin/invoices`",
                 "parameters": [
                     {
                         "name": "situation",
@@ -765,7 +765,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governan\u00e7a de precifica\u00e7\u00e3o de billing para funcionalidades fatur\u00e1veis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governança de precificação de billing para funcionalidades faturáveis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -788,7 +788,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governan\u00e7a de precifica\u00e7\u00e3o de billing para funcionalidades fatur\u00e1veis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governança de precificação de billing para funcionalidades faturáveis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
                 "parameters": [
                     {
                         "name": "feature",
@@ -821,7 +821,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governan\u00e7a de precifica\u00e7\u00e3o de billing para funcionalidades fatur\u00e1veis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governança de precificação de billing para funcionalidades faturáveis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
                 "parameters": [
                     {
                         "name": "feature",
@@ -862,7 +862,7 @@
                 "tags": [
                     "BFF.Admin / Billing"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governan\u00e7a de precifica\u00e7\u00e3o de billing para funcionalidades fatur\u00e1veis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
+                "description": "**Product surface:** `BFF.Admin / Billing`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Billing.PricingGovernance`  \n**Purpose:** Define e consulta a governança de precificação de billing para funcionalidades faturáveis.  \n**Operational flow:** Administrative pricing governance supporting monetization policies.  \n**Current route:** `billing/pricing`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -904,7 +904,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -953,7 +953,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1002,7 +1002,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1051,7 +1051,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "productCode",
@@ -1107,7 +1107,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1166,7 +1166,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1215,7 +1215,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1285,7 +1285,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1353,7 +1353,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1404,7 +1404,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1474,7 +1474,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1525,7 +1525,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1576,7 +1576,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho \u2192 publicar (vers\u00e3o imut\u00e1vel) \u2192 nova vers\u00e3o ou aposentar. Sem exclus\u00e3o f\u00edsica.  \n**Current route:** `catalog`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.CatalogGovernance`  \n**Purpose:** Monta, publica e aposenta as ofertas comerciais (planos) de cada produto.  \n**Operational flow:** Rascunho → publicar (versão imutável) → nova versão ou aposentar. Sem exclusão física.  \n**Current route:** `catalog`",
                 "parameters": [
                     {
                         "name": "offerId",
@@ -1627,7 +1627,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o cat\u00e1logo global de segmentos comerciais de atua\u00e7\u00e3o.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o catálogo global de segmentos comerciais de atuação.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1674,7 +1674,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o cat\u00e1logo global de segmentos comerciais de atua\u00e7\u00e3o.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o catálogo global de segmentos comerciais de atuação.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1733,7 +1733,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o cat\u00e1logo global de segmentos comerciais de atua\u00e7\u00e3o.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o catálogo global de segmentos comerciais de atuação.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "segmentId",
@@ -1781,7 +1781,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o cat\u00e1logo global de segmentos comerciais de atua\u00e7\u00e3o.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.CommercialSegments`  \n**Purpose:** Gerencia o catálogo global de segmentos comerciais de atuação.  \n**Operational flow:** Administrative governance over commercial segment catalog.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "segmentId",
@@ -1833,7 +1833,7 @@
                 "tags": [
                     "BFF.Admin / Integrations"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integra\u00e7\u00e3o Meta no n\u00edvel do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
+                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integração Meta no nível do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1873,7 +1873,7 @@
                 "tags": [
                     "BFF.Admin / Integrations"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integra\u00e7\u00e3o Meta no n\u00edvel do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
+                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integração Meta no nível do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -1894,7 +1894,7 @@
                 "tags": [
                     "BFF.Admin / Integrations"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integra\u00e7\u00e3o Meta no n\u00edvel do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
+                "description": "**Product surface:** `BFF.Admin / Integrations`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Integrations.MetaTenantCredentials`  \n**Purpose:** Administra credenciais de integração Meta no nível do tenant.  \n**Operational flow:** Tenant integration setup flow for onboarding activation.  \n**Current route:** `integrations/meta`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -1912,12 +1912,101 @@
                 "x-api-exposure": "Public/Admin"
             }
         },
+        "/api/organization/optional-modules": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractedOptionalModulesDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Plans.OptionalModules",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/optional-modules/{moduleKey}": {
+            "put": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
+                "parameters": [
+                    {
+                        "name": "moduleKey",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SwitchOptionalModuleRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SwitchOptionalModuleRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SwitchOptionalModuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractedOptionalModulesDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Plans.OptionalModules",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/api/organization/capabilities": {
             "get": {
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1957,7 +2046,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "search",
@@ -2001,12 +2090,42 @@
                 "x-api-exposure": "Public/Admin"
             }
         },
+        "/api/organization/members/me": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationMemberSnapshot"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Authenticated tenant members",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Organization.Foundation",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/api/organization/members/{userId}": {
             "get": {
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2044,7 +2163,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2084,7 +2203,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2133,7 +2252,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "token",
@@ -2172,7 +2291,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2221,7 +2340,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2270,7 +2389,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2319,7 +2438,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "invitationId",
@@ -2360,7 +2479,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "invitationId",
@@ -2394,7 +2513,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "invitationId",
@@ -2428,7 +2547,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "openOnly",
@@ -2470,7 +2589,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2519,7 +2638,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2557,7 +2676,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2597,7 +2716,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2635,7 +2754,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "userId",
@@ -2675,7 +2794,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2706,7 +2825,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2755,7 +2874,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "profileId",
@@ -2794,7 +2913,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "profileId",
@@ -2852,7 +2971,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "profileId",
@@ -2886,7 +3005,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "profileId",
@@ -2939,7 +3058,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2972,7 +3091,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3003,7 +3122,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3045,7 +3164,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3087,7 +3206,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API can\u00f4nica do dom\u00ednio organizacional (membros, perfis, permiss\u00f5es, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Authenticated tenant members`  \n**Frontend allowed:** `True`  \n**Boundary:** `Organization.Foundation`  \n**Purpose:** API canônica do domínio organizacional (membros, perfis, permissões, convites, entitlements, auditoria).  \n**Operational flow:** Governance flow for canonical Identity + Membership + Profile + Permissions.  \n**Current route:** `api/organization`",
                 "parameters": [
                     {
                         "name": "skip",
@@ -3157,7 +3276,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.PlanGovernance`  \n**Purpose:** Lista o cat\u00e1logo comercial no formato legado de planos (somente leitura).  \n**Operational flow:** Leitura; cria\u00e7\u00e3o e altera\u00e7\u00e3o ficam em /catalog/offers.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.PlanGovernance`  \n**Purpose:** Lista o catálogo comercial no formato legado de planos (somente leitura).  \n**Operational flow:** Leitura; criação e alteração ficam em /catalog/offers.  \n**Current route:** `(none)`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -3180,7 +3299,7 @@
                 "tags": [
                     "BFF.Admin / Subscriptions"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Subscriptions`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Subscriptions.TenantLifecycle`  \n**Purpose:** Consulta da assinatura ativa do pr\u00f3prio tenant.  \n**Operational flow:** Tenant reads its active subscription; activation goes through the commercial authority.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Subscriptions`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Subscriptions.TenantLifecycle`  \n**Purpose:** Consulta da assinatura ativa do próprio tenant.  \n**Operational flow:** Tenant reads its active subscription; activation goes through the commercial authority.  \n**Current route:** `(none)`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -3392,7 +3511,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Lifecycle`  \n**Purpose:** Suspens\u00e3o e reativa\u00e7\u00e3o de cliente com motivo e trilha de auditoria.  \n**Operational flow:** Back-office client lifecycle: suspend blocks access through IAM, reactivate restores it.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Lifecycle`  \n**Purpose:** Suspensão e reativação de cliente com motivo e trilha de auditoria.  \n**Operational flow:** Back-office client lifecycle: suspend blocks access through IAM, reactivate restores it.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3462,7 +3581,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Lifecycle`  \n**Purpose:** Suspens\u00e3o e reativa\u00e7\u00e3o de cliente com motivo e trilha de auditoria.  \n**Operational flow:** Back-office client lifecycle: suspend blocks access through IAM, reactivate restores it.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Lifecycle`  \n**Purpose:** Suspensão e reativação de cliente com motivo e trilha de auditoria.  \n**Operational flow:** Back-office client lifecycle: suspend blocks access through IAM, reactivate restores it.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3527,12 +3646,63 @@
                 "x-api-exposure": "Public/Admin"
             }
         },
+        "/tenants/{tenantId}/optional-modules": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais que o cliente mantém ligados e a mensalidade resultante.  \n**Operational flow:** Consulta do back-office; nada é alterado.  \n**Current route:** `tenants/{tenantId:guid}/optional-modules`",
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractedOptionalModulesDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractedOptionalModulesDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractedOptionalModulesDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Platform administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.OptionalModules",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/tenants/plan": {
             "post": {
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.PlanAssignmentGovernance`  \n**Purpose:** Atribui e consulta vincula\u00e7\u00f5es de planos de tenant sob governan\u00e7a administrativa.  \n**Operational flow:** Governance flow linking tenants to plan policies.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.PlanAssignmentGovernance`  \n**Purpose:** Atribui e consulta vinculações de planos de tenant sob governança administrativa.  \n**Operational flow:** Governance flow linking tenants to plan policies.  \n**Current route:** `(none)`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3572,7 +3742,7 @@
                 "tags": [
                     "BFF.Admin / Plans"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.PlanAssignmentGovernance`  \n**Purpose:** Atribui e consulta vincula\u00e7\u00f5es de planos de tenant sob governan\u00e7a administrativa.  \n**Operational flow:** Governance flow linking tenants to plan policies.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.PlanAssignmentGovernance`  \n**Purpose:** Atribui e consulta vinculações de planos de tenant sob governança administrativa.  \n**Operational flow:** Governance flow linking tenants to plan policies.  \n**Current route:** `(none)`",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -3595,7 +3765,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "search",
@@ -3667,7 +3837,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3729,7 +3899,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3780,7 +3950,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3849,7 +4019,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3919,7 +4089,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -3953,7 +4123,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribui\u00e7\u00e3o inicial de plano sob pol\u00edticas de governan\u00e7a.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Platform administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Tenancy.Provisioning`  \n**Purpose:** Provisionamento de tenant e atribuição inicial de plano sob políticas de governança.  \n**Operational flow:** Tenant provisioning and activation flow for onboarding.  \n**Current route:** `(none)`",
                 "parameters": [
                     {
                         "name": "tenantId",
@@ -4223,6 +4393,13 @@
                     "paymentLink": {
                         "type": "string",
                         "nullable": true
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceItem"
+                        },
+                        "nullable": true
                     }
                 },
                 "additionalProperties": false
@@ -4401,6 +4578,63 @@
                     "updatedAtUtc": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ContractedOptionalModuleDto": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "state": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offFromUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ContractedOptionalModulesDto": {
+                "type": "object",
+                "properties": {
+                    "offerName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "monthlyAmount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "isCourtesy": {
+                        "type": "boolean"
+                    },
+                    "nextMonthUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "modules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContractedOptionalModuleDto"
+                        },
+                        "nullable": true
                     }
                 },
                 "additionalProperties": false
@@ -4700,6 +4934,13 @@
                         "type": "number",
                         "format": "double"
                     },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceItem"
+                        },
+                        "nullable": true
+                    },
                     "status": {
                         "$ref": "#/components/schemas/InvoiceStatus"
                     },
@@ -4723,6 +4964,32 @@
                         "type": "string",
                         "nullable": true,
                         "readOnly": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "InvoiceItem": {
+                "type": "object",
+                "properties": {
+                    "feature": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "unitPrice": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
                     }
                 },
                 "additionalProperties": false
@@ -4933,6 +5200,13 @@
                             "$ref": "#/components/schemas/OfferQuotaRequest"
                         },
                         "nullable": true
+                    },
+                    "optionalModules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OptionalModuleRequest"
+                        },
+                        "nullable": true
                     }
                 },
                 "additionalProperties": false
@@ -4979,6 +5253,18 @@
                         },
                         "nullable": true
                     },
+                    "optionalModules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OptionalModuleDto"
+                        },
+                        "nullable": true
+                    },
+                    "basePriceAmount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
                     "quotas": {
                         "type": "array",
                         "items": {
@@ -5009,6 +5295,38 @@
                     "publishedBy": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OptionalModuleDto": {
+                "type": "object",
+                "properties": {
+                    "moduleKey": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OptionalModuleRequest": {
+                "type": "object",
+                "properties": {
+                    "moduleKey": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
                     }
                 },
                 "additionalProperties": false
@@ -5665,6 +5983,15 @@
                 ],
                 "type": "integer",
                 "format": "int32"
+            },
+            "SwitchOptionalModuleRequest": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
             },
             "TenantBillingSummary": {
                 "type": "object",
