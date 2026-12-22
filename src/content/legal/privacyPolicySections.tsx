@@ -109,6 +109,12 @@ export function PrivacyPolicyBody() {
             IA assistiva, canais selecionados após descoberta via integrações;
           </li>
           <li>
+            <strong>Dados de cobrança</strong> (somente de quem contrata um plano): CPF ou CNPJ, plano, valores e situação
+            dos pagamentos. Servem para cobrar a mensalidade e limitar o teste grátis a um por empresa. O número do cartão é
+            digitado na página do Asaas e não passa pelo Salefast, que guarda apenas a bandeira, os quatro últimos dígitos e
+            uma referência de cobrança;
+          </li>
+          <li>
             <strong>Dados inseridos ou sincronizados pelo cliente:</strong> conteúdo operacional necessário ao serviço
             (ver seção 5).
           </li>
@@ -204,6 +210,10 @@ export function PrivacyPolicyBody() {
         <ul className="list-disc pl-5 space-y-1">
           <li>Provedores de infraestrutura em nuvem e hospedagem de aplicações;</li>
           <li>Provedor de autenticação e gestão de identidade (ex.: Auth0), conforme configurado;</li>
+          <li>
+            Processador de pagamentos (Asaas), que recebe CPF ou CNPJ, nome e contato de quem contrata para criar as
+            cobranças;
+          </li>
           <li>Ferramentas de observabilidade técnica (logs, métricas, tracing) para operação e diagnóstico;</li>
           <li>Integrações habilitadas pelo cliente (Meta e demais canais);</li>
           <li>Consultores ou autoridades, quando exigido por lei ou ordem válida.</li>
@@ -257,6 +267,10 @@ export function PrivacyPolicyBody() {
         </p>
         <ul className="list-disc pl-5 space-y-1">
           <li>Dados de conta e contrato: enquanto durar a relação e prazos legais subsequentes;</li>
+          <li>
+            CPF ou CNPJ de quem inicia a contratação e não cadastra o cartão: apagado quando a contratação expira ou é
+            substituída;
+          </li>
           <li>Dados operacionais/conversacionais do tenant: conforme plano, solicitação de exclusão do cliente ou término do contrato;</li>
           <li>Logs técnicos: períodos curtos a moderados, alinhados à operação e diagnóstico;</li>
           <li>Backups: ciclos limitados, com expurgo conforme política interna.</li>
