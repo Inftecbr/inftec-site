@@ -137,6 +137,6 @@ export function optionalAmountError(amount: string): string | undefined {
 }
 
 export function optionalModuleState(state: string | null | undefined, offFromUtc: string | null | undefined): string {
-  if (state === 'turning_off') return `Ligado até a virada do mês. O cliente desligou a partir de ${date(offFromUtc)}`
+  if (state === 'turning_off') return `Ligado até a próxima cobrança. O cliente desligou a partir de ${date(offFromUtc)}`
   return state === 'off' ? `Desligado pelo cliente desde ${date(offFromUtc)}` : 'Ligado'
 }
