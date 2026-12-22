@@ -61,7 +61,21 @@ export default function InvoiceGrid({
               ]
             : []),
           { id: 'month', header: 'Competência', render: (i) => yearMonth(i.billingYearMonth) },
-          { id: 'amount', header: 'Valor', render: (i) => money(i.amount) },
+          {
+            id: 'amount',
+            header: 'Valor',
+            render: (i) => (
+              <>
+                {money(i.amount)}
+                {(i.items ?? []).map((item) => (
+                  <span key={item.feature} className="block text-xs text-text-muted">
+                    {item.description}
+                    {item.quantity > 1 ? ` (${item.quantity})` : ''}: {money(item.amount)}
+                  </span>
+                ))}
+              </>
+            ),
+          },
           {
             id: 'situation',
             header: 'Situação',

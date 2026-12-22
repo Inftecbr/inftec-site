@@ -85,6 +85,15 @@ export function useTenantCourtesy(tenantId: string) {
   })
 }
 
+export function useTenantOptionalModules(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.optionalModules(tenantId),
+    queryFn: () => backofficeApi.optionalModules(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
 export function useTenantMutations(tenantId: string) {
   const client = usePortalApiClient()
   const qc = useQueryClient()

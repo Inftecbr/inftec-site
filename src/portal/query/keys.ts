@@ -11,6 +11,7 @@ export const portalKeys = {
     list: (search: TenantSearch) => [...portalKeys.tenants.all(), 'list', search] as const,
     detail: (tenantId: string) => [...portalKeys.tenants.all(), 'detail', tenantId] as const,
     history: (tenantId: string) => [...portalKeys.tenants.all(), 'history', tenantId] as const,
+    optionalModules: (tenantId: string) => [...portalKeys.tenants.all(), 'optional-modules', tenantId] as const,
     courtesy: (tenantId: string) => [...portalKeys.tenants.all(), 'courtesy', tenantId] as const,
   },
   invoices: {

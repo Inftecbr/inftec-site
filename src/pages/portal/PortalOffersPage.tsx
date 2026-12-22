@@ -48,7 +48,7 @@ export default function PortalOffersPage() {
         displayOrder: Number(form.displayOrder) || 0,
         highlighted: false,
         showcaseVisible: false,
-        terms: { priceAmount: 0, trialDays: 0, modules: [], quotas: [] },
+        terms: { priceAmount: 0, trialDays: 0, modules: [], optionalModules: [], quotas: [] },
       })
       toast.success('Oferta criada como rascunho. Agora defina preço, módulos e cotas.')
       setOpen(false)

@@ -127,3 +127,16 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
   if (Number.isInteger(value) && value % 10 === 7) return undefined
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
 }
+
+/** Preço terminado em 7 menos um múltiplo de 10 continua terminando em 7. */
+export function optionalAmountError(amount: string): string | undefined {
+  if (amount.trim() === '') return undefined
+  const value = Number(amount.replace(',', '.'))
+  if (Number.isInteger(value) && value > 0 && value % 10 === 0) return undefined
+  return 'Para publicar, use um múltiplo de 10 (ex.: 30).'
+}
+
+export function optionalModuleState(state: string | null | undefined, offFromUtc: string | null | undefined): string {
+  if (state === 'turning_off') return `Ligado até a virada do mês. O cliente desligou a partir de ${date(offFromUtc)}`
+  return state === 'off' ? `Desligado pelo cliente desde ${date(offFromUtc)}` : 'Ligado'
+}
