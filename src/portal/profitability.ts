@@ -31,6 +31,7 @@ export type OfferDraft = {
   price: string
   onRequest: boolean
   optionalAmounts: string[]
+  /** Uma entrada para cada cota que os módulos marcados exigem, mesmo sem valor. */
   quotas: Record<string, { limit: string; unlimited: boolean } | undefined>
 }
 
@@ -47,9 +48,10 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
   if (ai?.unlimited || products?.unlimited)
     return { missing: 'Com cota ilimitada não dá para saber quanto o cliente pode custar. Informe um limite para calcular.' }
 
-  const typedLimits = [ai?.limit, products?.limit].filter((limit): limit is string => Boolean(limit?.trim()))
-  if (typedLimits.some((limit) => !Number.isInteger(parseAmount(limit))))
-    return { missing: 'Informe as cotas com números inteiros para calcular.' }
+  // Só entram aqui as cotas dos módulos marcados. Contar uma cota vazia como zero mostraria um lucro que não existe.
+  const limits = [AI_RESPONSES_QUOTA, PRODUCTS_QUOTA].filter((key) => key in offer.quotas).map((key) => offer.quotas[key]?.limit ?? '')
+  if (limits.some((limit) => !Number.isInteger(parseAmount(limit))))
+    return { missing: 'Informe as cotas de respostas da IA e de produtos, com números inteiros, para calcular.' }
 
   const goal = goalFrom(goalDraft)
   if (!goal) return { missing: 'Preencha a meta de lucro para calcular.' }
