@@ -69,7 +69,7 @@ export default function PortalOffersPage() {
                 render: (o) => (
                   <span>
                     <span className="text-text-primary font-medium">{o.name}</span>
-                    {o.highlighted ? <span className="ml-2 text-xs text-data">recomendada</span> : null}
+                    {o.highlighted ? <span className="ml-2 text-xs text-data">recomendado</span> : null}
                     <span className="block font-mono text-[10px] text-text-muted">{o.code}</span>
                   </span>
                 ),
