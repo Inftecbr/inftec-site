@@ -7,6 +7,7 @@
 export const config = { maxDuration: 15 };
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
+const BREVO_ACCOUNT_URL = "https://api.brevo.com/v3/account";
 const RECIPIENT = { email: "contato@inftec.com.br", name: "INFTEC Tecnologia" };
 const SENDER = { email: "noreply@inftec.com.br", name: "Site SaleFast" };
 
@@ -24,8 +25,34 @@ const MAX_PER_VISITOR = 5;
 const MAX_PER_INSTANCE = 40;
 let recent = [];
 
-export function resetLimits() {
+// Resposta da última verificação, para não consultar a Brevo a cada visita ao site.
+const AVAILABLE_TTL_MS = 5 * 60_000;
+const UNAVAILABLE_TTL_MS = 60_000;
+let availability = null;
+
+export function resetState() {
   recent = [];
+  availability = null;
+}
+
+/** Disponível só quando a chave existe e a Brevo a aceita a partir deste servidor. */
+async function isAvailable(now) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return false;
+  if (availability && now < availability.until) return availability.value;
+  let value = false;
+  try {
+    const account = await fetch(BREVO_ACCOUNT_URL, {
+      headers: { "api-key": apiKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(4_000)
+    });
+    value = account.ok;
+    if (!value) console.error(`contato: a Brevo recusou a verificação (HTTP ${account.status})`);
+  } catch (error) {
+    console.error(`contato: falha ao verificar a Brevo (${error?.name ?? "erro"})`);
+  }
+  availability = { value, until: now + (value ? AVAILABLE_TTL_MS : UNAVAILABLE_TTL_MS) };
+  return value;
 }
 
 function overLimit(visitor, now) {
@@ -98,11 +125,18 @@ export async function OPTIONS(request) {
   const origin = allowedOrigin(request);
   const response = reply(origin ? 204 : 403, null, origin);
   if (origin) {
-    response.headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     response.headers.set("Access-Control-Allow-Headers", "Content-Type");
     response.headers.set("Access-Control-Max-Age", "86400");
   }
   return response;
+}
+
+/** O site do SaleFast pergunta aqui se deve mostrar o botão "Enviar e-mail". */
+export async function GET(request) {
+  const origin = allowedOrigin(request);
+  if (!origin) return reply(403, { erro: "origem" }, null);
+  return reply(200, { disponivel: await isAvailable(Date.now()) }, origin);
 }
 
 export async function POST(request) {

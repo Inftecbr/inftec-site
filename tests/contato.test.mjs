@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { OPTIONS, POST, resetLimits } from "../api/contato.mjs";
+import { GET, OPTIONS, POST, resetState } from "../api/contato.mjs";
 
 const SITE = "https://www.salefast.com.br";
 const valid = {
@@ -28,7 +28,7 @@ function call(body, { origin = SITE, ip = "203.0.113.1" } = {}) {
 }
 
 beforeEach(() => {
-  resetLimits();
+  resetState();
   calls = [];
   logs = [];
   process.env.BREVO_API_KEY = "chave-de-teste";
@@ -114,4 +114,39 @@ test("responde à consulta prévia do navegador", async () => {
   assert.equal(ok.status, 204);
   assert.equal(ok.headers.get("access-control-allow-headers"), "Content-Type");
   assert.equal((await preflight("https://malicioso.example")).status, 403);
+});
+
+const ask = (origin = SITE) =>
+  GET(new Request("https://inftec.com.br/api/contato", { headers: { Origin: origin } }));
+
+test("diz que está disponível só quando a Brevo aceita a chave, sem consultar a cada visita", async () => {
+  let checks = 0;
+  globalThis.fetch = async (url) => {
+    checks += 1;
+    assert.equal(url, "https://api.brevo.com/v3/account");
+    return new Response(JSON.stringify({ email: "conta@example.com" }), { status: 200 });
+  };
+  const response = await ask();
+  assert.equal(response.headers.get("access-control-allow-origin"), SITE);
+  assert.deepEqual(await response.json(), { disponivel: true });
+  await ask();
+  assert.equal(checks, 1);
+  assert.equal((await ask("https://malicioso.example")).status, 403);
+});
+
+test("diz que está indisponível sem chave, com chave recusada ou sem conexão", async () => {
+  const states = [
+    async () => new Response("{}", { status: 401 }),
+    async () => {
+      throw new Error("rede");
+    }
+  ];
+  for (const state of states) {
+    resetState();
+    globalThis.fetch = state;
+    assert.deepEqual(await (await ask()).json(), { disponivel: false });
+  }
+  delete process.env.BREVO_API_KEY;
+  resetState();
+  assert.deepEqual(await (await ask()).json(), { disponivel: false });
 });
