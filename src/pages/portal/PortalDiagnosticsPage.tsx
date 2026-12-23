@@ -15,7 +15,11 @@ import { useBackofficeHealth } from '../../portal/query/hooks'
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 
 const CHECK_NAMES: Record<string, string> = {
+  // A busca é por trecho do nome: iam_database precisa vir antes de database.
+  iam_database: 'Banco de acessos',
   database: 'Banco do produto',
+  redis: 'Memória rápida (Redis)',
+  organization_schema: 'Estrutura do banco',
   rabbitmq: 'Fila (RabbitMQ)',
   eventbus: 'Fila (RabbitMQ)',
   email: 'E-mail',
