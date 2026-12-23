@@ -10,7 +10,7 @@ import ProfitGoalFields from '../../components/portal/offers/ProfitGoalFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, money, offerStatus, optionalAmountError, priceRuleError } from '../../portal/format'
+import { dateTime, money, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
 import { goalDraftFrom, goalFrom, profitabilityInput, type GoalDraft } from '../../portal/profitability'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
@@ -160,8 +160,8 @@ export default function PortalOfferDetailPage() {
   }
 
   async function saveTerms() {
-    const price = terms.price.trim().replace(',', '.')
-    if (!terms.onRequest && (price === '' || Number.isNaN(Number(price)) || Number(price) < 0)) {
+    const price = parseAmount(terms.price)
+    if (!terms.onRequest && price === null) {
       toast.error('Informe o preço em reais (zero ou mais) ou marque "sob consulta".')
       return
     }
@@ -169,7 +169,7 @@ export default function PortalOfferDetailPage() {
       ? []
       : terms.modules
           .filter((key) => key in terms.optional)
-          .map((key) => ({ moduleKey: key, amount: Number(terms.optional[key].replace(',', '.')) }))
+          .map((key) => ({ moduleKey: key, amount: parseAmount(terms.optional[key]) ?? 0 }))
     if (optionalModules.some((x) => !(x.amount > 0))) {
       toast.error('Informe o valor por mês de cada módulo que o cliente pode desligar.')
       return
@@ -184,15 +184,19 @@ export default function PortalOfferDetailPage() {
       .filter((q) => q.draft && (q.draft.unlimited || q.draft.limit.trim() !== ''))
       .map((q) => ({
         quotaKey: q.key,
-        limit: q.draft.unlimited ? null : Number(q.draft.limit),
+        limit: q.draft.unlimited ? null : parseAmount(q.draft.limit),
         unlimited: q.draft.unlimited,
       }))
+    if (quotas.some((q) => !q.unlimited && !Number.isInteger(q.limit))) {
+      toast.error('Informe cada cota como número inteiro, a partir de zero, ou marque "Ilimitada".')
+      return
+    }
     await run(async () => {
       if (savedGoal.data && profitGoal) await saveGoal.mutateAsync({ offerId, goal: profitGoal })
       await m.updateDraftTerms.mutateAsync({
         offerId,
         body: {
-          priceAmount: terms.onRequest ? null : Number(price),
+          priceAmount: terms.onRequest ? null : price,
           trialDays: Number(terms.trialDays) || 0,
           modules: terms.modules,
           optionalModules,
@@ -582,8 +586,8 @@ function OptionalModulesFields({
   moduleName: (key: string) => string
   onChange: (key: string, amount: string | null) => void
 }) {
-  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => Number(terms.optional[key].replace(',', '.')) || 0)
-  const price = Number(terms.price.replace(',', '.'))
+  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => parseAmount(terms.optional[key]) ?? 0)
+  const price = parseAmount(terms.price) ?? 0
   const base = price - amounts.reduce((sum, amount) => sum + amount, 0)
   return (
     <div>

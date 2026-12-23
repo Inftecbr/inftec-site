@@ -18,10 +18,17 @@ export function number(value: number, decimals = 1): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: decimals })
 }
 
-/** Lê "12,5" ou "12.5". Nulo quando está vazio, não é número ou é negativo. */
+const WITH_THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/
+const PLAIN_NUMBER = /^\d+([.,]\d+)?$/
+
+/**
+ * Lê um valor digitado em português: "1.500", "1.500,50", "1500,5" e também "12.5".
+ * Ponto seguido de três algarismos separa milhar. Nulo quando está vazio, é negativo ou não dá para entender.
+ */
 export function parseAmount(text: string): number | null {
-  const value = Number(text.trim().replace(',', '.'))
-  return text.trim() !== '' && Number.isFinite(value) && value >= 0 ? value : null
+  const typed = text.trim()
+  if (WITH_THOUSANDS.test(typed)) return Number(typed.replace(/\./g, '').replace(',', '.'))
+  return PLAIN_NUMBER.test(typed) ? Number(typed.replace(',', '.')) : null
 }
 
 export function date(value: string | null | undefined): string {
@@ -137,8 +144,8 @@ export function healthStatus(status: string | null | undefined) {
 /** Commercial rule enforced by the core at publish time: whole reais ending in 7. */
 export function priceRuleError(price: string, onRequest: boolean): string | undefined {
   if (onRequest || price.trim() === '') return undefined
-  const value = Number(price.replace(',', '.'))
-  if (!Number.isFinite(value)) return undefined
+  const value = parseAmount(price)
+  if (value === null) return 'Escreva só o número, como 297 ou 1.297.'
   if (Number.isInteger(value) && value % 10 === 7) return undefined
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
 }
@@ -146,8 +153,8 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
 /** Preço terminado em 7 menos um múltiplo de 10 continua terminando em 7. */
 export function optionalAmountError(amount: string): string | undefined {
   if (amount.trim() === '') return undefined
-  const value = Number(amount.replace(',', '.'))
-  if (Number.isInteger(value) && value > 0 && value % 10 === 0) return undefined
+  const value = parseAmount(amount)
+  if (value !== null && Number.isInteger(value) && value > 0 && value % 10 === 0) return undefined
   return 'Para publicar, use um múltiplo de 10 (ex.: 30).'
 }
 

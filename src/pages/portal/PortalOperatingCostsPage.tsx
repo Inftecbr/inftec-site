@@ -54,7 +54,7 @@ export default function PortalOperatingCostsPage() {
     const amounts = ALL_FIELDS.map((field) => ({ ...field, amount: parseAmount(draft[field.key] ?? '') }))
     const invalid = amounts.find((field) => field.amount === null)
     if (invalid) {
-      toast.error(`Informe um número, zero ou mais, em "${invalid.label}".`)
+      toast.error(`Confira "${invalid.label}": use um número a partir de zero, como 1500 ou 1.500,50.`)
       return
     }
     try {
