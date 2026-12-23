@@ -78,7 +78,7 @@ function Result({ result, request, updating }: { result: Profitability; request:
 
       <ul className="space-y-2 border-t border-border pt-4 text-sm text-text-secondary">
         {request.activeProducts === 0 ? (
-          <li>Esta oferta não tem cota de produtos, então as fotos ficaram fora da conta.</li>
+          <li>Este plano não tem cota de produtos, então as fotos ficaram fora da conta.</li>
         ) : null}
         <li>
           Se o cliente usar a cota toda: <Strong>{number(result.profitPercentAtFullUse)}% de lucro</Strong>.
@@ -96,7 +96,7 @@ function Result({ result, request, updating }: { result: Profitability; request:
             </>
           ) : (
             <>
-              Para pagar os custos fixos de {money(result.fixedCostsPerMonth)} só com esta oferta:{' '}
+              Para pagar os custos fixos de {money(result.fixedCostsPerMonth)} só com este plano:{' '}
               <Strong>
                 {result.customersToPayFixedCosts === null
                   ? 'impossível com este preço'

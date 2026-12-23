@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import PortalConfirmDialog from '../../components/portal/feedback/PortalConfirmDialog'
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
@@ -11,7 +11,7 @@ import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader 
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
 import { dateTime, money, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
-import { goalDraftFrom, goalFrom, profitabilityInput, type GoalDraft } from '../../portal/profitability'
+import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -58,14 +58,14 @@ const CONFIRM_TEXT: Record<Confirm, { title: string; description: string; label:
   },
   discard: {
     title: 'Descartar rascunho',
-    description: 'As mudanças não publicadas desta oferta são apagadas. A versão publicada continua valendo.',
+    description: 'As mudanças não publicadas deste plano são apagadas. A versão publicada continua valendo.',
     label: 'Descartar',
     destructive: true,
   },
   retire: {
-    title: 'Aposentar oferta',
+    title: 'Aposentar plano',
     description:
-      'A oferta sai da vitrine e de novas assinaturas. Nada é apagado e quem já assina continua até trocar de oferta. Não dá para desfazer.',
+      'O plano sai da vitrine e de novas assinaturas. Nada é apagado e quem já assina continua até trocar de plano. Não dá para desfazer.',
     label: 'Aposentar',
     destructive: true,
   },
@@ -77,10 +77,37 @@ const AVAILABILITY = [
   { value: 'under_evaluation', label: 'Sob avaliação' },
 ]
 
-export default function PortalOfferDetailPage() {
-  const { offerId = '' } = useParams()
+/** Plano que ainda não foi gravado: a tela completa abre vazia e "Criar rascunho" grava tudo de uma vez. */
+const NEW_PLAN: Offer = {
+  id: '',
+  productCode: '',
+  code: '',
+  name: '',
+  description: null,
+  displayOrder: 0,
+  highlighted: false,
+  showcaseVisible: false,
+  status: 'draft',
+  sellable: false,
+  createdAtUtc: '',
+  createdBy: null,
+  updatedAtUtc: '',
+  retiredAtUtc: null,
+  retiredBy: null,
+  publishedVersion: null,
+  draftVersion: null,
+  versions: [],
+  showcaseItems: [],
+} as unknown as Offer
+
+export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boolean }) {
+  const { offerId: routeOfferId = '' } = useParams()
+  const offerId = isNew ? '' : routeOfferId
   const toast = usePortalToast()
+  const navigate = useNavigate()
   const offer = useOffer(offerId)
+  const { products } = useCatalogReference()
+  const [identity, setIdentity] = useState({ productCode: '', code: '' })
   const { modules, quotaTypes } = useCatalogReference()
   const m = useOfferMutations()
   const savedGoal = useProfitGoal(offerId)
@@ -89,11 +116,18 @@ export default function PortalOfferDetailPage() {
 
   const [presentation, setPresentation] = useState({ name: '', description: '', displayOrder: '0', highlighted: false, showcaseVisible: false })
   const [terms, setTerms] = useState<TermsDraft>(termsFrom(null))
-  const [goal, setGoal] = useState<GoalDraft>(goalDraftFrom(null))
+  const [goal, setGoal] = useState<GoalDraft>(goalDraftFrom(isNew ? INITIAL_PROFIT_GOAL : null))
   const [items, setItems] = useState<ShowcaseItem[]>([])
 
-  const o = offer.data
+  const o = isNew ? NEW_PLAN : offer.data
   useEffect(() => {
+    if (isNew && !identity.productCode && products.data?.[0]?.code) {
+      setIdentity((v) => ({ ...v, productCode: products.data?.[0]?.code ?? '' }))
+    }
+  }, [isNew, identity.productCode, products.data])
+
+  useEffect(() => {
+    if (isNew) return
     if (!o) return
     setPresentation({
       name: o.name ?? '',
@@ -104,28 +138,29 @@ export default function PortalOfferDetailPage() {
     })
     setTerms(termsFrom(o.draftVersion))
     setItems((o.showcaseItems ?? []).map((i) => ({ label: i.label, availability: i.availability, order: i.order })))
-  }, [o])
+  }, [o, isNew])
 
   useEffect(() => {
     if (savedGoal.data) setGoal(goalDraftFrom(savedGoal.data))
   }, [savedGoal.data])
 
-  if (offer.isLoading) return <PortalLoadingState label="Carregando oferta…" />
-  if (offer.isError || !o) {
+  if (!isNew && offer.isLoading) return <PortalLoadingState label="Carregando plano…" />
+  if (!isNew && (offer.isError || !o)) {
     return (
       <PortalErrorState
-        message={offer.isError ? errorMessage(offer.error) : 'Oferta não encontrada.'}
+        message={offer.isError ? errorMessage(offer.error) : 'Plano não encontrado.'}
         onRetry={() => void offer.refetch()}
       />
     )
   }
 
+  if (!o) return null
   const moduleName = (key: string) => modules.data?.find((x) => x.key === key)?.name ?? key
   const retired = o.status === 'retired'
-  const draft = o.draftVersion
+  const draft = isNew ? { number: 1, missingQuotaKeys: [] as string[] } : o.draftVersion
   const status = offerStatus(o.status)
   const busy =
-    m.publish.isPending || m.newVersion.isPending || m.discardDraft.isPending || m.retire.isPending
+    m.publish.isPending || m.newVersion.isPending || m.discardDraft.isPending || m.retire.isPending || m.create.isPending
 
   async function run<T>(action: () => Promise<T>, ok: string) {
     try {
@@ -159,11 +194,12 @@ export default function PortalOfferDetailPage() {
     return (quotaTypes.data ?? []).filter((q) => !q.requiredModuleKey || terms.modules.includes(q.requiredModuleKey))
   }
 
-  async function saveTerms() {
+  /** Condições prontas para a API, ou nulo depois de avisar o que falta. */
+  function termsBody() {
     const price = parseAmount(terms.price)
     if (!terms.onRequest && price === null) {
       toast.error('Informe o preço em reais (zero ou mais) ou marque "sob consulta".')
-      return
+      return null
     }
     const optionalModules = terms.onRequest
       ? []
@@ -172,12 +208,7 @@ export default function PortalOfferDetailPage() {
           .map((key) => ({ moduleKey: key, amount: parseAmount(terms.optional[key]) ?? 0 }))
     if (optionalModules.some((x) => !(x.amount > 0))) {
       toast.error('Informe o valor por mês de cada módulo que o cliente pode desligar.')
-      return
-    }
-    const profitGoal = goalFrom(goal)
-    if (savedGoal.data && !profitGoal) {
-      toast.error('Preencha a meta de lucro com números. Clientes e minutos são números inteiros.')
-      return
+      return null
     }
     const quotas = visibleQuotaTypes()
       .map((q) => ({ key: q.key ?? '', draft: terms.quotas[q.key ?? ''] }))
@@ -189,21 +220,72 @@ export default function PortalOfferDetailPage() {
       }))
     if (quotas.some((q) => !q.unlimited && !Number.isInteger(q.limit))) {
       toast.error('Informe cada cota como número inteiro, a partir de zero, ou marque "Ilimitada".')
+      return null
+    }
+    return {
+      priceAmount: terms.onRequest ? null : price,
+      trialDays: Number(terms.trialDays) || 0,
+      modules: terms.modules,
+      optionalModules,
+      quotas,
+    }
+  }
+
+  async function saveTerms() {
+    const body = termsBody()
+    if (!body) return
+    const profitGoal = goalFrom(goal)
+    if (savedGoal.data && !profitGoal) {
+      toast.error('Preencha a meta de lucro com números. Clientes e minutos são números inteiros.')
       return
     }
     await run(async () => {
       if (savedGoal.data && profitGoal) await saveGoal.mutateAsync({ offerId, goal: profitGoal })
-      await m.updateDraftTerms.mutateAsync({
-        offerId,
-        body: {
-          priceAmount: terms.onRequest ? null : price,
-          trialDays: Number(terms.trialDays) || 0,
-          modules: terms.modules,
-          optionalModules,
-          quotas,
-        },
-      })
+      await m.updateDraftTerms.mutateAsync({ offerId, body })
     }, 'Condições do rascunho salvas.')
+  }
+
+  /** Novo plano: grava apresentação, condições, meta de lucro e itens da vitrine como rascunho. */
+  async function createPlan() {
+    if (!identity.code.trim() || !presentation.name.trim()) {
+      toast.error('Informe o código e o nome do plano.')
+      return
+    }
+    const body = termsBody()
+    if (!body) return
+    const profitGoal = goalFrom(goal)
+    if (!profitGoal) {
+      toast.error('Preencha a meta de lucro com números. Clientes e minutos são números inteiros.')
+      return
+    }
+    const cleaned = items
+      .map((i, index) => ({ ...i, label: (i.label ?? '').trim(), order: index }))
+      .filter((i) => i.label !== '')
+    let created: Offer
+    try {
+      created = await m.create.mutateAsync({
+        productCode: identity.productCode || products.data?.[0]?.code || '',
+        code: identity.code.trim(),
+        name: presentation.name.trim(),
+        description: presentation.description.trim() || null,
+        displayOrder: Number(presentation.displayOrder) || 0,
+        highlighted: presentation.highlighted,
+        showcaseVisible: presentation.showcaseVisible,
+        terms: body,
+      })
+    } catch (e) {
+      toast.error(errorMessage(e))
+      return
+    }
+    // O plano já existe: se algo abaixo falhar, a tela dele abre e mostra o que ficou faltando.
+    try {
+      await saveGoal.mutateAsync({ offerId: created.id, goal: profitGoal })
+      if (cleaned.length > 0) await m.replaceShowcaseItems.mutateAsync({ offerId: created.id, items: cleaned })
+      toast.success('Plano criado como rascunho. Confira e publique quando estiver pronto.')
+    } catch (e) {
+      toast.error(`Plano criado, mas não salvei tudo: ${errorMessage(e)}`)
+    }
+    navigate(`/app/plans/${encodeURIComponent(created.id)}`, { replace: true })
   }
 
   async function saveItems() {
@@ -225,7 +307,7 @@ export default function PortalOfferDetailPage() {
       publish: 'Versão publicada.',
       'new-version': 'Rascunho da versão nova criado.',
       discard: 'Rascunho descartado.',
-      retire: 'Oferta aposentada.',
+      retire: 'Plano aposentado.',
     }
     await run(actions[confirm], messages[confirm])
     setConfirm(null)
@@ -254,16 +336,29 @@ export default function PortalOfferDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/app/offers" className="text-sm text-data hover:underline inline-block mb-2">
-        ← Voltar para Ofertas
+      <Link to="/app/plans" className="text-sm text-data hover:underline inline-block mb-2">
+        ← Voltar para Planos
       </Link>
 
       <PortalPageHeader
-        title={o.name ?? 'Oferta'}
-        description={`${o.code} · ${o.publishedVersion ? priceLabel(o.publishedVersion) : 'ainda não publicada'}`}
-        kicker="Oferta"
+        title={isNew ? 'Novo plano' : o.name || 'Plano'}
+        description={
+          isNew
+            ? 'Preencha tudo nesta tela. O plano nasce como rascunho: só vai para a vitrine e para clientes depois de publicado.'
+            : `${o.code} · ${o.publishedVersion ? priceLabel(o.publishedVersion) : 'ainda não publicado'}`
+        }
+        kicker="Plano"
         actions={
-          retired ? undefined : (
+          isNew ? (
+            <>
+              <PortalActionButton variant="primary" onClick={() => void createPlan()} disabled={busy}>
+                {m.create.isPending ? 'Aguarde…' : 'Criar rascunho'}
+              </PortalActionButton>
+              <PortalActionButton variant="ghost" onClick={() => navigate('/app/plans')} disabled={busy}>
+                Cancelar
+              </PortalActionButton>
+            </>
+          ) : retired ? undefined : (
             <>
               {draft ? (
                 <PortalActionButton variant="primary" onClick={() => setConfirm('publish')} disabled={busy}>
@@ -287,12 +382,12 @@ export default function PortalOfferDetailPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className={isNew ? 'hidden' : 'flex flex-wrap items-center gap-3 text-sm'}>
         <PortalStatusBadge label={status.label} tone={status.tone} />
         {o.sellable && o.showcaseVisible ? <PortalStatusBadge label="Na vitrine" tone="data" /> : null}
         {retired ? (
           <span className="text-xs text-text-muted">
-            Aposentada em {dateTime(o.retiredAtUtc)} por {o.retiredBy ?? '—'}
+            Aposentado em {dateTime(o.retiredAtUtc)} por {o.retiredBy ?? '—'}
           </span>
         ) : null}
       </div>
@@ -300,7 +395,22 @@ export default function PortalOfferDetailPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <PortalDataCard title="Apresentação">
           <div className="p-4 space-y-4">
-            <p className="text-xs text-text-muted">Vale na hora, para todas as versões. Não muda preço nem o que foi contratado.</p>
+            {isNew ? (
+              <>
+                <PortalField label="Produto">
+                  <PortalSelect
+                    value={identity.productCode}
+                    onChange={(e) => setIdentity({ ...identity, productCode: e.target.value })}
+                    options={(products.data ?? []).map((p) => ({ value: p.code ?? '', label: p.name ?? p.code ?? '' }))}
+                  />
+                </PortalField>
+                <PortalField label="Código" hint="Estável, minúsculo, sem espaço. Ex.: profissional. Não muda depois.">
+                  <PortalInput value={identity.code} onChange={(e) => setIdentity({ ...identity, code: e.target.value })} />
+                </PortalField>
+              </>
+            ) : (
+              <p className="text-xs text-text-muted">Vale na hora, para todas as versões. Não muda preço nem o que foi contratado.</p>
+            )}
             <PortalField label="Nome">
               <PortalInput
                 value={presentation.name}
@@ -331,12 +441,12 @@ export default function PortalOfferDetailPage() {
               onChange={(v) => setPresentation({ ...presentation, showcaseVisible: v })}
             />
             <Check
-              label="Destacar como recomendada"
+              label="Destacar como recomendado"
               checked={presentation.highlighted}
               disabled={retired}
               onChange={(v) => setPresentation({ ...presentation, highlighted: v })}
             />
-            {!retired ? (
+            {!retired && !isNew ? (
               <PortalActionButton onClick={() => void savePresentation()} disabled={m.updatePresentation.isPending}>
                 Salvar apresentação
               </PortalActionButton>
@@ -344,12 +454,17 @@ export default function PortalOfferDetailPage() {
           </div>
         </PortalDataCard>
 
-        <PortalDataCard title="Versão publicada">
-          {o.publishedVersion ? (
+        <PortalDataCard title={isNew ? 'Antes de publicar' : 'Versão publicada'}>
+          {isNew ? (
+            <div className="p-4 space-y-2 text-sm text-text-secondary">
+              <p>Depois de criar o rascunho, confira o cálculo de lucro e clique em Publicar versão 1.</p>
+              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas e valor de módulo opcional múltiplo de 10.</p>
+            </div>
+          ) : o.publishedVersion ? (
             <VersionSummary version={o.publishedVersion} moduleName={moduleName} />
           ) : (
             <p className="p-4 text-sm text-text-secondary">
-              Ainda não publicada. Esta oferta não aparece na vitrine e não pode ser atribuída a clientes.
+              Ainda não publicada. Este plano não aparece na vitrine e não pode ser atribuído a clientes.
             </p>
           )}
         </PortalDataCard>
@@ -357,7 +472,7 @@ export default function PortalOfferDetailPage() {
 
       {draft && !retired ? (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
-          <PortalDataCard title={`Condições do rascunho · versão ${draft.number}`}>
+          <PortalDataCard title={isNew ? 'Preço, módulos e cotas' : `Condições do rascunho · versão ${draft.number}`}>
             <div className="p-4 space-y-6">
               {draft.missingQuotaKeys && draft.missingQuotaKeys.length > 0 ? (
                 <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
@@ -462,16 +577,22 @@ export default function PortalOfferDetailPage() {
               {savedGoal.isError ? (
                 <PortalErrorState message={errorMessage(savedGoal.error)} onRetry={() => void savedGoal.refetch()} />
               ) : (
-                <ProfitGoalFields goal={goal} disabled={!savedGoal.data} onChange={setGoal} />
+                <ProfitGoalFields goal={goal} disabled={!isNew && !savedGoal.data} onChange={setGoal} />
               )}
 
-              <PortalActionButton
-                variant="primary"
-                onClick={() => void saveTerms()}
-                disabled={m.updateDraftTerms.isPending || saveGoal.isPending}
-              >
-                Salvar condições
-              </PortalActionButton>
+              {isNew ? (
+                <PortalActionButton variant="primary" onClick={() => void createPlan()} disabled={busy}>
+                  {m.create.isPending ? 'Aguarde…' : 'Criar rascunho'}
+                </PortalActionButton>
+              ) : (
+                <PortalActionButton
+                  variant="primary"
+                  onClick={() => void saveTerms()}
+                  disabled={m.updateDraftTerms.isPending || saveGoal.isPending}
+                >
+                  Salvar condições
+                </PortalActionButton>
+              )}
             </div>
           </PortalDataCard>
           <OfferProfitabilityPanel
@@ -490,7 +611,7 @@ export default function PortalOfferDetailPage() {
 
       <PortalDataCard title="Itens da vitrine">
         <div className="p-4 space-y-3">
-          <p className="text-xs text-text-muted">A tabela de recursos que o cliente vê ao comparar as ofertas.</p>
+          <p className="text-xs text-text-muted">A tabela de recursos que o cliente vê ao comparar os planos.</p>
           {items.map((item, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-[1fr_180px_auto] sm:items-center">
               <PortalInput
@@ -521,14 +642,17 @@ export default function PortalOfferDetailPage() {
               >
                 Adicionar item
               </PortalActionButton>
-              <PortalActionButton onClick={() => void saveItems()} disabled={m.replaceShowcaseItems.isPending}>
-                Salvar itens
-              </PortalActionButton>
+              {isNew ? null : (
+                <PortalActionButton onClick={() => void saveItems()} disabled={m.replaceShowcaseItems.isPending}>
+                  Salvar itens
+                </PortalActionButton>
+              )}
             </div>
           ) : null}
         </div>
       </PortalDataCard>
 
+      {isNew ? null : (
       <PortalDataCard title="Versões">
         <PortalDataGrid
           rows={o.versions ?? []}
@@ -557,6 +681,7 @@ export default function PortalOfferDetailPage() {
           ]}
         />
       </PortalDataCard>
+      )}
 
       {confirm ? (
         <PortalConfirmDialog
@@ -592,7 +717,7 @@ function OptionalModulesFields({
     <div>
       <p className="text-sm font-medium text-text-primary">Módulos que o cliente pode desligar</p>
       <p className="text-xs text-text-muted mt-0.5">
-        Vêm ligados. O valor já está dentro do preço da oferta e sai da mensalidade quando o cliente desliga.
+        Vêm ligados. O valor já está dentro do preço do plano e sai da mensalidade quando o cliente desliga.
       </p>
       <div className="mt-3 space-y-3">
         {moduleKeys.map((key) => {

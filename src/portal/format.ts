@@ -93,7 +93,7 @@ export function invoiceSituation(situation: string | null | undefined) {
 const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: 'Rascunho', tone: 'muted' },
   published: { label: 'À venda', tone: 'success' },
-  retired: { label: 'Aposentada', tone: 'muted' },
+  retired: { label: 'Aposentado', tone: 'muted' },
 }
 
 export function offerStatus(status: string | null | undefined) {
@@ -103,7 +103,7 @@ export function offerStatus(status: string | null | undefined) {
 const ACTIONS: Record<string, string> = {
   'tenant.suspended': 'Suspendeu o cliente',
   'tenant.reactivated': 'Reativou o cliente',
-  'tenant.plan_activated': 'Ativou uma oferta',
+  'tenant.plan_activated': 'Ativou um plano',
   'tenant.contracted': 'Cliente contratou pela plataforma',
   'tenant.cancellation_requested': 'Cliente cancelou o contrato',
   'tenant.cancellation_undone': 'Cliente desistiu do cancelamento',
@@ -112,14 +112,14 @@ const ACTIONS: Record<string, string> = {
   'tenant.courtesy_granted': 'Concedeu cortesia',
   'tenant.courtesy_revoked': 'Encerrou a cortesia',
   'tenant.courtesy_expired': 'Cortesia venceu',
-  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de oferta',
+  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de plano',
 }
 
 const COURTESY_STATE: Record<string, { label: string; tone: Tone }> = {
   open: { label: 'Em andamento', tone: 'data' },
   revoked: { label: 'Encerrada pela equipe', tone: 'muted' },
   expired: { label: 'Venceu', tone: 'muted' },
-  superseded: { label: 'Substituída por oferta', tone: 'muted' },
+  superseded: { label: 'Substituída por plano', tone: 'muted' },
 }
 
 export function courtesyState(state: string | null | undefined) {
