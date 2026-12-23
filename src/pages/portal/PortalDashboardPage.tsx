@@ -48,7 +48,7 @@ export default function PortalDashboardPage() {
           id: 'draft',
           label: 'Planos nunca publicados',
           value: String(o.catalog.neverPublished),
-          hint: 'Rascunhos não aparecem na vitrine nem podem ser vendidos',
+          hint: 'Rascunhos não aparecem na página de preços nem podem ser vendidos',
           ok: o.catalog.neverPublished === 0,
           actionLabel: 'Ver planos',
           actionTo: '/app/plans',

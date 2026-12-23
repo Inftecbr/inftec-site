@@ -21,6 +21,13 @@ const PER_CUSTOMER: CostField[] = [
   { key: 'processingPerThousandResponses', label: 'Processamento, por mil respostas (R$)', hint: ESTIMATE },
   { key: 'supportPerHour', label: 'Hora de suporte (R$)', hint: ESTIMATE },
 ]
+const SITE: CostField[] = [
+  { key: 'siteCostPerThousandVisits', label: 'Mil visitas a um site (R$)', hint: ESTIMATE },
+  { key: 'siteVisitsPerMonth', label: 'Visitas por mês em cada site', hint: 'Só para a conta. O cliente não tem limite de visitas.' },
+  { key: 'aiPerThousandSiteSearches', label: 'IA, por mil buscas no site (R$)', hint: ESTIMATE },
+  { key: 'siteInfrastructurePerCustomer', label: 'Servidor dos sites, por cliente (R$)', hint: ESTIMATE },
+  { key: 'siteSupportMinutes', label: 'Suporte a mais por cliente com site (minutos por mês)', hint: ESTIMATE },
+]
 const PER_PAYMENT: CostField[] = [
   { key: 'cardPercent', label: 'Taxa do cartão no Asaas (%)', hint: 'Tabela do Asaas.' },
   { key: 'cardFixedFee', label: 'Valor fixo por cobrança (R$)', hint: 'Tabela do Asaas.' },
@@ -30,7 +37,7 @@ const FIXED: CostField[] = [
   { key: 'companyFixedPerMonth', label: 'Custo fixo da empresa (R$)', hint: 'O que a empresa paga todo mês, com ou sem cliente.' },
   { key: 'serversPerMonth', label: 'Servidores de produção (R$)', hint: 'A conta mensal da nuvem.' },
 ]
-const ALL_FIELDS = [...PER_CUSTOMER, ...PER_PAYMENT, ...FIXED]
+const ALL_FIELDS = [...PER_CUSTOMER, ...SITE, ...PER_PAYMENT, ...FIXED]
 
 type Draft = Partial<Record<CostKey, string>>
 
@@ -93,10 +100,13 @@ export default function PortalOperatingCostsPage() {
           : 'Ainda com os números iniciais do sistema. Os custos fixos começam em zero até a equipe informar.'}
       </p>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        {group('Por cliente e por uso', PER_CUSTOMER)}
+        <div className="space-y-6">
+          {group('Por cliente e por uso', PER_CUSTOMER)}
+          {group('Fixos do mês', FIXED)}
+        </div>
         <div className="space-y-6">
           {group('Sobre cada mensalidade', PER_PAYMENT)}
-          {group('Fixos do mês', FIXED)}
+          {group('Vitrine', SITE)}
         </div>
       </div>
       <PortalActionButton variant="primary" onClick={() => void submit()} disabled={save.isPending}>

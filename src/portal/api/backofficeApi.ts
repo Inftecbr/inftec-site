@@ -4,6 +4,7 @@ import type {
   CourtesyGrant,
   CourtesyStatus,
   TenantOptionalModules,
+  TenantSitePlan,
   BackofficeHealth,
   BackofficeMe,
   BackofficeOverview,
@@ -76,6 +77,7 @@ export const backofficeApi = {
     data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, { planId: offerId })),
   optionalModules: (c: ApiClient, tenantId: string) =>
     data(c.get<TenantOptionalModules>(`/tenants/${enc(tenantId)}/optional-modules`)),
+  sitePlan: (c: ApiClient, tenantId: string) => data(c.get<TenantSitePlan>(`/tenants/${enc(tenantId)}/site-plan`)),
   courtesy: (c: ApiClient, tenantId: string) => data(c.get<CourtesyStatus>(`/tenants/${enc(tenantId)}/courtesy`)),
   grantCourtesy: (c: ApiClient, tenantId: string, offerId: string, endsAtUtc: string, reason: string) =>
     data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy`, { offerId, endsAtUtc, reason })),

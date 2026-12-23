@@ -16,6 +16,7 @@ import {
   dateTime,
   money,
   optionalModuleState,
+  sitePlanState,
   subscriptionStatus,
   tenantStatus,
 } from '../../portal/format'
@@ -27,6 +28,7 @@ import {
   useTenantHistory,
   useTenantMutations,
   useTenantOptionalModules,
+  useTenantSitePlan,
 } from '../../portal/query/hooks'
 
 type TabId = 'overview' | 'offer' | 'courtesy' | 'invoices' | 'history'
@@ -59,6 +61,7 @@ export default function PortalTenantDetailPage() {
   const history = useTenantHistory(tenantId)
   const courtesy = useTenantCourtesy(tenantId)
   const optional = useTenantOptionalModules(tenantId)
+  const site = useTenantSitePlan(tenantId)
   const invoices = useInvoices({ tenantId, page: 1, pageSize: 50 })
   const offers = useOffers()
   const actions = useTenantMutations(tenantId)
@@ -296,6 +299,11 @@ export default function PortalTenantDetailPage() {
                         value={optionalModuleState(x.state, x.offFromUtc)}
                       />
                     ))}
+                  </dl>
+                ) : null}
+                {site.data?.offered ? (
+                  <dl className="space-y-3 text-sm">
+                    <Row label="Vitrine" value={sitePlanState(site.data)} />
                   </dl>
                 ) : null}
                 <p className="text-xs text-text-muted">

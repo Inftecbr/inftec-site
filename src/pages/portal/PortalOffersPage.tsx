@@ -30,7 +30,7 @@ export default function PortalOffersPage() {
     <div className="space-y-6">
       <PortalPageHeader
         title="Planos"
-        description="Os planos do SaleFast: o que está publicado aqui é o que o cliente vê na vitrine, paga e recebe liberado. Mudar um plano à venda cria uma versão nova; quem já assina continua na anterior."
+        description="Os planos do SaleFast: o que está publicado aqui é o que o cliente vê na página de preços, paga e recebe liberado. Mudar um plano à venda cria uma versão nova; quem já assina continua na anterior."
         actions={
           <PortalActionButton onClick={() => void offers.refetch()} disabled={offers.isFetching}>
             Atualizar
@@ -61,7 +61,7 @@ export default function PortalOffersPage() {
             rows={rows}
             rowKey={(o) => o.id}
             emptyTitle="Nenhum plano"
-            emptyMessage="Crie o primeiro plano em Novo plano. Ele nasce como rascunho e só vai para a vitrine depois de publicado."
+            emptyMessage="Crie o primeiro plano em Novo plano. Ele nasce como rascunho e só vai para a página de preços depois de publicado."
             columns={[
               {
                 id: 'name',
@@ -77,7 +77,7 @@ export default function PortalOffersPage() {
               { id: 'product', header: 'Produto', render: (o) => productName(o.productCode) },
               { id: 'status', header: 'Situação', render: (o) => <StatusCell offer={o} /> },
               { id: 'price', header: 'Preço à venda', render: (o) => priceLabel(o.publishedVersion) },
-              { id: 'showcase', header: 'Vitrine', render: (o) => (o.showcaseVisible && o.sellable ? 'Sim' : 'Não') },
+              { id: 'showcase', header: 'Na página de preços', render: (o) => (o.showcaseVisible && o.sellable ? 'Sim' : 'Não') },
             ]}
             actions={(o) => (
               <Link

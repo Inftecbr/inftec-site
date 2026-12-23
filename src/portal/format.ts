@@ -162,3 +162,16 @@ export function optionalModuleState(state: string | null | undefined, offFromUtc
   if (state === 'turning_off') return `Ligado até a próxima cobrança. O cliente desligou a partir de ${date(offFromUtc)}`
   return state === 'off' ? `Desligado pelo cliente desde ${date(offFromUtc)}` : 'Ligado'
 }
+
+type ContractedBands = { bands: { activeProducts: number; amount: number }[] | null; current: number | null; next: number | null; nextMonthUtc: string | null }
+
+/** A vitrine do cliente em uma linha: a faixa em vigor e, se ele pediu, a do mês seguinte. */
+export function sitePlanState({ bands, current, next, nextMonthUtc }: ContractedBands): string {
+  const name = (index: number | null) => {
+    const band = index === null ? undefined : bands?.[index]
+    return band ? `até ${number(band.activeProducts)} produtos, ${money(band.amount)}/mês` : 'desligada'
+  }
+  const now = name(current)
+  const text = `${now.charAt(0).toUpperCase()}${now.slice(1)}`
+  return next === current ? text : `${text}. A partir de ${date(nextMonthUtc)}: ${name(next)}`
+}
