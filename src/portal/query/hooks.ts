@@ -1,0 +1,282 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePortalApiClient } from '../../hooks/usePortalApiClient'
+import { backofficeApi, type InvoiceSearch, type TenantSearch } from '../api/backofficeApi'
+import type {
+  CreateOfferRequest,
+  OfferTermsRequest,
+  OperatingCostsRequest,
+  ProfitabilityRequest,
+  ProfitGoal,
+  ShowcaseItem,
+  UpdateOfferPresentationRequest,
+} from '../api/schema'
+import { portalKeys } from './keys'
+
+// ---- Equipe, painel e diagnóstico ----
+
+export function useBackofficeMe() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.me(), queryFn: () => backofficeApi.me(client), staleTime: 60_000, retry: 1 })
+}
+
+export function useBackofficeOverview() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.overview(), queryFn: () => backofficeApi.overview(client) })
+}
+
+export function useBackofficeHealth() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.health(), queryFn: () => backofficeApi.health(client), staleTime: 15_000 })
+}
+
+export function useTeam(includeRevoked: boolean) {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.team(includeRevoked), queryFn: () => backofficeApi.team(client, includeRevoked) })
+}
+
+export function useTeamMutations() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: [...portalKeys.all, 'team'] })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+  }
+  return {
+    grant: useMutation({ mutationFn: (email: string) => backofficeApi.grantTeam(client, email), onSuccess: refresh }),
+    revoke: useMutation({
+      mutationFn: (identityId: string) => backofficeApi.revokeTeam(client, identityId),
+      onSuccess: refresh,
+    }),
+  }
+}
+
+// ---- Clientes ----
+
+export function useTenants(search: TenantSearch) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.list(search),
+    queryFn: () => backofficeApi.tenants(client, search),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useTenant(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.detail(tenantId),
+    queryFn: () => backofficeApi.tenant(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
+export function useTenantHistory(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.history(tenantId),
+    queryFn: () => backofficeApi.tenantHistory(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
+export function useTenantCourtesy(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.courtesy(tenantId),
+    queryFn: () => backofficeApi.courtesy(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
+export function useTenantOptionalModules(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.optionalModules(tenantId),
+    queryFn: () => backofficeApi.optionalModules(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
+export function useTenantSitePlan(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.sitePlan(tenantId),
+    queryFn: () => backofficeApi.sitePlan(client, tenantId),
+    enabled: Boolean(tenantId),
+  })
+}
+
+export function useTenantMutations(tenantId: string) {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.invoices.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+  }
+  return {
+    activateOffer: useMutation({
+      mutationFn: (offerId: string) => backofficeApi.activateOffer(client, tenantId, offerId),
+      onSuccess: refresh,
+    }),
+    grantCourtesy: useMutation({
+      mutationFn: (input: { offerId: string; endsAtUtc: string; reason: string }) =>
+        backofficeApi.grantCourtesy(client, tenantId, input.offerId, input.endsAtUtc, input.reason),
+      onSuccess: refresh,
+    }),
+    revokeCourtesy: useMutation({
+      mutationFn: (reason: string) => backofficeApi.revokeCourtesy(client, tenantId, reason),
+      onSuccess: refresh,
+    }),
+    suspend: useMutation({
+      mutationFn: (reason: string) => backofficeApi.suspendTenant(client, tenantId, reason),
+      onSuccess: refresh,
+    }),
+    reactivate: useMutation({
+      mutationFn: (reason: string) => backofficeApi.reactivateTenant(client, tenantId, reason),
+      onSuccess: refresh,
+    }),
+    generateInvoice: useMutation({
+      mutationFn: (yearMonth: number) => backofficeApi.generateInvoice(client, tenantId, yearMonth),
+      onSuccess: refresh,
+    }),
+  }
+}
+
+// ---- Cobrança ----
+
+export function useInvoices(search: InvoiceSearch) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.invoices.list(search),
+    queryFn: () => backofficeApi.invoices(client, search),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useMarkInvoicePaid() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { tenantId: string; invoiceId: string; externalReference: string }) =>
+      backofficeApi.markInvoicePaid(client, v.tenantId, v.invoiceId, v.externalReference),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: portalKeys.invoices.all() })
+      void qc.invalidateQueries({ queryKey: portalKeys.tenants.all() })
+      void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+    },
+  })
+}
+
+// ---- Catálogo ----
+
+export function useCatalogReference() {
+  const client = usePortalApiClient()
+  const products = useQuery({
+    queryKey: portalKeys.catalog.products(),
+    queryFn: () => backofficeApi.products(client),
+    staleTime: 5 * 60_000,
+  })
+  const modules = useQuery({
+    queryKey: portalKeys.catalog.modules(),
+    queryFn: () => backofficeApi.modules(client),
+    staleTime: 5 * 60_000,
+  })
+  const quotaTypes = useQuery({
+    queryKey: portalKeys.catalog.quotaTypes(),
+    queryFn: () => backofficeApi.quotaTypes(client),
+    staleTime: 5 * 60_000,
+  })
+  return { products, modules, quotaTypes }
+}
+
+export function useOffers() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.catalog.offers(), queryFn: () => backofficeApi.offers(client) })
+}
+
+export function useOffer(offerId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.catalog.offer(offerId),
+    queryFn: () => backofficeApi.offer(client, offerId),
+    enabled: Boolean(offerId),
+  })
+}
+
+export function useOfferMutations() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: portalKeys.catalog.all() })
+    void qc.invalidateQueries({ queryKey: portalKeys.overview() })
+  }
+  return {
+    create: useMutation({ mutationFn: (body: CreateOfferRequest) => backofficeApi.createOffer(client, body), onSuccess: refresh }),
+    updatePresentation: useMutation({
+      mutationFn: (v: { offerId: string; body: UpdateOfferPresentationRequest }) =>
+        backofficeApi.updatePresentation(client, v.offerId, v.body),
+      onSuccess: refresh,
+    }),
+    updateDraftTerms: useMutation({
+      mutationFn: (v: { offerId: string; body: OfferTermsRequest }) =>
+        backofficeApi.updateDraftTerms(client, v.offerId, v.body),
+      onSuccess: refresh,
+    }),
+    replaceShowcaseItems: useMutation({
+      mutationFn: (v: { offerId: string; items: ShowcaseItem[] }) =>
+        backofficeApi.replaceShowcaseItems(client, v.offerId, v.items),
+      onSuccess: refresh,
+    }),
+    publish: useMutation({ mutationFn: (offerId: string) => backofficeApi.publishOffer(client, offerId), onSuccess: refresh }),
+    newVersion: useMutation({ mutationFn: (offerId: string) => backofficeApi.newOfferVersion(client, offerId), onSuccess: refresh }),
+    discardDraft: useMutation({ mutationFn: (offerId: string) => backofficeApi.discardDraft(client, offerId), onSuccess: refresh }),
+    retire: useMutation({ mutationFn: (offerId: string) => backofficeApi.retireOffer(client, offerId), onSuccess: refresh }),
+  }
+}
+
+// ---- Lucro das ofertas ----
+
+export function useOperatingCosts() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.profit.costs(), queryFn: () => backofficeApi.operatingCosts(client) })
+}
+
+export function useSaveOperatingCosts() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: OperatingCostsRequest) => backofficeApi.saveOperatingCosts(client, body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: portalKeys.profit.all() }),
+  })
+}
+
+export function useProfitGoal(offerId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.profit.goal(offerId),
+    queryFn: () => backofficeApi.profitGoal(client, offerId),
+    enabled: Boolean(offerId),
+  })
+}
+
+export function useSaveProfitGoal() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { offerId: string; goal: ProfitGoal }) => backofficeApi.saveProfitGoal(client, v.offerId, v.goal),
+    onSuccess: (goal, v) => qc.setQueryData(portalKeys.profit.goal(v.offerId), goal),
+  })
+}
+
+/** Nulo enquanto falta algum número. O resultado anterior fica na tela enquanto o novo chega. */
+export function useProfitability(request: ProfitabilityRequest | null) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.profit.result(request),
+    queryFn: () => backofficeApi.profitability(client, request!),
+    enabled: request !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
+}
