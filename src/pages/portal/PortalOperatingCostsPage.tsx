@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react'
+import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
+import { PortalField, PortalInput } from '../../components/portal/forms/PortalFormFields'
+import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
+import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
+import { errorMessage } from '../../lib/api/apiError'
+import type { OperatingCostsRequest } from '../../portal/api/schema'
+import { dateTime, parseAmount } from '../../portal/format'
+import { useOperatingCosts, useSaveOperatingCosts } from '../../portal/query/hooks'
+
+type CostKey = keyof OperatingCostsRequest
+type CostField = { key: CostKey; label: string; hint: string }
+
+const ESTIMATE = 'O valor inicial é uma estimativa, ainda sem medição.'
+
+const PER_CUSTOMER: CostField[] = [
+  { key: 'aiPerThousandResponses', label: 'IA, por mil respostas (R$)', hint: ESTIMATE },
+  { key: 'photoSizeMb', label: 'Tamanho de uma foto (MB)', hint: ESTIMATE },
+  { key: 'storagePerGb', label: 'Guardar 1 GB por mês (R$)', hint: 'Tabela da AWS em São Paulo, dólar a R$ 5,66.' },
+  { key: 'infrastructurePerCustomer', label: 'Banco, cópias e tráfego, por cliente (R$)', hint: ESTIMATE },
+  { key: 'processingPerThousandResponses', label: 'Processamento, por mil respostas (R$)', hint: ESTIMATE },
+  { key: 'supportPerHour', label: 'Hora de suporte (R$)', hint: ESTIMATE },
+]
+const PER_PAYMENT: CostField[] = [
+  { key: 'cardPercent', label: 'Taxa do cartão no Asaas (%)', hint: 'Tabela do Asaas.' },
+  { key: 'cardFixedFee', label: 'Valor fixo por cobrança (R$)', hint: 'Tabela do Asaas.' },
+  { key: 'taxPercent', label: 'Imposto (%)', hint: 'Simples Nacional, primeira faixa.' },
+]
+const FIXED: CostField[] = [
+  { key: 'companyFixedPerMonth', label: 'Custo fixo da empresa (R$)', hint: 'O que a empresa paga todo mês, com ou sem cliente.' },
+  { key: 'serversPerMonth', label: 'Servidores de produção (R$)', hint: 'A conta mensal da nuvem.' },
+]
+const ALL_FIELDS = [...PER_CUSTOMER, ...PER_PAYMENT, ...FIXED]
+
+type Draft = Partial<Record<CostKey, string>>
+
+export default function PortalOperatingCostsPage() {
+  const toast = usePortalToast()
+  const saved = useOperatingCosts()
+  const save = useSaveOperatingCosts()
+  const [draft, setDraft] = useState<Draft>({})
+
+  useEffect(() => {
+    const costs = saved.data?.costs
+    if (costs) setDraft(Object.fromEntries(ALL_FIELDS.map(({ key }) => [key, String(costs[key]).replace('.', ',')])))
+  }, [saved.data])
+
+  if (saved.isLoading) return <PortalLoadingState label="Carregando custos…" />
+  if (saved.isError || !saved.data) {
+    return <PortalErrorState message={errorMessage(saved.error)} onRetry={() => void saved.refetch()} />
+  }
+
+  async function submit() {
+    const amounts = ALL_FIELDS.map((field) => ({ ...field, amount: parseAmount(draft[field.key] ?? '') }))
+    const invalid = amounts.find((field) => field.amount === null)
+    if (invalid) {
+      toast.error(`Informe um número, zero ou mais, em "${invalid.label}".`)
+      return
+    }
+    try {
+      await save.mutateAsync(Object.fromEntries(amounts.map((x) => [x.key, x.amount])) as OperatingCostsRequest)
+      toast.success('Custos salvos. Os cálculos das ofertas já usam os novos números.')
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+
+  const group = (title: string, fields: CostField[]) => (
+    <PortalDataCard title={title}>
+      <div className="p-4 space-y-4">
+        {fields.map((field) => (
+          <PortalField key={field.key} label={field.label} hint={field.hint}>
+            <PortalInput
+              inputMode="decimal"
+              value={draft[field.key] ?? ''}
+              onChange={(e) => setDraft({ ...draft, [field.key]: e.target.value })}
+            />
+          </PortalField>
+        ))}
+      </div>
+    </PortalDataCard>
+  )
+
+  return (
+    <div className="space-y-6">
+      <PortalPageHeader
+        title="Custos da operação"
+        description="Valem para todas as ofertas. Mudou aqui, todos os cálculos de lucro mudam. Só a equipe vê."
+      />
+      <p className="text-xs text-text-muted">
+        {saved.data.updatedAtUtc
+          ? `Atualizados em ${dateTime(saved.data.updatedAtUtc)} por ${saved.data.updatedBy ?? '—'}.`
+          : 'Ainda com os números iniciais do sistema. Os custos fixos começam em zero até a equipe informar.'}
+      </p>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {group('Por cliente e por uso', PER_CUSTOMER)}
+        <div className="space-y-6">
+          {group('Sobre cada mensalidade', PER_PAYMENT)}
+          {group('Fixos do mês', FIXED)}
+        </div>
+      </div>
+      <PortalActionButton variant="primary" onClick={() => void submit()} disabled={save.isPending}>
+        Salvar custos
+      </PortalActionButton>
+    </div>
+  )
+}

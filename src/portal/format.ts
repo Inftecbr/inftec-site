@@ -14,6 +14,16 @@ export function money(value: number | null | undefined): string {
   return value === null || value === undefined ? '—' : brl.format(value)
 }
 
+export function number(value: number, decimals = 1): string {
+  return value.toLocaleString('pt-BR', { maximumFractionDigits: decimals })
+}
+
+/** Lê "12,5" ou "12.5". Nulo quando está vazio, não é número ou é negativo. */
+export function parseAmount(text: string): number | null {
+  const value = Number(text.trim().replace(',', '.'))
+  return text.trim() !== '' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
 export function date(value: string | null | undefined): string {
   if (!value) return '—'
   const d = new Date(value)

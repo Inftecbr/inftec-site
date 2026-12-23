@@ -15,6 +15,11 @@ import type {
   InvoiceSituation,
   Offer,
   OfferTermsRequest,
+  OperatingCosts,
+  OperatingCostsRequest,
+  Profitability,
+  ProfitabilityRequest,
+  ProfitGoal,
   QuotaType,
   ShowcaseItem,
   TeamMember,
@@ -109,4 +114,14 @@ export const backofficeApi = {
   publishOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/publish`)),
   newOfferVersion: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/versions`)),
   retireOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/retire`)),
+
+  // Lucro das ofertas (interno da equipe)
+  operatingCosts: (c: ApiClient) => data(c.get<OperatingCosts>('/catalog/operating-costs')),
+  saveOperatingCosts: (c: ApiClient, body: OperatingCostsRequest) =>
+    data(c.put<OperatingCosts>('/catalog/operating-costs', body)),
+  profitGoal: (c: ApiClient, offerId: string) => data(c.get<ProfitGoal>(`/catalog/offers/${enc(offerId)}/profit-goal`)),
+  saveProfitGoal: (c: ApiClient, offerId: string, body: ProfitGoal) =>
+    data(c.put<ProfitGoal>(`/catalog/offers/${enc(offerId)}/profit-goal`, body)),
+  profitability: (c: ApiClient, body: ProfitabilityRequest) =>
+    data(c.post<Profitability>('/catalog/profitability', body)),
 }

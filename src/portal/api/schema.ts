@@ -36,6 +36,11 @@ export type ShowcaseItem = Schemas['ShowcaseItemRequest']
 export type CatalogModule = Schemas['CatalogModuleDto']
 export type CatalogProduct = Schemas['CatalogProductDto']
 export type QuotaType = Schemas['QuotaTypeDto']
+export type OperatingCosts = Schemas['OperatingCostsDto']
+export type OperatingCostsRequest = Schemas['OperatingCostsRequest']
+export type ProfitGoal = Schemas['ProfitGoalDto']
+export type Profitability = Schemas['ProfitabilityDto']
+export type ProfitabilityRequest = Schemas['ProfitabilityRequest']
 
 export type InvoiceSituation = 'pending' | 'overdue' | 'paid' | 'cancelled'
 export type TenantStatusFilter = 'trial' | 'active' | 'suspended' | 'expired'

@@ -1,0 +1,82 @@
+import type { Profitability, ProfitabilityRequest, ProfitGoal } from './api/schema'
+import { number, parseAmount } from './format'
+
+const AI_RESPONSES_QUOTA = 'respostas_atendimento_ia_por_mes'
+const PRODUCTS_QUOTA = 'produtos'
+
+export type GoalDraft = Record<keyof ProfitGoal, string>
+
+export function goalDraftFrom(goal: ProfitGoal | null | undefined): GoalDraft {
+  const text = (value: number | undefined) => (value === undefined ? '' : String(value).replace('.', ','))
+  return {
+    profitPercent: text(goal?.profitPercent),
+    usagePercent: text(goal?.usagePercent),
+    customersPaid: text(goal?.customersPaid),
+    supportMinutes: text(goal?.supportMinutes),
+  }
+}
+
+/** Nulo quando falta algum número. Os limites de cada um são conferidos pelo core. */
+export function goalFrom(draft: GoalDraft): ProfitGoal | null {
+  const profitPercent = parseAmount(draft.profitPercent)
+  const usagePercent = parseAmount(draft.usagePercent)
+  const customersPaid = parseAmount(draft.customersPaid)
+  const supportMinutes = parseAmount(draft.supportMinutes)
+  if (profitPercent === null || usagePercent === null || customersPaid === null || supportMinutes === null) return null
+  if (!Number.isInteger(customersPaid) || !Number.isInteger(supportMinutes)) return null
+  return { profitPercent, usagePercent, customersPaid, supportMinutes }
+}
+
+export type OfferDraft = {
+  price: string
+  onRequest: boolean
+  optionalAmounts: string[]
+  quotas: Record<string, { limit: string; unlimited: boolean } | undefined>
+}
+
+/** Os números para o cálculo, ou o motivo de ainda não dar para calcular. */
+export type ProfitabilityInput = { request: ProfitabilityRequest } | { missing: string }
+
+export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): ProfitabilityInput {
+  if (offer.onRequest) return { missing: 'Oferta sob consulta não tem preço para conferir.' }
+  const price = parseAmount(offer.price)
+  if (!price) return { missing: 'Informe o preço para ver se ele se paga.' }
+
+  const ai = offer.quotas[AI_RESPONSES_QUOTA]
+  const products = offer.quotas[PRODUCTS_QUOTA]
+  if (ai?.unlimited || products?.unlimited)
+    return { missing: 'Com cota ilimitada não dá para saber quanto o cliente pode custar. Informe um limite para calcular.' }
+
+  const goal = goalFrom(goalDraft)
+  if (!goal) return { missing: 'Preencha a meta de lucro para calcular.' }
+
+  return {
+    request: {
+      price,
+      optionalAmount: offer.optionalAmounts.reduce((sum, amount) => sum + (parseAmount(amount) ?? 0), 0),
+      aiResponses: Math.trunc(parseAmount(ai?.limit ?? '') ?? 0),
+      activeProducts: Math.trunc(parseAmount(products?.limit ?? '') ?? 0),
+      goal,
+    },
+  }
+}
+
+export function customersText(count: number): string {
+  return `${number(count)} ${count >= 2 ? 'clientes' : 'cliente'}`
+}
+
+export function verdictText(result: Profitability): string {
+  const paid = result.customersPaid
+  switch (result.verdict) {
+    case 'loss':
+      return 'Este preço dá prejuízo'
+    case 'below_customers_goal':
+      return `Não. Uma mensalidade paga só ${customersText(paid ?? 0)}`
+    case 'below_profit_goal':
+      return paid === null
+        ? 'O lucro fica abaixo do esperado'
+        : `Paga ${customersText(paid)}, mas o lucro fica abaixo do esperado`
+    default:
+      return paid === null ? 'Sim. O preço atende à meta' : `Sim. Uma mensalidade paga ${customersText(paid)}`
+  }
+}

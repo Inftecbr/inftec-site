@@ -1622,6 +1622,281 @@
                 "x-api-exposure": "Public/Admin"
             }
         },
+        "/catalog/operating-costs": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Plans"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.Profitability`  \n**Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.  \n**Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.  \n**Current route:** `catalog`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Plans",
+                "x-primary-consumer": "Admin frontend",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.Profitability",
+                "x-api-exposure": "Public/Admin"
+            },
+            "put": {
+                "tags": [
+                    "BFF.Admin / Plans"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.Profitability`  \n**Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.  \n**Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.  \n**Current route:** `catalog`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OperatingCostsRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OperatingCostsRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OperatingCostsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperatingCostsDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Plans",
+                "x-primary-consumer": "Admin frontend",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.Profitability",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/catalog/offers/{offerId}/profit-goal": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Plans"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.Profitability`  \n**Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.  \n**Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.  \n**Current route:** `catalog`",
+                "parameters": [
+                    {
+                        "name": "offerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Plans",
+                "x-primary-consumer": "Admin frontend",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.Profitability",
+                "x-api-exposure": "Public/Admin"
+            },
+            "put": {
+                "tags": [
+                    "BFF.Admin / Plans"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.Profitability`  \n**Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.  \n**Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.  \n**Current route:** `catalog`",
+                "parameters": [
+                    {
+                        "name": "offerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitGoalDto"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitGoalDto"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitGoalDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitGoalDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Plans",
+                "x-primary-consumer": "Admin frontend",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.Profitability",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/catalog/profitability": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Plans"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Plans`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Admin frontend`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.Profitability`  \n**Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.  \n**Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.  \n**Current route:** `catalog`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitabilityRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitabilityRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfitabilityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitabilityDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitabilityDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfitabilityDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Plans",
+                "x-primary-consumer": "Admin frontend",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Admin.Governance",
+                "x-api-boundary": "Plans.Profitability",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/commercial-segments": {
             "get": {
                 "tags": [
@@ -1828,6 +2103,359 @@
                 "x-api-exposure": "Public/Admin"
             }
         },
+        "/api/organization/contracting": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            },
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartContractingRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartContractingRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartContractingRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/choice": {
+            "put": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChoosePlanRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChoosePlanRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChoosePlanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/confirmation": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/cancellation": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelContractRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelContractRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelContractRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            },
+            "delete": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.Contracting`  \n**Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.  \n**Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.  \n**Current route:** `api/organization/contracting`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractingStateDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.Contracting",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/payment/standing": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.ContractPayment`  \n**Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.  \n**Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.  \n**Current route:** `api/organization/contracting/payment`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentStandingDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.ContractPayment",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/payment": {
+            "get": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.ContractPayment`  \n**Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.  \n**Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.  \n**Current route:** `api/organization/contracting/payment`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractPaymentDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.ContractPayment",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/payment/card": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.ContractPayment`  \n**Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.  \n**Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.  \n**Current route:** `api/organization/contracting/payment`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractPaymentDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.ContractPayment",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
+        "/api/organization/contracting/payment/card/confirmation": {
+            "post": {
+                "tags": [
+                    "BFF.Admin / Tenants"
+                ],
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Commercial.ContractPayment`  \n**Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.  \n**Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.  \n**Current route:** `api/organization/contracting/payment`",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractPaymentDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-target-front": "INFTEC_PORTAL",
+                "x-bff": "BFF.Admin",
+                "x-product-surface": "BFF.Admin / Tenants",
+                "x-primary-consumer": "Tenant administrators",
+                "x-frontend-allowed": true,
+                "x-internal-only": false,
+                "x-legacy": false,
+                "x-api-category": "Product.Public",
+                "x-api-boundary": "Commercial.ContractPayment",
+                "x-api-exposure": "Public/Admin"
+            }
+        },
         "/integrations/meta": {
             "post": {
                 "tags": [
@@ -1917,7 +2545,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale na próxima cobrança; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1947,7 +2575,7 @@
                 "tags": [
                     "BFF.Admin / Tenants"
                 ],
-                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
+                "description": "**Product surface:** `BFF.Admin / Tenants`  \n**BFF:** `BFF.Admin`  \n**Primary consumer:** `Tenant administrators`  \n**Frontend allowed:** `True`  \n**Boundary:** `Plans.OptionalModules`  \n**Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.  \n**Operational flow:** Desligar vale na próxima cobrança; ligar vale na hora.  \n**Current route:** `api/organization/optional-modules`",
                 "parameters": [
                     {
                         "name": "moduleKey",
@@ -4517,6 +5145,15 @@
                 "type": "integer",
                 "format": "int32"
             },
+            "CancelContractRequest": {
+                "type": "object",
+                "properties": {
+                    "endNow": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
             "CatalogModuleDto": {
                 "type": "object",
                 "properties": {
@@ -4544,6 +5181,23 @@
                     },
                     "name": {
                         "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ChoosePlanRequest": {
+                "type": "object",
+                "properties": {
+                    "offerCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offModules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
                         "nullable": true
                     }
                 },
@@ -4578,6 +5232,27 @@
                     "updatedAtUtc": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ContractPaymentDto": {
+                "type": "object",
+                "properties": {
+                    "cardBrand": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cardLastDigits": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cardPageUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "unpaid": {
+                        "$ref": "#/components/schemas/UnpaidChargeDto"
                     }
                 },
                 "additionalProperties": false
@@ -4624,6 +5299,9 @@
                     "isCourtesy": {
                         "type": "boolean"
                     },
+                    "isTrial": {
+                        "type": "boolean"
+                    },
                     "nextMonthUtc": {
                         "type": "string",
                         "format": "date-time",
@@ -4635,6 +5313,41 @@
                             "$ref": "#/components/schemas/ContractedOptionalModuleDto"
                         },
                         "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ContractingStateDto": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "contract": {
+                        "$ref": "#/components/schemas/CurrentContractDto"
+                    },
+                    "pending": {
+                        "$ref": "#/components/schemas/PendingContractingDto"
+                    },
+                    "lastRefund": {
+                        "$ref": "#/components/schemas/RefundDto"
+                    },
+                    "choice": {
+                        "$ref": "#/components/schemas/PlanChoiceDto"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CostLineDto": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
                     }
                 },
                 "additionalProperties": false
@@ -4850,6 +5563,74 @@
                 },
                 "additionalProperties": false
             },
+            "CurrentContractDto": {
+                "type": "object",
+                "properties": {
+                    "offerName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "monthlyAmount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "endsAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "canCancel": {
+                        "type": "boolean"
+                    },
+                    "cancelRequestedAtUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "cardBrand": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cardLastDigits": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "earlyEnd": {
+                        "$ref": "#/components/schemas/EarlyEndDto"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "EarlyEndDto": {
+                "type": "object",
+                "properties": {
+                    "consumedShare": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "paidAmount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "planOwed": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "modulesOwed": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "refund": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
             "GrantBackofficeAccessRequestDto": {
                 "type": "object",
                 "properties": {
@@ -4964,6 +5745,10 @@
                         "type": "string",
                         "nullable": true,
                         "readOnly": true
+                    },
+                    "isEarlyEnd": {
+                        "type": "boolean",
+                        "readOnly": true
                     }
                 },
                 "additionalProperties": false
@@ -4990,6 +5775,9 @@
                     "amount": {
                         "type": "number",
                         "format": "double"
+                    },
+                    "fromPreviousCycle": {
+                        "type": "boolean"
                     }
                 },
                 "additionalProperties": false
@@ -5295,6 +6083,74 @@
                     "publishedBy": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OperatingCostsDto": {
+                "type": "object",
+                "properties": {
+                    "costs": {
+                        "$ref": "#/components/schemas/OperatingCostsRequest"
+                    },
+                    "updatedAtUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "updatedBy": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OperatingCostsRequest": {
+                "type": "object",
+                "properties": {
+                    "aiPerThousandResponses": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "photoSizeMb": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "storagePerGb": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "infrastructurePerCustomer": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "processingPerThousandResponses": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "supportPerHour": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "cardPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "cardFixedFee": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "taxPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "companyFixedPerMonth": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "serversPerMonth": {
+                        "type": "number",
+                        "format": "double"
                     }
                 },
                 "additionalProperties": false
@@ -5762,6 +6618,75 @@
                 },
                 "additionalProperties": false
             },
+            "PaymentStandingDto": {
+                "type": "object",
+                "properties": {
+                    "blocked": {
+                        "type": "boolean"
+                    },
+                    "missing": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "chosenPlan": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "trialDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PendingContractingDto": {
+                "type": "object",
+                "properties": {
+                    "offerCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offModules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "monthlyAmount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "withTrial": {
+                        "type": "boolean"
+                    },
+                    "cardPageUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cardStored": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PlanChoiceDto": {
+                "type": "object",
+                "properties": {
+                    "offerCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offModules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
             "ProblemDetails": {
                 "type": "object",
                 "properties": {
@@ -5789,6 +6714,118 @@
                 },
                 "additionalProperties": {}
             },
+            "ProfitGoalDto": {
+                "type": "object",
+                "properties": {
+                    "profitPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "usagePercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "customersPaid": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "supportMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ProfitabilityDto": {
+                "type": "object",
+                "properties": {
+                    "verdict": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "profit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "profitPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "customersPaid": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "minimumPrice": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "profitPercentAtFullUse": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "profitPercentWithModulesOff": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "fixedCostsPerMonth": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "customersToPayFixedCosts": {
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "photosPerProduct": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "photoCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "photoGigabytes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "costs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CostLineDto"
+                        },
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ProfitabilityRequest": {
+                "type": "object",
+                "properties": {
+                    "price": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "optionalAmount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "aiResponses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "activeProducts": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "goal": {
+                        "$ref": "#/components/schemas/ProfitGoalDto"
+                    }
+                },
+                "additionalProperties": false
+            },
             "QuotaTypeDto": {
                 "type": "object",
                 "properties": {
@@ -5811,6 +6848,24 @@
                     "requiredModuleKey": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RefundDto": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "requestedAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "additionalProperties": false
@@ -5944,6 +6999,34 @@
                 },
                 "additionalProperties": false
             },
+            "StartContractingRequest": {
+                "type": "object",
+                "properties": {
+                    "offerCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offModules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "document": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "expectedMonthlyAmount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "acceptsWithoutTrial": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
             "Subscription": {
                 "type": "object",
                 "properties": {
@@ -5969,6 +7052,24 @@
                     },
                     "status": {
                         "$ref": "#/components/schemas/SubscriptionStatus"
+                    },
+                    "billingDay": {
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "cancelRequestedAtUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "isCanceling": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "renews": {
+                        "type": "boolean",
+                        "readOnly": true
                     }
                 },
                 "additionalProperties": false
@@ -6143,6 +7244,31 @@
                     "expiresAtUtc": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "UnpaidChargeDto": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "refusedAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "blocksAtUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "blocked": {
+                        "type": "boolean"
+                    },
+                    "paymentLink": {
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "additionalProperties": false
