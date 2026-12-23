@@ -18,7 +18,7 @@ export const SUGGESTED_STANDALONE_BANDS: SiteBandDraft[] = [
 ]
 export const SITE_TRIAL_DAYS = '7'
 /** Sem conversas nem canais para acompanhar, a vitrine sozinha pede menos atendimento. Estimativa, ainda sem medição. */
-export const SITE_SUPPORT_MINUTES = '15'
+export const SITE_SUPPORT_MINUTES = '10'
 const SUGGESTED_ADDONS = [
   { upTo: 100, searches: '300', amount: '47' },
   { upTo: 700, searches: '900', amount: '97' },
