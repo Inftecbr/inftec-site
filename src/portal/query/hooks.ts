@@ -4,6 +4,9 @@ import { backofficeApi, type InvoiceSearch, type TenantSearch } from '../api/bac
 import type {
   CreateOfferRequest,
   OfferTermsRequest,
+  OperatingCostsRequest,
+  ProfitabilityRequest,
+  ProfitGoal,
   ShowcaseItem,
   UpdateOfferPresentationRequest,
 } from '../api/schema'
@@ -221,4 +224,50 @@ export function useOfferMutations() {
     discardDraft: useMutation({ mutationFn: (offerId: string) => backofficeApi.discardDraft(client, offerId), onSuccess: refresh }),
     retire: useMutation({ mutationFn: (offerId: string) => backofficeApi.retireOffer(client, offerId), onSuccess: refresh }),
   }
+}
+
+// ---- Lucro das ofertas ----
+
+export function useOperatingCosts() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.profit.costs(), queryFn: () => backofficeApi.operatingCosts(client) })
+}
+
+export function useSaveOperatingCosts() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: OperatingCostsRequest) => backofficeApi.saveOperatingCosts(client, body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: portalKeys.profit.all() }),
+  })
+}
+
+export function useProfitGoal(offerId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.profit.goal(offerId),
+    queryFn: () => backofficeApi.profitGoal(client, offerId),
+    enabled: Boolean(offerId),
+  })
+}
+
+export function useSaveProfitGoal() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { offerId: string; goal: ProfitGoal }) => backofficeApi.saveProfitGoal(client, v.offerId, v.goal),
+    onSuccess: (goal, v) => qc.setQueryData(portalKeys.profit.goal(v.offerId), goal),
+  })
+}
+
+/** Nulo enquanto falta algum número. O resultado anterior fica na tela enquanto o novo chega. */
+export function useProfitability(request: ProfitabilityRequest | null) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.profit.result(request),
+    queryFn: () => backofficeApi.profitability(client, request!),
+    enabled: request !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
 }

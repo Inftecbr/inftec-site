@@ -1507,6 +1507,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog/operating-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Plans`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Admin frontend`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.Profitability`
+         *     **Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.
+         *     **Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.
+         *     **Current route:** `catalog`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OperatingCostsDto"];
+                        "application/json": components["schemas"]["OperatingCostsDto"];
+                        "text/json": components["schemas"]["OperatingCostsDto"];
+                    };
+                };
+            };
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Plans`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Admin frontend`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.Profitability`
+         *     **Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.
+         *     **Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.
+         *     **Current route:** `catalog`
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OperatingCostsRequest"];
+                    "text/json": components["schemas"]["OperatingCostsRequest"];
+                    "application/*+json": components["schemas"]["OperatingCostsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OperatingCostsDto"];
+                        "application/json": components["schemas"]["OperatingCostsDto"];
+                        "text/json": components["schemas"]["OperatingCostsDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/offers/{offerId}/profit-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Plans`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Admin frontend`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.Profitability`
+         *     **Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.
+         *     **Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.
+         *     **Current route:** `catalog`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProfitGoalDto"];
+                        "application/json": components["schemas"]["ProfitGoalDto"];
+                        "text/json": components["schemas"]["ProfitGoalDto"];
+                    };
+                };
+            };
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Plans`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Admin frontend`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.Profitability`
+         *     **Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.
+         *     **Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.
+         *     **Current route:** `catalog`
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ProfitGoalDto"];
+                    "text/json": components["schemas"]["ProfitGoalDto"];
+                    "application/*+json": components["schemas"]["ProfitGoalDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProfitGoalDto"];
+                        "application/json": components["schemas"]["ProfitGoalDto"];
+                        "text/json": components["schemas"]["ProfitGoalDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/profitability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Plans`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Admin frontend`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.Profitability`
+         *     **Purpose:** Mostra se o preço de uma oferta paga o uso dos clientes e deixa o lucro esperado.
+         *     **Operational flow:** Custos da operação → meta por oferta → cálculo enquanto a equipe edita. Só avisa, não impede de publicar.
+         *     **Current route:** `catalog`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ProfitabilityRequest"];
+                    "text/json": components["schemas"]["ProfitabilityRequest"];
+                    "application/*+json": components["schemas"]["ProfitabilityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProfitabilityDto"];
+                        "application/json": components["schemas"]["ProfitabilityDto"];
+                        "text/json": components["schemas"]["ProfitabilityDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/commercial-segments": {
         parameters: {
             query?: never;
@@ -1675,6 +1900,442 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organization/contracting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StartContractingRequest"];
+                    "text/json": components["schemas"]["StartContractingRequest"];
+                    "application/*+json": components["schemas"]["StartContractingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChoosePlanRequest"];
+                    "text/json": components["schemas"]["ChoosePlanRequest"];
+                    "application/*+json": components["schemas"]["ChoosePlanRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CancelContractRequest"];
+                    "text/json": components["schemas"]["CancelContractRequest"];
+                    "application/*+json": components["schemas"]["CancelContractRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.Contracting`
+         *     **Purpose:** Contratação de um plano pelo próprio cliente e cancelamento da assinatura.
+         *     **Operational flow:** Contratar abre a página do cartão no meio de pagamento; cancelar vale no fim do período, ou na hora com devolução do que não foi consumido.
+         *     **Current route:** `api/organization/contracting`
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractingStateDto"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/payment/standing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.ContractPayment`
+         *     **Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.
+         *     **Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.
+         *     **Current route:** `api/organization/contracting/payment`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentStandingDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.ContractPayment`
+         *     **Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.
+         *     **Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.
+         *     **Current route:** `api/organization/contracting/payment`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractPaymentDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/payment/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.ContractPayment`
+         *     **Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.
+         *     **Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.
+         *     **Current route:** `api/organization/contracting/payment`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractPaymentDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organization/contracting/payment/card/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Commercial.ContractPayment`
+         *     **Purpose:** Troca do cartão da assinatura pelo próprio cliente e situação do pagamento.
+         *     **Operational flow:** Trocar abre a página do cartão no meio de pagamento; ao confirmar, o que está em aberto é cobrado no cartão novo.
+         *     **Current route:** `api/organization/contracting/payment`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractPaymentDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations/meta": {
         parameters: {
             query?: never;
@@ -1792,7 +2453,7 @@ export interface paths {
          *     **Frontend allowed:** `True`
          *     **Boundary:** `Plans.OptionalModules`
          *     **Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.
-         *     **Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.
+         *     **Operational flow:** Desligar vale na próxima cobrança; ligar vale na hora.
          *     **Current route:** `api/organization/optional-modules`
          */
         get: {
@@ -1838,7 +2499,7 @@ export interface paths {
          *     **Frontend allowed:** `True`
          *     **Boundary:** `Plans.OptionalModules`
          *     **Purpose:** Módulos opcionais do plano contratado: consulta, desligar e ligar.
-         *     **Operational flow:** Desligar vale no mês seguinte; ligar vale na hora.
+         *     **Operational flow:** Desligar vale na próxima cobrança; ligar vale na hora.
          *     **Current route:** `api/organization/optional-modules`
          */
         put: {
@@ -4157,6 +4818,9 @@ export interface components {
          * @enum {integer}
          */
         BillingEventType: 0 | 1 | 2 | 3;
+        CancelContractRequest: {
+            endNow: boolean;
+        };
         CatalogModuleDto: {
             key: string | null;
             name: string | null;
@@ -4165,6 +4829,10 @@ export interface components {
         CatalogProductDto: {
             code: string | null;
             name: string | null;
+        };
+        ChoosePlanRequest: {
+            offerCode: string | null;
+            offModules: string[] | null;
         };
         CommercialSegmentAdminDto: {
             id: string | null;
@@ -4177,6 +4845,12 @@ export interface components {
             createdAtUtc: string;
             /** Format: date-time */
             updatedAtUtc: string;
+        };
+        ContractPaymentDto: {
+            cardBrand: string | null;
+            cardLastDigits: string | null;
+            cardPageUrl: string | null;
+            unpaid: components["schemas"]["UnpaidChargeDto"];
         };
         ContractedOptionalModuleDto: {
             key: string | null;
@@ -4192,9 +4866,22 @@ export interface components {
             /** Format: double */
             monthlyAmount: number | null;
             isCourtesy: boolean;
+            isTrial: boolean;
             /** Format: date-time */
             nextMonthUtc: string | null;
             modules: components["schemas"]["ContractedOptionalModuleDto"][] | null;
+        };
+        ContractingStateDto: {
+            enabled: boolean;
+            contract: components["schemas"]["CurrentContractDto"];
+            pending: components["schemas"]["PendingContractingDto"];
+            lastRefund: components["schemas"]["RefundDto"];
+            choice: components["schemas"]["PlanChoiceDto"];
+        };
+        CostLineDto: {
+            key: string | null;
+            /** Format: double */
+            amount: number;
         };
         CourtesyGrantDto: {
             /** Format: uuid */
@@ -4265,6 +4952,32 @@ export interface components {
             email: string | null;
             cpfCnpj: string | null;
         };
+        CurrentContractDto: {
+            offerName: string | null;
+            /** Format: double */
+            monthlyAmount: number | null;
+            status: string | null;
+            /** Format: date-time */
+            endsAtUtc: string;
+            canCancel: boolean;
+            /** Format: date-time */
+            cancelRequestedAtUtc: string | null;
+            cardBrand: string | null;
+            cardLastDigits: string | null;
+            earlyEnd: components["schemas"]["EarlyEndDto"];
+        };
+        EarlyEndDto: {
+            /** Format: double */
+            consumedShare: number;
+            /** Format: double */
+            paidAmount: number;
+            /** Format: double */
+            planOwed: number;
+            /** Format: double */
+            modulesOwed: number;
+            /** Format: double */
+            refund: number;
+        };
         GrantBackofficeAccessRequestDto: {
             email: string | null;
         };
@@ -4305,6 +5018,7 @@ export interface components {
             readonly externalPaymentId: string | null;
             readonly paymentLink: string | null;
             readonly pixQrCode: string | null;
+            readonly isEarlyEnd: boolean;
         };
         InvoiceItem: {
             feature: string | null;
@@ -4315,6 +5029,7 @@ export interface components {
             unitPrice: number;
             /** Format: double */
             amount: number;
+            fromPreviousCycle: boolean;
         };
         /**
          * Format: int32
@@ -4414,6 +5129,36 @@ export interface components {
             /** Format: date-time */
             publishedAtUtc: string | null;
             publishedBy: string | null;
+        };
+        OperatingCostsDto: {
+            costs: components["schemas"]["OperatingCostsRequest"];
+            /** Format: date-time */
+            updatedAtUtc: string | null;
+            updatedBy: string | null;
+        };
+        OperatingCostsRequest: {
+            /** Format: double */
+            aiPerThousandResponses: number;
+            /** Format: double */
+            photoSizeMb: number;
+            /** Format: double */
+            storagePerGb: number;
+            /** Format: double */
+            infrastructurePerCustomer: number;
+            /** Format: double */
+            processingPerThousandResponses: number;
+            /** Format: double */
+            supportPerHour: number;
+            /** Format: double */
+            cardPercent: number;
+            /** Format: double */
+            cardFixedFee: number;
+            /** Format: double */
+            taxPercent: number;
+            /** Format: double */
+            companyFixedPerMonth: number;
+            /** Format: double */
+            serversPerMonth: number;
         };
         OptionalModuleDto: {
             moduleKey: string | null;
@@ -4555,6 +5300,26 @@ export interface components {
             systemCode: string | null;
             permissionCodes: string[] | null;
         };
+        PaymentStandingDto: {
+            blocked: boolean;
+            missing: string | null;
+            chosenPlan: string | null;
+            /** Format: int32 */
+            trialDays: number;
+        };
+        PendingContractingDto: {
+            offerCode: string | null;
+            offModules: string[] | null;
+            /** Format: double */
+            monthlyAmount: number;
+            withTrial: boolean;
+            cardPageUrl: string | null;
+            cardStored: boolean;
+        };
+        PlanChoiceDto: {
+            offerCode: string | null;
+            offModules: string[] | null;
+        };
         ProblemDetails: {
             type: string | null;
             title: string | null;
@@ -4565,12 +5330,66 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        ProfitGoalDto: {
+            /** Format: double */
+            profitPercent: number;
+            /** Format: double */
+            usagePercent: number;
+            /** Format: int32 */
+            customersPaid: number;
+            /** Format: int32 */
+            supportMinutes: number;
+        };
+        ProfitabilityDto: {
+            verdict: string | null;
+            /** Format: double */
+            profit: number;
+            /** Format: double */
+            profitPercent: number;
+            /** Format: double */
+            customersPaid: number | null;
+            /** Format: double */
+            minimumPrice: number | null;
+            /** Format: double */
+            profitPercentAtFullUse: number;
+            /** Format: double */
+            profitPercentWithModulesOff: number | null;
+            /** Format: double */
+            fixedCostsPerMonth: number;
+            /** Format: int32 */
+            customersToPayFixedCosts: number | null;
+            /** Format: int32 */
+            photosPerProduct: number;
+            /** Format: int64 */
+            photoCount: number;
+            /** Format: double */
+            photoGigabytes: number;
+            costs: components["schemas"]["CostLineDto"][] | null;
+        };
+        ProfitabilityRequest: {
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            optionalAmount: number;
+            /** Format: int32 */
+            aiResponses: number;
+            /** Format: int32 */
+            activeProducts: number;
+            goal: components["schemas"]["ProfitGoalDto"];
+        };
         QuotaTypeDto: {
             key: string | null;
             name: string | null;
             unit: string | null;
             period: string | null;
             requiredModuleKey: string | null;
+        };
+        RefundDto: {
+            /** Format: double */
+            amount: number;
+            status: string | null;
+            /** Format: date-time */
+            requestedAtUtc: string;
         };
         RegisterBillingEventRequest: {
             /** Format: uuid */
@@ -4612,6 +5431,14 @@ export interface components {
             /** Format: int32 */
             order: number;
         };
+        StartContractingRequest: {
+            offerCode: string | null;
+            offModules: string[] | null;
+            document: string | null;
+            /** Format: double */
+            expectedMonthlyAmount: number;
+            acceptsWithoutTrial: boolean;
+        };
         Subscription: {
             /** Format: uuid */
             id: string;
@@ -4624,6 +5451,12 @@ export interface components {
             /** Format: date-time */
             expiresAtUtc: string;
             status: components["schemas"]["SubscriptionStatus"];
+            /** Format: int32 */
+            billingDay: number | null;
+            /** Format: date-time */
+            cancelRequestedAtUtc: string | null;
+            readonly isCanceling: boolean;
+            readonly renews: boolean;
         };
         /**
          * Format: int32
@@ -4687,6 +5520,16 @@ export interface components {
             startAtUtc: string;
             /** Format: date-time */
             expiresAtUtc: string;
+        };
+        UnpaidChargeDto: {
+            /** Format: double */
+            amount: number;
+            /** Format: date-time */
+            refusedAtUtc: string;
+            /** Format: date-time */
+            blocksAtUtc: string;
+            blocked: boolean;
+            paymentLink: string | null;
         };
         UpdateCommercialSegmentRequestDto: {
             displayName: string | null;

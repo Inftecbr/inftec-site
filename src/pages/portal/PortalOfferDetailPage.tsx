@@ -5,11 +5,14 @@ import PortalConfirmDialog from '../../components/portal/feedback/PortalConfirmD
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
 import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../components/portal/forms/PortalFormFields'
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
+import OfferProfitabilityPanel from '../../components/portal/offers/OfferProfitabilityPanel'
+import ProfitGoalFields from '../../components/portal/offers/ProfitGoalFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, money, offerStatus, optionalAmountError, priceRuleError } from '../../portal/format'
-import { useCatalogReference, useOffer, useOfferMutations } from '../../portal/query/hooks'
+import { dateTime, money, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
+import { goalDraftFrom, goalFrom, profitabilityInput, type GoalDraft } from '../../portal/profitability'
+import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
 type QuotaDraft = { limit: string; unlimited: boolean }
@@ -80,10 +83,13 @@ export default function PortalOfferDetailPage() {
   const offer = useOffer(offerId)
   const { modules, quotaTypes } = useCatalogReference()
   const m = useOfferMutations()
+  const savedGoal = useProfitGoal(offerId)
+  const saveGoal = useSaveProfitGoal()
   const [confirm, setConfirm] = useState<Confirm | null>(null)
 
   const [presentation, setPresentation] = useState({ name: '', description: '', displayOrder: '0', highlighted: false, showcaseVisible: false })
   const [terms, setTerms] = useState<TermsDraft>(termsFrom(null))
+  const [goal, setGoal] = useState<GoalDraft>(goalDraftFrom(null))
   const [items, setItems] = useState<ShowcaseItem[]>([])
 
   const o = offer.data
@@ -99,6 +105,10 @@ export default function PortalOfferDetailPage() {
     setTerms(termsFrom(o.draftVersion))
     setItems((o.showcaseItems ?? []).map((i) => ({ label: i.label, availability: i.availability, order: i.order })))
   }, [o])
+
+  useEffect(() => {
+    if (savedGoal.data) setGoal(goalDraftFrom(savedGoal.data))
+  }, [savedGoal.data])
 
   if (offer.isLoading) return <PortalLoadingState label="Carregando oferta…" />
   if (offer.isError || !o) {
@@ -150,8 +160,8 @@ export default function PortalOfferDetailPage() {
   }
 
   async function saveTerms() {
-    const price = terms.price.trim().replace(',', '.')
-    if (!terms.onRequest && (price === '' || Number.isNaN(Number(price)) || Number(price) < 0)) {
+    const price = parseAmount(terms.price)
+    if (!terms.onRequest && price === null) {
       toast.error('Informe o preço em reais (zero ou mais) ou marque "sob consulta".')
       return
     }
@@ -159,9 +169,14 @@ export default function PortalOfferDetailPage() {
       ? []
       : terms.modules
           .filter((key) => key in terms.optional)
-          .map((key) => ({ moduleKey: key, amount: Number(terms.optional[key].replace(',', '.')) }))
+          .map((key) => ({ moduleKey: key, amount: parseAmount(terms.optional[key]) ?? 0 }))
     if (optionalModules.some((x) => !(x.amount > 0))) {
       toast.error('Informe o valor por mês de cada módulo que o cliente pode desligar.')
+      return
+    }
+    const profitGoal = goalFrom(goal)
+    if (savedGoal.data && !profitGoal) {
+      toast.error('Preencha a meta de lucro com números. Clientes e minutos são números inteiros.')
       return
     }
     const quotas = visibleQuotaTypes()
@@ -169,23 +184,26 @@ export default function PortalOfferDetailPage() {
       .filter((q) => q.draft && (q.draft.unlimited || q.draft.limit.trim() !== ''))
       .map((q) => ({
         quotaKey: q.key,
-        limit: q.draft.unlimited ? null : Number(q.draft.limit),
+        limit: q.draft.unlimited ? null : parseAmount(q.draft.limit),
         unlimited: q.draft.unlimited,
       }))
-    await run(
-      () =>
-        m.updateDraftTerms.mutateAsync({
-          offerId,
-          body: {
-            priceAmount: terms.onRequest ? null : Number(price),
-            trialDays: Number(terms.trialDays) || 0,
-            modules: terms.modules,
-            optionalModules,
-            quotas,
-          },
-        }),
-      'Condições do rascunho salvas.'
-    )
+    if (quotas.some((q) => !q.unlimited && !Number.isInteger(q.limit))) {
+      toast.error('Informe cada cota como número inteiro, a partir de zero, ou marque "Ilimitada".')
+      return
+    }
+    await run(async () => {
+      if (savedGoal.data && profitGoal) await saveGoal.mutateAsync({ offerId, goal: profitGoal })
+      await m.updateDraftTerms.mutateAsync({
+        offerId,
+        body: {
+          priceAmount: terms.onRequest ? null : price,
+          trialDays: Number(terms.trialDays) || 0,
+          modules: terms.modules,
+          optionalModules,
+          quotas,
+        },
+      })
+    }, 'Condições do rascunho salvas.')
   }
 
   async function saveItems() {
@@ -338,114 +356,136 @@ export default function PortalOfferDetailPage() {
       </div>
 
       {draft && !retired ? (
-        <PortalDataCard title={`Condições do rascunho · versão ${draft.number}`}>
-          <div className="p-4 space-y-6">
-            {draft.missingQuotaKeys && draft.missingQuotaKeys.length > 0 ? (
-              <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
-                Para publicar, defina as cotas:{' '}
-                {draft.missingQuotaKeys
-                  .map((k) => quotaTypes.data?.find((q) => q.key === k)?.name ?? k)
-                  .join(', ')}
-                .
-              </div>
-            ) : null}
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+          <PortalDataCard title={`Condições do rascunho · versão ${draft.number}`}>
+            <div className="p-4 space-y-6">
+              {draft.missingQuotaKeys && draft.missingQuotaKeys.length > 0 ? (
+                <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
+                  Para publicar, defina as cotas:{' '}
+                  {draft.missingQuotaKeys
+                    .map((k) => quotaTypes.data?.find((q) => q.key === k)?.name ?? k)
+                    .join(', ')}
+                  .
+                </div>
+              ) : null}
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <PortalField
-                label="Preço por mês (R$)"
-                hint="Regra comercial: preço inteiro terminado em 7 (ex.: 297)."
-                error={priceRuleError(terms.price, terms.onRequest)}
-              >
-                <PortalInput
-                  inputMode="decimal"
-                  value={terms.price}
-                  disabled={terms.onRequest}
-                  onChange={(e) => setTerms({ ...terms, price: e.target.value })}
-                />
-              </PortalField>
-              <PortalField label="Dias de trial">
-                <PortalInput
-                  type="number"
-                  min={0}
-                  value={terms.trialDays}
-                  onChange={(e) => setTerms({ ...terms, trialDays: e.target.value })}
-                />
-              </PortalField>
-              <div className="pt-6">
-                <Check
-                  label="Sob consulta (sem preço público)"
-                  checked={terms.onRequest}
-                  onChange={(v) => setTerms({ ...terms, onRequest: v })}
-                />
-              </div>
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-text-primary">Módulos liberados</p>
-              <p className="text-xs text-text-muted mt-0.5">Pelo menos um para publicar.</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {(modules.data ?? []).map((mod) => (
-                  <Check
-                    key={mod.key}
-                    label={mod.name ?? mod.key ?? ''}
-                    hint={mod.key ?? undefined}
-                    checked={terms.modules.includes(mod.key ?? '')}
-                    onChange={() => toggleModule(mod.key ?? '')}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <PortalField
+                  label="Preço por mês (R$)"
+                  hint="Regra comercial: preço inteiro terminado em 7 (ex.: 297)."
+                  error={priceRuleError(terms.price, terms.onRequest)}
+                >
+                  <PortalInput
+                    inputMode="decimal"
+                    value={terms.price}
+                    disabled={terms.onRequest}
+                    onChange={(e) => setTerms({ ...terms, price: e.target.value })}
                   />
-                ))}
+                </PortalField>
+                <PortalField label="Dias de trial">
+                  <PortalInput
+                    type="number"
+                    min={0}
+                    value={terms.trialDays}
+                    onChange={(e) => setTerms({ ...terms, trialDays: e.target.value })}
+                  />
+                </PortalField>
+                <div className="pt-6">
+                  <Check
+                    label="Sob consulta (sem preço público)"
+                    checked={terms.onRequest}
+                    onChange={(v) => setTerms({ ...terms, onRequest: v })}
+                  />
+                </div>
               </div>
-            </div>
 
-            {!terms.onRequest && terms.modules.length > 0 ? (
-              <OptionalModulesFields
-                terms={terms}
-                moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => terms.modules.includes(key))}
-                moduleName={moduleName}
-                onChange={setOptional}
-              />
-            ) : null}
+              <div>
+                <p className="text-sm font-medium text-text-primary">Módulos liberados</p>
+                <p className="text-xs text-text-muted mt-0.5">Pelo menos um para publicar.</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {(modules.data ?? []).map((mod) => (
+                    <Check
+                      key={mod.key}
+                      label={mod.name ?? mod.key ?? ''}
+                      hint={mod.key ?? undefined}
+                      checked={terms.modules.includes(mod.key ?? '')}
+                      onChange={() => toggleModule(mod.key ?? '')}
+                    />
+                  ))}
+                </div>
+              </div>
 
-            <div>
-              <p className="text-sm font-medium text-text-primary">Cotas por mês</p>
-              <p className="text-xs text-text-muted mt-0.5">
-                Aparecem só as cotas dos módulos marcados. Ilimitada precisa ser marcada de propósito.
-              </p>
-              <div className="mt-3 space-y-3">
-                {visibleQuotaTypes().map((q) => {
-                  const value = terms.quotas[q.key ?? ''] ?? { limit: '', unlimited: false }
-                  return (
-                    <div key={q.key} className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end">
-                      <div className="text-sm">
-                        <span className="text-text-primary">{q.name}</span>
-                        <span className="block text-xs text-text-muted">{q.unit}</span>
+              {!terms.onRequest && terms.modules.length > 0 ? (
+                <OptionalModulesFields
+                  terms={terms}
+                  moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => terms.modules.includes(key))}
+                  moduleName={moduleName}
+                  onChange={setOptional}
+                />
+              ) : null}
+
+              <div>
+                <p className="text-sm font-medium text-text-primary">Cotas por mês</p>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Aparecem só as cotas dos módulos marcados. Ilimitada precisa ser marcada de propósito.
+                </p>
+                <div className="mt-3 space-y-3">
+                  {visibleQuotaTypes().map((q) => {
+                    const value = terms.quotas[q.key ?? ''] ?? { limit: '', unlimited: false }
+                    return (
+                      <div key={q.key} className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end">
+                        <div className="text-sm">
+                          <span className="text-text-primary">{q.name}</span>
+                          <span className="block text-xs text-text-muted">{q.unit}</span>
+                        </div>
+                        <PortalInput
+                          inputMode="numeric"
+                          value={value.limit}
+                          disabled={value.unlimited}
+                          aria-label={`Limite de ${q.name}`}
+                          onChange={(e) => setQuota(q.key ?? '', { limit: e.target.value })}
+                        />
+                        <Check
+                          label="Ilimitada"
+                          checked={value.unlimited}
+                          onChange={(v) => setQuota(q.key ?? '', { unlimited: v })}
+                        />
                       </div>
-                      <PortalInput
-                        type="number"
-                        min={0}
-                        value={value.limit}
-                        disabled={value.unlimited}
-                        aria-label={`Limite de ${q.name}`}
-                        onChange={(e) => setQuota(q.key ?? '', { limit: e.target.value })}
-                      />
-                      <Check
-                        label="Ilimitada"
-                        checked={value.unlimited}
-                        onChange={(v) => setQuota(q.key ?? '', { unlimited: v })}
-                      />
-                    </div>
-                  )
-                })}
-                {visibleQuotaTypes().length === 0 ? (
-                  <p className="text-xs text-text-muted">Nenhuma cota para os módulos marcados.</p>
-                ) : null}
+                    )
+                  })}
+                  {visibleQuotaTypes().length === 0 ? (
+                    <p className="text-xs text-text-muted">Nenhuma cota para os módulos marcados.</p>
+                  ) : null}
+                </div>
               </div>
-            </div>
 
-            <PortalActionButton variant="primary" onClick={() => void saveTerms()} disabled={m.updateDraftTerms.isPending}>
-              Salvar condições
-            </PortalActionButton>
-          </div>
-        </PortalDataCard>
+              {savedGoal.isError ? (
+                <PortalErrorState message={errorMessage(savedGoal.error)} onRetry={() => void savedGoal.refetch()} />
+              ) : (
+                <ProfitGoalFields goal={goal} disabled={!savedGoal.data} onChange={setGoal} />
+              )}
+
+              <PortalActionButton
+                variant="primary"
+                onClick={() => void saveTerms()}
+                disabled={m.updateDraftTerms.isPending || saveGoal.isPending}
+              >
+                Salvar condições
+              </PortalActionButton>
+            </div>
+          </PortalDataCard>
+          <OfferProfitabilityPanel
+            input={profitabilityInput(
+              {
+                price: terms.price,
+                onRequest: terms.onRequest,
+                optionalAmounts: terms.modules.filter((key) => key in terms.optional).map((key) => terms.optional[key]),
+                quotas: Object.fromEntries(visibleQuotaTypes().map((q) => [q.key ?? '', terms.quotas[q.key ?? '']])),
+              },
+              goal
+            )}
+          />
+        </div>
       ) : null}
 
       <PortalDataCard title="Itens da vitrine">
@@ -545,8 +585,8 @@ function OptionalModulesFields({
   moduleName: (key: string) => string
   onChange: (key: string, amount: string | null) => void
 }) {
-  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => Number(terms.optional[key].replace(',', '.')) || 0)
-  const price = Number(terms.price.replace(',', '.'))
+  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => parseAmount(terms.optional[key]) ?? 0)
+  const price = parseAmount(terms.price) ?? 0
   const base = price - amounts.reduce((sum, amount) => sum + amount, 0)
   return (
     <div>

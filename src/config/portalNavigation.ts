@@ -29,6 +29,7 @@ export const PORTAL_NAV_GROUPS: PortalNavGroup[] = [
     items: [
       { to: '/app/offers', label: 'Ofertas', shortLabel: 'Ofe' },
       { to: '/app/modules', label: 'Módulos', shortLabel: 'Mód' },
+      { to: '/app/costs', label: 'Custos da operação', shortLabel: 'Cus' },
     ],
   },
   {
@@ -61,6 +62,7 @@ export const PORTAL_APP_ROUTES = [
   '/app/offers',
   '/app/offers/:offerId',
   '/app/modules',
+  '/app/costs',
   '/app/billing',
   '/app/team',
   '/app/diagnostics',

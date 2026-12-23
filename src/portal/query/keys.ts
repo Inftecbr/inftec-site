@@ -1,4 +1,5 @@
 import type { InvoiceSearch, TenantSearch } from '../api/backofficeApi'
+import type { ProfitabilityRequest } from '../api/schema'
 
 export const portalKeys = {
   all: ['portal'] as const,
@@ -25,5 +26,11 @@ export const portalKeys = {
     quotaTypes: () => [...portalKeys.catalog.all(), 'quota-types'] as const,
     offers: () => [...portalKeys.catalog.all(), 'offers'] as const,
     offer: (offerId: string) => [...portalKeys.catalog.all(), 'offer', offerId] as const,
+  },
+  profit: {
+    all: () => [...portalKeys.all, 'profit'] as const,
+    costs: () => [...portalKeys.profit.all(), 'costs'] as const,
+    goal: (offerId: string) => [...portalKeys.profit.all(), 'goal', offerId] as const,
+    result: (request: ProfitabilityRequest | null) => [...portalKeys.profit.all(), 'result', request] as const,
   },
 }
