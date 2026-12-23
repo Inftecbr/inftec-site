@@ -439,8 +439,7 @@ export default function PortalOfferDetailPage() {
                           <span className="block text-xs text-text-muted">{q.unit}</span>
                         </div>
                         <PortalInput
-                          type="number"
-                          min={0}
+                          inputMode="numeric"
                           value={value.limit}
                           disabled={value.unlimited}
                           aria-label={`Limite de ${q.name}`}

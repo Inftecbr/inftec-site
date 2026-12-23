@@ -47,6 +47,10 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
   if (ai?.unlimited || products?.unlimited)
     return { missing: 'Com cota ilimitada não dá para saber quanto o cliente pode custar. Informe um limite para calcular.' }
 
+  const typedLimits = [ai?.limit, products?.limit].filter((limit): limit is string => Boolean(limit?.trim()))
+  if (typedLimits.some((limit) => !Number.isInteger(parseAmount(limit))))
+    return { missing: 'Informe as cotas com números inteiros para calcular.' }
+
   const goal = goalFrom(goalDraft)
   if (!goal) return { missing: 'Preencha a meta de lucro para calcular.' }
 
@@ -54,8 +58,8 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
     request: {
       price,
       optionalAmount: offer.optionalAmounts.reduce((sum, amount) => sum + (parseAmount(amount) ?? 0), 0),
-      aiResponses: Math.trunc(parseAmount(ai?.limit ?? '') ?? 0),
-      activeProducts: Math.trunc(parseAmount(products?.limit ?? '') ?? 0),
+      aiResponses: parseAmount(ai?.limit ?? '') ?? 0,
+      activeProducts: parseAmount(products?.limit ?? '') ?? 0,
       goal,
     },
   }
