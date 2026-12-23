@@ -41,6 +41,7 @@ function Result({ result, request, updating }: { result: Profitability; request:
     support: 'Suporte',
     infrastructure: 'Banco e processamento',
     photos: `Fotos (${number(result.photoCount)} imagens, ${number(result.photoGigabytes)} GB)`,
+    site: 'Vitrine (visitas e busca com IA)',
     tax: 'Imposto',
     card: 'Asaas no cartão',
   }
@@ -75,6 +76,27 @@ function Result({ result, request, updating }: { result: Profitability; request:
         ))}
         <Bar label="Lucro" amount={result.profit} price={price} profit />
       </div>
+
+      {result.siteBands?.length ? (
+        <div className="space-y-2 border-t border-border pt-4 text-sm">
+          <p className="font-medium text-text-primary">
+            {request.siteIncluded ? 'Lucro em cada faixa da vitrine' : 'Lucro da vitrine como adicional'}
+          </p>
+          <ul className="space-y-2">
+            {result.siteBands.map((band) => (
+              <li key={band.activeProducts} className="flex justify-between gap-3 text-text-secondary">
+                <span>
+                  {money(band.amount)}, até {number(band.activeProducts)} produtos
+                </span>
+                <span className={`shrink-0 font-medium ${band.verdict === 'meets_goal' ? 'text-success' : 'text-warning'}`}>
+                  {number(band.profitPercent)}%, {money(band.profit)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-text-muted">Com o cliente no limite da faixa: todos os produtos e todas as buscas com IA.</p>
+        </div>
+      ) : null}
 
       <ul className="space-y-2 border-t border-border pt-4 text-sm text-text-secondary">
         {request.activeProducts === 0 ? (

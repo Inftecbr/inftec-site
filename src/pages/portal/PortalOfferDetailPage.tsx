@@ -3,15 +3,28 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import PortalConfirmDialog from '../../components/portal/feedback/PortalConfirmDialog'
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
+import PortalCheck from '../../components/portal/forms/PortalCheck'
 import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../components/portal/forms/PortalFormFields'
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import OfferProfitabilityPanel from '../../components/portal/offers/OfferProfitabilityPanel'
 import ProfitGoalFields from '../../components/portal/offers/ProfitGoalFields'
+import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, money, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
+import { dateTime, money, number, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
+import {
+  EMPTY_SITE_BAND,
+  SITE_PRODUCT,
+  SITE_SUPPORT_MINUTES,
+  SITE_TRIAL_DAYS,
+  siteBandDrafts,
+  siteBandsFrom,
+  STOREFRONT_MODULE,
+  SUGGESTED_STANDALONE_BANDS,
+  type SiteBandDraft,
+} from '../../portal/siteBands'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -24,7 +37,12 @@ type TermsDraft = {
   /** Valor por mês dos módulos que o cliente pode desligar. */
   optional: Record<string, string>
   quotas: Record<string, QuotaDraft>
+  siteBands: SiteBandDraft[]
 }
+
+const PRODUCTS_QUOTA = 'produtos'
+const AI_RESPONSES_QUOTA = 'respostas_atendimento_ia_por_mes'
+const ATTENDANCE_MODULE = 'war_room'
 
 function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
   return {
@@ -39,6 +57,19 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
         { limit: q.limit != null ? String(q.limit) : '', unlimited: q.unlimited },
       ])
     ),
+    siteBands: siteBandDrafts(version?.siteBands),
+  }
+}
+
+/** A vitrine vendida sozinha já abre com os valores aprovados; tudo pode ser mudado antes de criar o rascunho. */
+function withStorefront(terms: TermsDraft): TermsDraft {
+  const [first = EMPTY_SITE_BAND, ...others] = SUGGESTED_STANDALONE_BANDS
+  return {
+    ...terms,
+    price: terms.price || first.amount,
+    onRequest: false,
+    modules: [...terms.modules.filter((key) => key !== STOREFRONT_MODULE), STOREFRONT_MODULE],
+    siteBands: [first, ...others],
   }
 }
 
@@ -48,7 +79,7 @@ const CONFIRM_TEXT: Record<Confirm, { title: string; description: string; label:
   publish: {
     title: 'Publicar versão',
     description:
-      'A versão em rascunho passa a valer para novas assinaturas e, se marcada, aparece na vitrine. Quem já assina continua na versão que contratou.',
+      'A versão em rascunho passa a valer para novas assinaturas e, se marcada, aparece na página de preços. Quem já assina continua na versão que contratou.',
     label: 'Publicar',
   },
   'new-version': {
@@ -65,7 +96,7 @@ const CONFIRM_TEXT: Record<Confirm, { title: string; description: string; label:
   retire: {
     title: 'Aposentar plano',
     description:
-      'O plano sai da vitrine e de novas assinaturas. Nada é apagado e quem já assina continua até trocar de plano. Não dá para desfazer.',
+      'O plano sai da página de preços e de novas assinaturas. Nada é apagado e quem já assina continua até trocar de plano. Não dá para desfazer.',
     label: 'Aposentar',
     destructive: true,
   },
@@ -156,6 +187,8 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
 
   if (!o) return null
   const moduleName = (key: string) => modules.data?.find((x) => x.key === key)?.name ?? key
+  /** A vitrine é o próprio plano. Sem isso, ela só pode ser um adicional. */
+  const sitePlan = terms.modules.includes(STOREFRONT_MODULE)
   const retired = o.status === 'retired'
   const draft = isNew ? { number: 1, missingQuotaKeys: [] as string[] } : o.draftVersion
   const status = offerStatus(o.status)
@@ -191,7 +224,19 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
   }
 
   function visibleQuotaTypes(): QuotaType[] {
-    return (quotaTypes.data ?? []).filter((q) => !q.requiredModuleKey || terms.modules.includes(q.requiredModuleKey))
+    return (quotaTypes.data ?? []).filter((q) =>
+      q.requiredModuleKey ? terms.modules.includes(q.requiredModuleKey) : !siteAnswersFor(q.key)
+    )
+  }
+
+  /** Mesma regra do core (QuotaTypes): a faixa limita os produtos, e sem atendimento não há respostas de IA. */
+  function siteAnswersFor(quotaKey: string | null): boolean {
+    if (!sitePlan) return false
+    return quotaKey === PRODUCTS_QUOTA || (quotaKey === AI_RESPONSES_QUOTA && !terms.modules.includes(ATTENDANCE_MODULE))
+  }
+
+  function siteTerms() {
+    return { included: sitePlan, bands: terms.siteBands, price: terms.price, productsQuota: terms.quotas[PRODUCTS_QUOTA] }
   }
 
   /** Condições prontas para a API, ou nulo depois de avisar o que falta. */
@@ -222,12 +267,18 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error('Informe cada cota como número inteiro, a partir de zero, ou marque "Ilimitada".')
       return null
     }
+    const site = siteBandsFrom(siteTerms())
+    if (!terms.onRequest && 'error' in site) {
+      toast.error(site.error)
+      return null
+    }
     return {
       priceAmount: terms.onRequest ? null : price,
       trialDays: Number(terms.trialDays) || 0,
       modules: terms.modules,
       optionalModules,
       quotas,
+      siteBands: terms.onRequest || 'error' in site ? [] : site.bands,
     }
   }
 
@@ -245,7 +296,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     }, 'Condições do rascunho salvas.')
   }
 
-  /** Novo plano: grava apresentação, condições, meta de lucro e itens da vitrine como rascunho. */
+  /** Novo plano: grava apresentação, condições, meta de lucro e itens da página de preços como rascunho. */
   async function createPlan() {
     if (!identity.code.trim() || !presentation.name.trim()) {
       toast.error('Informe o código e o nome do plano.')
@@ -292,7 +343,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     const cleaned = items
       .map((i, index) => ({ ...i, label: (i.label ?? '').trim(), order: index }))
       .filter((i) => i.label !== '')
-    await run(() => m.replaceShowcaseItems.mutateAsync({ offerId, items: cleaned }), 'Itens da vitrine salvos.')
+    await run(() => m.replaceShowcaseItems.mutateAsync({ offerId, items: cleaned }), 'Itens da página de preços salvos.')
   }
 
   async function confirmAction() {
@@ -314,10 +365,23 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
   }
 
   function toggleModule(key: string) {
+    if (key === STOREFRONT_MODULE) {
+      setTerms((t) =>
+        t.modules.includes(key) ? { ...t, modules: t.modules.filter((k) => k !== key), siteBands: [] } : withStorefront(t)
+      )
+      return
+    }
     setTerms((t) => ({
       ...t,
       modules: t.modules.includes(key) ? t.modules.filter((k) => k !== key) : [...t.modules, key],
     }))
+  }
+
+  function chooseProduct(productCode: string) {
+    setIdentity({ ...identity, productCode })
+    if (productCode !== SITE_PRODUCT || sitePlan) return
+    setTerms((t) => ({ ...withStorefront(t), trialDays: SITE_TRIAL_DAYS }))
+    setGoal((g) => ({ ...g, supportMinutes: SITE_SUPPORT_MINUTES }))
   }
 
   function setOptional(key: string, amount: string | null) {
@@ -344,7 +408,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
         title={isNew ? 'Novo plano' : o.name || 'Plano'}
         description={
           isNew
-            ? 'Preencha tudo nesta tela. O plano nasce como rascunho: só vai para a vitrine e para clientes depois de publicado.'
+            ? 'Preencha tudo nesta tela. O plano nasce como rascunho: só vai para a página de preços e para clientes depois de publicado.'
             : `${o.code} · ${o.publishedVersion ? priceLabel(o.publishedVersion) : 'ainda não publicado'}`
         }
         kicker="Plano"
@@ -384,7 +448,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
 
       <div className={isNew ? 'hidden' : 'flex flex-wrap items-center gap-3 text-sm'}>
         <PortalStatusBadge label={status.label} tone={status.tone} />
-        {o.sellable && o.showcaseVisible ? <PortalStatusBadge label="Na vitrine" tone="data" /> : null}
+        {o.sellable && o.showcaseVisible ? <PortalStatusBadge label="Na página de preços" tone="data" /> : null}
         {retired ? (
           <span className="text-xs text-text-muted">
             Aposentado em {dateTime(o.retiredAtUtc)} por {o.retiredBy ?? '—'}
@@ -400,7 +464,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 <PortalField label="Produto">
                   <PortalSelect
                     value={identity.productCode}
-                    onChange={(e) => setIdentity({ ...identity, productCode: e.target.value })}
+                    onChange={(e) => chooseProduct(e.target.value)}
                     options={(products.data ?? []).map((p) => ({ value: p.code ?? '', label: p.name ?? p.code ?? '' }))}
                   />
                 </PortalField>
@@ -425,7 +489,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 onChange={(e) => setPresentation({ ...presentation, description: e.target.value })}
               />
             </PortalField>
-            <PortalField label="Ordem na vitrine">
+            <PortalField label="Ordem na página de preços">
               <PortalInput
                 type="number"
                 min={0}
@@ -434,13 +498,13 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 onChange={(e) => setPresentation({ ...presentation, displayOrder: e.target.value })}
               />
             </PortalField>
-            <Check
-              label="Aparece na vitrine do SaleFast"
+            <PortalCheck
+              label="Aparece na página de preços"
               checked={presentation.showcaseVisible}
               disabled={retired}
               onChange={(v) => setPresentation({ ...presentation, showcaseVisible: v })}
             />
-            <Check
+            <PortalCheck
               label="Destacar como recomendado"
               checked={presentation.highlighted}
               disabled={retired}
@@ -458,13 +522,13 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
           {isNew ? (
             <div className="p-4 space-y-2 text-sm text-text-secondary">
               <p>Depois de criar o rascunho, confira o cálculo de lucro e clique em Publicar versão 1.</p>
-              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas e valor de módulo opcional múltiplo de 10.</p>
+              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas, valor de módulo opcional múltiplo de 10 e faixas da vitrine terminadas em 7.</p>
             </div>
           ) : o.publishedVersion ? (
             <VersionSummary version={o.publishedVersion} moduleName={moduleName} />
           ) : (
             <p className="p-4 text-sm text-text-secondary">
-              Ainda não publicada. Este plano não aparece na vitrine e não pode ser atribuído a clientes.
+              Ainda não publicada. Este plano não aparece na página de preços e não pode ser atribuído a clientes.
             </p>
           )}
         </PortalDataCard>
@@ -506,7 +570,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   />
                 </PortalField>
                 <div className="pt-6">
-                  <Check
+                  <PortalCheck
                     label="Sob consulta (sem preço público)"
                     checked={terms.onRequest}
                     onChange={(v) => setTerms({ ...terms, onRequest: v })}
@@ -519,7 +583,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 <p className="text-xs text-text-muted mt-0.5">Pelo menos um para publicar.</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {(modules.data ?? []).map((mod) => (
-                    <Check
+                    <PortalCheck
                       key={mod.key}
                       label={mod.name ?? mod.key ?? ''}
                       hint={mod.key ?? undefined}
@@ -530,14 +594,24 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </div>
               </div>
 
-              {!terms.onRequest && terms.modules.length > 0 ? (
+              {!terms.onRequest && terms.modules.some((key) => key !== STOREFRONT_MODULE) ? (
                 <OptionalModulesFields
                   terms={terms}
-                  moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => terms.modules.includes(key))}
+                  moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => key !== STOREFRONT_MODULE && terms.modules.includes(key))}
                   moduleName={moduleName}
                   onChange={setOptional}
                 />
               ) : null}
+
+              {terms.onRequest ? null : (
+                <SiteBandsFields
+                  included={sitePlan}
+                  bands={terms.siteBands}
+                  price={terms.price}
+                  productsQuota={terms.quotas[PRODUCTS_QUOTA]?.limit ?? ''}
+                  onChange={(siteBands) => setTerms((t) => ({ ...t, siteBands }))}
+                />
+              )}
 
               <div>
                 <p className="text-sm font-medium text-text-primary">Cotas por mês</p>
@@ -560,7 +634,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                           aria-label={`Limite de ${q.name}`}
                           onChange={(e) => setQuota(q.key ?? '', { limit: e.target.value })}
                         />
-                        <Check
+                        <PortalCheck
                           label="Ilimitada"
                           checked={value.unlimited}
                           onChange={(v) => setQuota(q.key ?? '', { unlimited: v })}
@@ -602,6 +676,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 onRequest: terms.onRequest,
                 optionalAmounts: terms.modules.filter((key) => key in terms.optional).map((key) => terms.optional[key]),
                 quotas: Object.fromEntries(visibleQuotaTypes().map((q) => [q.key ?? '', terms.quotas[q.key ?? '']])),
+                site: siteTerms(),
               },
               goal
             )}
@@ -609,7 +684,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
         </div>
       ) : null}
 
-      <PortalDataCard title="Itens da vitrine">
+      <PortalDataCard title="Itens da página de preços">
         <div className="p-4 space-y-3">
           <p className="text-xs text-text-muted">A tabela de recursos que o cliente vê ao comparar os planos.</p>
           {items.map((item, index) => (
@@ -725,7 +800,7 @@ function OptionalModulesFields({
           const optional = amount !== undefined
           return (
             <div key={key} className="grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
-              <Check label={moduleName(key)} checked={optional} onChange={(v) => onChange(key, v ? '' : null)} />
+              <PortalCheck label={moduleName(key)} checked={optional} onChange={(v) => onChange(key, v ? '' : null)} />
               {optional ? (
                 <PortalField label="Valor por mês (R$)" error={optionalAmountError(amount)}>
                   <PortalInput
@@ -779,6 +854,16 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
           </dd>
         </div>
       ) : null}
+      {version.siteBands?.length ? (
+        <div>
+          <dt className="text-text-muted text-xs">
+            {version.modules?.includes(STOREFRONT_MODULE) ? 'Faixas da vitrine' : 'Vitrine como adicional'}
+          </dt>
+          <dd className="text-text-primary">
+            {version.siteBands.map((b) => `Até ${number(b.activeProducts)} produtos: ${money(b.amount)}/mês`).join(' · ')}
+          </dd>
+        </div>
+      ) : null}
       <div>
         <dt className="text-text-muted text-xs">Cotas por mês</dt>
         <dd className="text-text-primary">
@@ -788,35 +873,5 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
         </dd>
       </div>
     </dl>
-  )
-}
-
-function Check({
-  label,
-  hint,
-  checked,
-  disabled,
-  onChange,
-}: {
-  label: string
-  hint?: string
-  checked: boolean
-  disabled?: boolean
-  onChange: (value: boolean) => void
-}) {
-  return (
-    <label className="flex items-start gap-2 text-sm text-text-secondary">
-      <input
-        type="checkbox"
-        className="mt-1"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span>
-        <span className="text-text-primary">{label}</span>
-        {hint ? <span className="block font-mono text-[10px] text-text-muted">{hint}</span> : null}
-      </span>
-    </label>
   )
 }

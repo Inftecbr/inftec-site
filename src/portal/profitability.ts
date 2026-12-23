@@ -1,5 +1,6 @@
 import type { Profitability, ProfitabilityRequest, ProfitGoal } from './api/schema'
 import { number, parseAmount } from './format'
+import { siteBandsFrom, type SiteTerms } from './siteBands'
 
 const AI_RESPONSES_QUOTA = 'respostas_atendimento_ia_por_mes'
 const PRODUCTS_QUOTA = 'produtos'
@@ -36,6 +37,7 @@ export type OfferDraft = {
   optionalAmounts: string[]
   /** Uma entrada para cada cota que os módulos marcados exigem, mesmo sem valor. */
   quotas: Record<string, { limit: string; unlimited: boolean } | undefined>
+  site: SiteTerms
 }
 
 /** Os números para o cálculo, ou o motivo de ainda não dar para calcular. */
@@ -56,6 +58,9 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
   if (limits.some((limit) => !Number.isInteger(parseAmount(limit))))
     return { missing: 'Informe as cotas de respostas da IA e de produtos, com números inteiros, para calcular.' }
 
+  const site = siteBandsFrom(offer.site)
+  if ('error' in site) return { missing: site.error }
+
   const goal = goalFrom(goalDraft)
   if (!goal) return { missing: 'Preencha a meta de lucro para calcular.' }
 
@@ -64,8 +69,11 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
       price,
       optionalAmount: offer.optionalAmounts.reduce((sum, amount) => sum + (parseAmount(amount) ?? 0), 0),
       aiResponses: parseAmount(ai?.limit ?? '') ?? 0,
-      activeProducts: parseAmount(products?.limit ?? '') ?? 0,
+      // Com a vitrine sozinha, a primeira faixa diz quantos produtos o preço do plano cobre.
+      activeProducts: offer.site.included ? (site.bands[0]?.activeProducts ?? 0) : (parseAmount(products?.limit ?? '') ?? 0),
       goal,
+      siteBands: site.bands,
+      siteIncluded: offer.site.included,
     },
   }
 }
