@@ -27,7 +27,7 @@ export const PORTAL_NAV_GROUPS: PortalNavGroup[] = [
     id: 'catalog',
     label: 'Catálogo',
     items: [
-      { to: '/app/offers', label: 'Ofertas', shortLabel: 'Ofe' },
+      { to: '/app/plans', label: 'Planos', shortLabel: 'Pla' },
       { to: '/app/modules', label: 'Módulos', shortLabel: 'Mód' },
       { to: '/app/costs', label: 'Custos da operação', shortLabel: 'Cus' },
     ],
@@ -59,8 +59,9 @@ export const PORTAL_APP_ROUTES = [
   '/app/dashboard',
   '/app/tenants',
   '/app/tenants/:tenantId',
-  '/app/offers',
-  '/app/offers/:offerId',
+  '/app/plans',
+  '/app/plans/new',
+  '/app/plans/:offerId',
   '/app/modules',
   '/app/costs',
   '/app/billing',
@@ -72,13 +73,13 @@ export const PORTAL_APP_ROUTES = [
 export const PORTAL_MODULES = [
   {
     title: 'Clientes',
-    description: 'Situação comercial de cada cliente, oferta, faturas e suspensão com motivo.',
+    description: 'Situação comercial de cada cliente, plano, faturas e suspensão com motivo.',
     to: '/app/tenants',
   },
   {
-    title: 'Ofertas',
-    description: 'Catálogo do SaleFast: preço, trial, módulos e cotas, com versões e publicação.',
-    to: '/app/offers',
+    title: 'Planos',
+    description: 'Planos do SaleFast: preço, trial, módulos, cotas e lucro, com versões e publicação.',
+    to: '/app/plans',
   },
   {
     title: 'Cobrança',

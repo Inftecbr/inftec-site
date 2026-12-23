@@ -59,7 +59,7 @@ export default function PortalOperatingCostsPage() {
     }
     try {
       await save.mutateAsync(Object.fromEntries(amounts.map((x) => [x.key, x.amount])) as OperatingCostsRequest)
-      toast.success('Custos salvos. Os cálculos das ofertas já usam os novos números.')
+      toast.success('Custos salvos. Os cálculos dos planos já usam os novos números.')
     } catch (e) {
       toast.error(errorMessage(e))
     }
@@ -85,7 +85,7 @@ export default function PortalOperatingCostsPage() {
     <div className="space-y-6">
       <PortalPageHeader
         title="Custos da operação"
-        description="Valem para todas as ofertas. Mudou aqui, todos os cálculos de lucro mudam. Só a equipe vê."
+        description="Valem para todos os planos. Mudou aqui, todos os cálculos de lucro mudam. Só a equipe vê."
       />
       <p className="text-xs text-text-muted">
         {saved.data.updatedAtUtc

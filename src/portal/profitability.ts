@@ -6,6 +6,9 @@ const PRODUCTS_QUOTA = 'produtos'
 
 export type GoalDraft = Record<keyof ProfitGoal, string>
 
+/** Mesma meta inicial do core (ProfitGoal.Initial), usada antes de o plano existir. */
+export const INITIAL_PROFIT_GOAL: ProfitGoal = { profitPercent: 60, usagePercent: 70, customersPaid: 2, supportMinutes: 60 }
+
 export function goalDraftFrom(goal: ProfitGoal | null | undefined): GoalDraft {
   const text = (value: number | undefined) => (value === undefined ? '' : String(value).replace('.', ','))
   return {
@@ -39,7 +42,7 @@ export type OfferDraft = {
 export type ProfitabilityInput = { request: ProfitabilityRequest } | { missing: string }
 
 export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): ProfitabilityInput {
-  if (offer.onRequest) return { missing: 'Oferta sob consulta não tem preço para conferir.' }
+  if (offer.onRequest) return { missing: 'Plano sob consulta não tem preço para conferir.' }
   const price = parseAmount(offer.price)
   if (!price) return { missing: 'Informe o preço para ver se ele se paga.' }
 

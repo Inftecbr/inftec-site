@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Navigate, Route } from 'react-router-dom'
+import { Navigate, Route, useParams } from 'react-router-dom'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 
 // The back-office (/app) is used only by the INFTEC team. Its code is loaded on demand, so visitors of
@@ -21,6 +21,12 @@ const fallback = (
   <div className="py-24 text-center text-sm text-text-muted">Carregando…</div>
 )
 
+/** O menu chamava "Ofertas" até 23/12/2026; links antigos continuam abrindo o plano. */
+function OldOfferAddress() {
+  const { offerId = '' } = useParams()
+  return <Navigate to={`/app/plans/${encodeURIComponent(offerId)}`} replace />
+}
+
 function onDemand(element: ReactNode) {
   return <Suspense fallback={fallback}>{element}</Suspense>
 }
@@ -34,8 +40,9 @@ export function portalRoutes() {
           <Route path="dashboard" element={onDemand(<PortalDashboardPage />)} />
           <Route path="tenants" element={onDemand(<PortalTenantsPage />)} />
           <Route path="tenants/:tenantId" element={onDemand(<PortalTenantDetailPage />)} />
-          <Route path="offers" element={onDemand(<PortalOffersPage />)} />
-          <Route path="offers/:offerId" element={onDemand(<PortalOfferDetailPage />)} />
+          <Route path="plans" element={onDemand(<PortalOffersPage />)} />
+          <Route path="plans/new" element={onDemand(<PortalOfferDetailPage isNew />)} />
+          <Route path="plans/:offerId" element={onDemand(<PortalOfferDetailPage />)} />
           <Route path="modules" element={onDemand(<PortalModulesPage />)} />
           <Route path="costs" element={onDemand(<PortalOperatingCostsPage />)} />
           <Route path="billing" element={onDemand(<PortalBillingPage />)} />
@@ -43,7 +50,8 @@ export function portalRoutes() {
           <Route path="diagnostics" element={onDemand(<PortalDiagnosticsPage />)} />
           <Route path="settings" element={onDemand(<PortalSettingsPage />)} />
           {/* Endereços antigos */}
-          <Route path="plans" element={<Navigate to="/app/offers" replace />} />
+          <Route path="offers" element={<Navigate to="/app/plans" replace />} />
+          <Route path="offers/:offerId" element={<OldOfferAddress />} />
           <Route path="features" element={<Navigate to="/app/modules" replace />} />
           <Route path="users" element={<Navigate to="/app/team" replace />} />
           <Route path="subscriptions" element={<Navigate to="/app/tenants" replace />} />

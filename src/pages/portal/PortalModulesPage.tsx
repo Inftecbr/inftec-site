@@ -12,7 +12,7 @@ export default function PortalModulesPage() {
     <div className="space-y-6">
       <PortalPageHeader
         title="Módulos"
-        description="O que uma oferta pode liberar. Módulo novo nasce no código do core, junto com a funcionalidade; aqui é só consulta."
+        description="O que um plano pode liberar. Módulo novo nasce no código do core, junto com a funcionalidade; aqui é só consulta."
       />
 
       {modules.isError ? (
