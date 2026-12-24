@@ -469,7 +469,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   />
                 </PortalField>
                 <PortalField label="Código" hint="Estável, minúsculo, sem espaço. Ex.: profissional. Não muda depois.">
-                  <PortalInput value={identity.code} onChange={(e) => setIdentity({ ...identity, code: e.target.value })} />
+                  <PortalInput value={identity.code} onChange={(e) => setIdentity({ ...identity, code: e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40) })} />
                 </PortalField>
               </>
             ) : (
@@ -491,8 +491,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
             </PortalField>
             <PortalField label="Ordem na página de preços">
               <PortalInput
-                type="number"
-                min={0}
+                inputMode="numeric"
                 value={presentation.displayOrder}
                 disabled={retired}
                 onChange={(e) => setPresentation({ ...presentation, displayOrder: e.target.value })}
@@ -563,8 +562,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </PortalField>
                 <PortalField label="Dias de trial">
                   <PortalInput
-                    type="number"
-                    min={0}
+                    inputMode="numeric"
                     value={terms.trialDays}
                     onChange={(e) => setTerms({ ...terms, trialDays: e.target.value })}
                   />
