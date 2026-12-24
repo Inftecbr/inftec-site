@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import PortalConfirmDialog from '../../components/portal/feedback/PortalConfirmDialog'
@@ -131,6 +131,32 @@ const NEW_PLAN: Offer = {
   showcaseItems: [],
 } as unknown as Offer
 
+type Presentation = { name: string; description: string; displayOrder: string; highlighted: boolean; showcaseVisible: boolean }
+type Section = 'presentation' | 'terms' | 'items'
+
+function presentationFrom(o: Offer): Presentation {
+  return {
+    name: o.name ?? '',
+    description: o.description ?? '',
+    displayOrder: String(o.displayOrder),
+    highlighted: o.highlighted,
+    showcaseVisible: o.showcaseVisible,
+  }
+}
+
+/** JSON com as chaves em ordem: a mesma informação dá sempre o mesmo texto. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      : v
+  )
+}
+
+function itemsFrom(o: Offer): ShowcaseItem[] {
+  return (o.showcaseItems ?? []).map((i) => ({ label: i.label, availability: i.availability, order: i.order }))
+}
+
 export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boolean }) {
   const { offerId: routeOfferId = '' } = useParams()
   const offerId = isNew ? '' : routeOfferId
@@ -145,7 +171,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
   const saveGoal = useSaveProfitGoal()
   const [confirm, setConfirm] = useState<Confirm | null>(null)
 
-  const [presentation, setPresentation] = useState({ name: '', description: '', displayOrder: '0', highlighted: false, showcaseVisible: false })
+  const [presentation, setPresentation] = useState<Presentation>({ name: '', description: '', displayOrder: '0', highlighted: false, showcaseVisible: false })
   const [terms, setTerms] = useState<TermsDraft>(termsFrom(null))
   const [goal, setGoal] = useState<GoalDraft>(goalDraftFrom(isNew ? INITIAL_PROFIT_GOAL : null))
   const [items, setItems] = useState<ShowcaseItem[]>([])
@@ -157,18 +183,28 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     }
   }, [isNew, identity.productCode, products.data])
 
+  // Cada cartão salva só a sua parte, mas qualquer salvamento recarrega o plano inteiro. O que foi salvo é trocado
+  // pelo que voltou do servidor; o que a pessoa mexeu em outro cartão e ainda não salvou fica como está.
+  const synced = useRef<{ offerId: string; presentation: string; terms: string; items: string } | null>(null)
+  const reload = useRef<Set<Section>>(new Set())
   useEffect(() => {
     if (isNew) return
     if (!o) return
-    setPresentation({
-      name: o.name ?? '',
-      description: o.description ?? '',
-      displayOrder: String(o.displayOrder),
-      highlighted: o.highlighted,
-      showcaseVisible: o.showcaseVisible,
-    })
-    setTerms(termsFrom(o.draftVersion))
-    setItems((o.showcaseItems ?? []).map((i) => ({ label: i.label, availability: i.availability, order: i.order })))
+    const next = { presentation: presentationFrom(o), terms: termsFrom(o.draftVersion), items: itemsFrom(o) }
+    const before = synced.current?.offerId === o.id ? synced.current : null
+    const force = reload.current
+    reload.current = new Set()
+    const take = <T,>(section: Section, current: T, fresh: T): T =>
+      !before || force.has(section) || stableJson(current) === before[section] ? fresh : current
+    setPresentation((current) => take('presentation', current, next.presentation))
+    setTerms((current) => take('terms', current, next.terms))
+    setItems((current) => take('items', current, next.items))
+    synced.current = {
+      offerId: o.id,
+      presentation: stableJson(next.presentation),
+      terms: stableJson(next.terms),
+      items: stableJson(next.items),
+    }
   }, [o, isNew])
 
   useEffect(() => {
@@ -186,6 +222,8 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
   }
 
   if (!o) return null
+  const unsaved = (section: Section, value: unknown) =>
+    !isNew && synced.current !== null && stableJson(value) !== synced.current[section]
   const moduleName = (key: string) => modules.data?.find((x) => x.key === key)?.name ?? key
   /** A vitrine é o próprio plano. Sem isso, ela só pode ser um adicional. */
   const sitePlan = terms.modules.includes(STOREFRONT_MODULE)
@@ -206,8 +244,17 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     }
   }
 
+  /** Salva uma parte; quando o plano voltar do servidor, essa parte é recarregada mesmo que a pessoa tenha mexido. */
+  async function saveSection<T>(section: Section, action: () => Promise<T>, ok: string) {
+    reload.current.add(section)
+    const saved = await run(action, ok)
+    if (!saved) reload.current.delete(section)
+    return saved
+  }
+
   async function savePresentation() {
-    await run(
+    await saveSection(
+      'presentation',
       () =>
         m.updatePresentation.mutateAsync({
           offerId,
@@ -290,10 +337,14 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error('Preencha a meta de lucro com números. Clientes e minutos são números inteiros.')
       return
     }
-    await run(async () => {
-      if (savedGoal.data && profitGoal) await saveGoal.mutateAsync({ offerId, goal: profitGoal })
-      await m.updateDraftTerms.mutateAsync({ offerId, body })
-    }, 'Condições do rascunho salvas.')
+    await saveSection(
+      'terms',
+      async () => {
+        if (savedGoal.data && profitGoal) await saveGoal.mutateAsync({ offerId, goal: profitGoal })
+        await m.updateDraftTerms.mutateAsync({ offerId, body })
+      },
+      'Condições do rascunho salvas.'
+    )
   }
 
   /** Novo plano: grava apresentação, condições, meta de lucro e itens da página de preços como rascunho. */
@@ -343,7 +394,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     const cleaned = items
       .map((i, index) => ({ ...i, label: (i.label ?? '').trim(), order: index }))
       .filter((i) => i.label !== '')
-    await run(() => m.replaceShowcaseItems.mutateAsync({ offerId, items: cleaned }), 'Itens da página de preços salvos.')
+    await saveSection('items', () => m.replaceShowcaseItems.mutateAsync({ offerId, items: cleaned }), 'Itens da página de preços salvos.')
   }
 
   async function confirmAction() {
@@ -360,7 +411,8 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       discard: 'Rascunho descartado.',
       retire: 'Plano aposentado.',
     }
-    await run(actions[confirm], messages[confirm])
+    // Publicar, abrir versão nova ou descartar trocam o rascunho: as condições passam a ser as do servidor.
+    await saveSection('terms', actions[confirm], messages[confirm])
     setConfirm(null)
   }
 
@@ -511,9 +563,12 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
               onChange={(v) => setPresentation({ ...presentation, highlighted: v })}
             />
             {!retired && !isNew ? (
-              <PortalActionButton onClick={() => void savePresentation()} disabled={m.updatePresentation.isPending}>
-                Salvar apresentação
-              </PortalActionButton>
+              <div className="flex flex-wrap items-center gap-3">
+                <PortalActionButton onClick={() => void savePresentation()} disabled={m.updatePresentation.isPending}>
+                  Salvar apresentação
+                </PortalActionButton>
+                {unsaved('presentation', presentation) ? <UnsavedNote /> : null}
+              </div>
             ) : null}
           </div>
         </PortalDataCard>
@@ -659,13 +714,16 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   {m.create.isPending ? 'Aguarde…' : 'Criar rascunho'}
                 </PortalActionButton>
               ) : (
-                <PortalActionButton
-                  variant="primary"
-                  onClick={() => void saveTerms()}
-                  disabled={m.updateDraftTerms.isPending || saveGoal.isPending}
-                >
-                  Salvar condições
-                </PortalActionButton>
+                <div className="flex flex-wrap items-center gap-3">
+                  <PortalActionButton
+                    variant="primary"
+                    onClick={() => void saveTerms()}
+                    disabled={m.updateDraftTerms.isPending || saveGoal.isPending}
+                  >
+                    Salvar condições
+                  </PortalActionButton>
+                  {unsaved('terms', terms) ? <UnsavedNote /> : null}
+                </div>
               )}
             </div>
           </PortalDataCard>
@@ -711,7 +769,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
             </div>
           ))}
           {!retired ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <PortalActionButton
                 onClick={() => setItems([...items, { label: '', availability: 'included', order: items.length }])}
               >
@@ -722,6 +780,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   Salvar itens
                 </PortalActionButton>
               )}
+              {unsaved('items', items) ? <UnsavedNote /> : null}
             </div>
           ) : null}
         </div>
@@ -874,4 +933,9 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
       </div>
     </dl>
   )
+}
+
+/** Cada cartão salva só a sua parte: o aviso mostra onde ainda há mudança por salvar. */
+function UnsavedNote() {
+  return <span className="text-xs text-warning">Alterações não salvas neste cartão.</span>
 }
