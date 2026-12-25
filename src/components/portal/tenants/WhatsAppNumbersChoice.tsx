@@ -13,8 +13,8 @@ type Props = {
 
 const OPTIONS = [
   { value: '', label: 'Selecione…' },
-  { value: 'keep', label: 'Manter ligado' },
-  { value: 'disconnect', label: 'Desligar' },
+  { value: 'keep', label: 'Manter ligado no SaleFast' },
+  { value: 'disconnect', label: 'Desligar do SaleFast' },
 ]
 
 const includedText = (count: number) => (count === 1 ? '1 número' : `${count} números`)
@@ -23,14 +23,15 @@ const includedText = (count: number) => (count === 1 ? '1 número' : `${count} n
 export default function WhatsAppNumbersChoice({ over, answers, planPrice, onChange }: Props) {
   const numbers = over.numbers ?? []
   const decision = decisionFrom(over, answers)
+  const extraTotal = 'error' in decision ? 0 : decision.extraWhatsAppNumbersAccepted * (over.extraAmount ?? 0)
   return (
     <div className="mt-4 space-y-4">
       <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
-        O cliente usa {includedText(numbers.length)} de WhatsApp e este plano inclui {includedText(over.included)}. Pergunte ao
-        cliente o que fazer com cada um.{' '}
+        O cliente usa {includedText(numbers.length)} de WhatsApp e este plano inclui {includedText(over.included)} na mensalidade.
+        Pergunte ao cliente o que fazer com cada um.{' '}
         {over.extraAmount == null
-          ? 'Este plano não vende número a mais.'
-          : `Cada número acima do incluído custa ${money(over.extraAmount)}/mês.`}
+          ? 'Este plano não vende número a mais: o cliente só pode manter os que o plano inclui.'
+          : `Cada número mantido além do que o plano inclui custa ${money(over.extraAmount)} por mês, somados à mensalidade, a partir da próxima cobrança.`}
       </div>
       {numbers.map((x) => {
         const id = x.phoneNumberId ?? ''
@@ -50,16 +51,17 @@ export default function WhatsAppNumbersChoice({ over, answers, planPrice, onChan
         {'error' in decision
           ? decision.error
           : decision.extraWhatsAppNumbersAccepted === 0
-            ? 'Sem número a mais para cobrar.'
-            : `${decision.extraWhatsAppNumbersAccepted} a mais: soma ${money(decision.extraWhatsAppNumbersAccepted * (over.extraAmount ?? 0))}/mês.${
+            ? `Nenhum número a mais para pagar.${planPrice == null ? '' : ` Próximas mensalidades: ${money(planPrice)}, com todos os módulos ligados.`}`
+            : `${includedText(decision.extraWhatsAppNumbersAccepted)} a mais: ${money(extraTotal)} por mês.${
                 planPrice == null
                   ? ''
-                  : ` Com o plano: ${money(planPrice + decision.extraWhatsAppNumbersAccepted * (over.extraAmount ?? 0))}/mês, com todos os módulos ligados.`
+                  : ` Próximas mensalidades: ${money(planPrice)} do plano + ${money(extraTotal)} = ${money(planPrice + extraTotal)}, com todos os módulos ligados.`
               }`}
       </p>
       <p className="text-xs text-text-muted">
-        O número desligado para de receber e enviar mensagens pelo SaleFast assim que o plano é trocado. As conversas continuam
-        guardadas.
+        Leia para o cliente antes de confirmar: o número desligado para de receber e enviar mensagens pelo SaleFast assim que o
+        plano é trocado, e as conversas continuam guardadas. O que ele já pagou neste mês não é devolvido. Os números mantidos
+        dividem as respostas de IA do plano novo. As mensagens que a Meta cobrar são pagas pelo cliente direto à Meta.
       </p>
     </div>
   )
