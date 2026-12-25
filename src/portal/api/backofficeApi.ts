@@ -1,6 +1,7 @@
 import type { ApiClient } from '../../lib/api/apiClient'
 import type {
   ActivatePlanResult,
+  AssignPlanRequest,
   CourtesyGrant,
   CourtesyStatus,
   TenantOptionalModules,
@@ -73,8 +74,8 @@ export const backofficeApi = {
   tenant: (c: ApiClient, tenantId: string) => data(c.get<TenantDetail>(`/tenants/${enc(tenantId)}`)),
   tenantHistory: (c: ApiClient, tenantId: string) =>
     data(c.get<TenantAction[]>(`/tenants/${enc(tenantId)}/history${query({ take: 50 })}`)),
-  activateOffer: (c: ApiClient, tenantId: string, offerId: string) =>
-    data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, { planId: offerId })),
+  activateOffer: (c: ApiClient, tenantId: string, request: Partial<AssignPlanRequest>) =>
+    data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, request)),
   optionalModules: (c: ApiClient, tenantId: string) =>
     data(c.get<TenantOptionalModules>(`/tenants/${enc(tenantId)}/optional-modules`)),
   sitePlan: (c: ApiClient, tenantId: string) => data(c.get<TenantSitePlan>(`/tenants/${enc(tenantId)}/site-plan`)),

@@ -25,6 +25,7 @@ import {
   SUGGESTED_STANDALONE_BANDS,
   type SiteBandDraft,
 } from '../../portal/siteBands'
+import { extraNumberAmountError, SUGGESTED_EXTRA_NUMBER_AMOUNT, WHATSAPP_NUMBERS_QUOTA } from '../../portal/whatsAppNumbers'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -38,6 +39,8 @@ type TermsDraft = {
   optional: Record<string, string>
   quotas: Record<string, QuotaDraft>
   siteBands: SiteBandDraft[]
+  /** Valor por mês de cada número de WhatsApp a mais. Nulo: o plano não vende. */
+  extraNumber: string | null
 }
 
 const PRODUCTS_QUOTA = 'produtos'
@@ -58,6 +61,7 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
       ])
     ),
     siteBands: siteBandDrafts(version?.siteBands),
+    extraNumber: version?.extraWhatsAppNumberAmount != null ? String(version.extraWhatsAppNumberAmount) : null,
   }
 }
 
@@ -239,6 +243,17 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     return { included: sitePlan, bands: terms.siteBands, price: terms.price, productsQuota: terms.quotas[PRODUCTS_QUOTA] }
   }
 
+  /** Mesma regra do core (OfferTerms): só há número a mais quando o plano tem preço e um limite de números. */
+  function canSellExtraNumbers(): boolean {
+    return (
+      !terms.onRequest &&
+      visibleQuotaTypes().some((q) => q.key === WHATSAPP_NUMBERS_QUOTA) &&
+      !terms.quotas[WHATSAPP_NUMBERS_QUOTA]?.unlimited
+    )
+  }
+
+  const sellsExtraNumbers = () => canSellExtraNumbers() && terms.extraNumber !== null
+
   /** Condições prontas para a API, ou nulo depois de avisar o que falta. */
   function termsBody() {
     const price = parseAmount(terms.price)
@@ -272,6 +287,11 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error(site.error)
       return null
     }
+    const extraNumber = sellsExtraNumbers() ? parseAmount(terms.extraNumber ?? '') : null
+    if (sellsExtraNumbers() && !extraNumber) {
+      toast.error('Informe o valor por mês do número de WhatsApp a mais.')
+      return null
+    }
     return {
       priceAmount: terms.onRequest ? null : price,
       trialDays: Number(terms.trialDays) || 0,
@@ -279,6 +299,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       optionalModules,
       quotas,
       siteBands: terms.onRequest || 'error' in site ? [] : site.bands,
+      extraWhatsAppNumberAmount: extraNumber,
     }
   }
 
@@ -648,6 +669,36 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </div>
               </div>
 
+              {canSellExtraNumbers() ? (
+                <div>
+                  <p className="text-sm font-medium text-text-primary">Número de WhatsApp a mais</p>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    O cliente contrata sozinho, em Integrações, quando já usa todos os números do plano. Não aumenta a cota de
+                    respostas de IA.
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
+                    <PortalCheck
+                      label="O cliente pode contratar números a mais"
+                      checked={terms.extraNumber !== null}
+                      onChange={(v) => setTerms((t) => ({ ...t, extraNumber: v ? SUGGESTED_EXTRA_NUMBER_AMOUNT : null }))}
+                    />
+                    {terms.extraNumber !== null ? (
+                      <PortalField label="Valor por mês de cada um (R$)" error={extraNumberAmountError(terms.extraNumber)}>
+                        <PortalInput
+                          inputMode="decimal"
+                          value={terms.extraNumber}
+                          aria-label="Valor por mês de cada número de WhatsApp a mais"
+                          onChange={(e) => {
+                            const extraNumber = e.target.value
+                            setTerms((t) => ({ ...t, extraNumber }))
+                          }}
+                        />
+                      </PortalField>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+
               {savedGoal.isError ? (
                 <PortalErrorState message={errorMessage(savedGoal.error)} onRetry={() => void savedGoal.refetch()} />
               ) : (
@@ -862,6 +913,12 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
           <dd className="text-text-primary">
             {version.siteBands.map((b) => `Até ${number(b.activeProducts)} produtos: ${money(b.amount)}/mês`).join(' · ')}
           </dd>
+        </div>
+      ) : null}
+      {version.extraWhatsAppNumberAmount != null ? (
+        <div>
+          <dt className="text-text-muted text-xs">Número de WhatsApp a mais</dt>
+          <dd className="text-text-primary">{money(version.extraWhatsAppNumberAmount)}/mês cada</dd>
         </div>
       ) : null}
       <div>
