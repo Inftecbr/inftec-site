@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { usePortalApiClient } from '../../hooks/usePortalApiClient'
 import { backofficeApi, type InvoiceSearch, type TenantSearch } from '../api/backofficeApi'
 import type {
+  AssignPlanRequest,
   CreateOfferRequest,
   OfferTermsRequest,
   OperatingCostsRequest,
@@ -116,7 +117,7 @@ export function useTenantMutations(tenantId: string) {
   }
   return {
     activateOffer: useMutation({
-      mutationFn: (offerId: string) => backofficeApi.activateOffer(client, tenantId, offerId),
+      mutationFn: (request: Partial<AssignPlanRequest>) => backofficeApi.activateOffer(client, tenantId, request),
       onSuccess: refresh,
     }),
     grantCourtesy: useMutation({

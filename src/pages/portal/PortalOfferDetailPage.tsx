@@ -8,12 +8,14 @@ import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../co
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import OfferProfitabilityPanel from '../../components/portal/offers/OfferProfitabilityPanel'
 import ProfitGoalFields from '../../components/portal/offers/ProfitGoalFields'
+import SeparatePricesFields from '../../components/portal/offers/SeparatePricesFields'
 import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
 import { dateTime, money, number, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
+import { separateDraft, separateItems, separatePricesFrom, type SeparateDraft } from '../../portal/separatePrices'
 import {
   EMPTY_SITE_BAND,
   SITE_PRODUCT,
@@ -25,6 +27,7 @@ import {
   SUGGESTED_STANDALONE_BANDS,
   type SiteBandDraft,
 } from '../../portal/siteBands'
+import { extraNumberAmountError, SUGGESTED_EXTRA_NUMBER_AMOUNT, WHATSAPP_NUMBERS_QUOTA } from '../../portal/whatsAppNumbers'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -38,6 +41,9 @@ type TermsDraft = {
   optional: Record<string, string>
   quotas: Record<string, QuotaDraft>
   siteBands: SiteBandDraft[]
+  /** Valor por mês de cada número de WhatsApp a mais. Nulo: o plano não vende. */
+  extraNumber: string | null
+  separate: SeparateDraft
 }
 
 const PRODUCTS_QUOTA = 'produtos'
@@ -58,6 +64,8 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
       ])
     ),
     siteBands: siteBandDrafts(version?.siteBands),
+    extraNumber: version?.extraWhatsAppNumberAmount != null ? String(version.extraWhatsAppNumberAmount) : null,
+    separate: separateDraft(version),
   }
 }
 
@@ -239,6 +247,19 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     return { included: sitePlan, bands: terms.siteBands, price: terms.price, productsQuota: terms.quotas[PRODUCTS_QUOTA] }
   }
 
+  /** Mesma regra do core (OfferTerms): só há número a mais quando o plano tem preço e um limite de números. */
+  function canSellExtraNumbers(): boolean {
+    return (
+      !terms.onRequest &&
+      visibleQuotaTypes().some((q) => q.key === WHATSAPP_NUMBERS_QUOTA) &&
+      !terms.quotas[WHATSAPP_NUMBERS_QUOTA]?.unlimited
+    )
+  }
+
+  const sellsExtraNumbers = () => canSellExtraNumbers() && terms.extraNumber !== null
+
+  const itemsToSeparate = () => separateItems({ ...terms, extraNumber: sellsExtraNumbers() ? terms.extraNumber : null }, moduleName)
+
   /** Condições prontas para a API, ou nulo depois de avisar o que falta. */
   function termsBody() {
     const price = parseAmount(terms.price)
@@ -272,6 +293,16 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error(site.error)
       return null
     }
+    const extraNumber = sellsExtraNumbers() ? parseAmount(terms.extraNumber ?? '') : null
+    if (sellsExtraNumbers() && !extraNumber) {
+      toast.error('Informe o valor por mês do número de WhatsApp a mais.')
+      return null
+    }
+    const separate = separatePricesFrom(terms.separate, itemsToSeparate())
+    if ('error' in separate) {
+      toast.error(separate.error)
+      return null
+    }
     return {
       priceAmount: terms.onRequest ? null : price,
       trialDays: Number(terms.trialDays) || 0,
@@ -279,6 +310,8 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       optionalModules,
       quotas,
       siteBands: terms.onRequest || 'error' in site ? [] : site.bands,
+      extraWhatsAppNumberAmount: extraNumber,
+      separatePrices: separate.prices,
     }
   }
 
@@ -469,7 +502,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   />
                 </PortalField>
                 <PortalField label="Código" hint="Estável, minúsculo, sem espaço. Ex.: profissional. Não muda depois.">
-                  <PortalInput value={identity.code} onChange={(e) => setIdentity({ ...identity, code: e.target.value })} />
+                  <PortalInput value={identity.code} onChange={(e) => setIdentity({ ...identity, code: e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40) })} />
                 </PortalField>
               </>
             ) : (
@@ -491,8 +524,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
             </PortalField>
             <PortalField label="Ordem na página de preços">
               <PortalInput
-                type="number"
-                min={0}
+                inputMode="numeric"
                 value={presentation.displayOrder}
                 disabled={retired}
                 onChange={(e) => setPresentation({ ...presentation, displayOrder: e.target.value })}
@@ -522,7 +554,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
           {isNew ? (
             <div className="p-4 space-y-2 text-sm text-text-secondary">
               <p>Depois de criar o rascunho, confira o cálculo de lucro e clique em Publicar versão 1.</p>
-              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas, valor de módulo opcional múltiplo de 10 e faixas da vitrine terminadas em 7.</p>
+              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas, valor de módulo opcional múltiplo de 10, e valores da vitrine, do número a mais e das cobranças separadas terminados em 7.</p>
             </div>
           ) : o.publishedVersion ? (
             <VersionSummary version={o.publishedVersion} moduleName={moduleName} />
@@ -563,8 +595,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </PortalField>
                 <PortalField label="Dias de trial">
                   <PortalInput
-                    type="number"
-                    min={0}
+                    inputMode="numeric"
                     value={terms.trialDays}
                     onChange={(e) => setTerms({ ...terms, trialDays: e.target.value })}
                   />
@@ -647,6 +678,42 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   ) : null}
                 </div>
               </div>
+
+              {canSellExtraNumbers() ? (
+                <div>
+                  <p className="text-sm font-medium text-text-primary">Número de WhatsApp a mais</p>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    O cliente contrata sozinho, em Integrações, quando já usa todos os números do plano. Não aumenta a cota de
+                    respostas de IA.
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
+                    <PortalCheck
+                      label="O cliente pode contratar números a mais"
+                      checked={terms.extraNumber !== null}
+                      onChange={(v) => setTerms((t) => ({ ...t, extraNumber: v ? SUGGESTED_EXTRA_NUMBER_AMOUNT : null }))}
+                    />
+                    {terms.extraNumber !== null ? (
+                      <PortalField label="Valor por mês de cada um (R$)" error={extraNumberAmountError(terms.extraNumber)}>
+                        <PortalInput
+                          inputMode="decimal"
+                          value={terms.extraNumber}
+                          aria-label="Valor por mês de cada número de WhatsApp a mais"
+                          onChange={(e) => {
+                            const extraNumber = e.target.value
+                            setTerms((t) => ({ ...t, extraNumber }))
+                          }}
+                        />
+                      </PortalField>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+
+              <SeparatePricesFields
+                items={itemsToSeparate()}
+                draft={terms.separate}
+                onChange={(separate) => setTerms((t) => ({ ...t, separate }))}
+              />
 
               {savedGoal.isError ? (
                 <PortalErrorState message={errorMessage(savedGoal.error)} onRetry={() => void savedGoal.refetch()} />
@@ -824,6 +891,15 @@ function OptionalModulesFields({
   )
 }
 
+function separateSummary({ separatePrices: prices, optionalModules }: OfferVersion): string {
+  if (!prices) return 'O cliente paga tudo em uma cobrança só'
+  return [
+    ...(optionalModules ?? []).map((x) => `${x.name}: ${money(prices.modules?.[x.moduleKey ?? ''])}/mês`),
+    ...(prices.siteBands ?? []).map((amount) => `Vitrine: ${money(amount)}/mês`),
+    ...(prices.extraWhatsAppNumber == null ? [] : [`Número de WhatsApp a mais: ${money(prices.extraWhatsAppNumber)}/mês cada`]),
+  ].join(' · ')
+}
+
 function VersionSummary({ version, moduleName }: { version: OfferVersion; moduleName: (key: string) => string }) {
   return (
     <dl className="p-4 space-y-3 text-sm">
@@ -862,6 +938,18 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
           <dd className="text-text-primary">
             {version.siteBands.map((b) => `Até ${number(b.activeProducts)} produtos: ${money(b.amount)}/mês`).join(' · ')}
           </dd>
+        </div>
+      ) : null}
+      {version.extraWhatsAppNumberAmount != null ? (
+        <div>
+          <dt className="text-text-muted text-xs">Número de WhatsApp a mais</dt>
+          <dd className="text-text-primary">{money(version.extraWhatsAppNumberAmount)}/mês cada</dd>
+        </div>
+      ) : null}
+      {version.basePriceAmount != null && !version.modules?.includes(STOREFRONT_MODULE) ? (
+        <div>
+          <dt className="text-text-muted text-xs">Cobrança separada</dt>
+          <dd className="text-text-primary">{separateSummary(version)}</dd>
         </div>
       ) : null}
       <div>

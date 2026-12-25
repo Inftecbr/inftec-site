@@ -4663,6 +4663,17 @@ export interface paths {
                         "text/json": components["schemas"]["ActivateCommercialPlanResult"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                        "application/json": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                        "text/json": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -4833,6 +4844,9 @@ export interface components {
         AssignTenantPlanRequestDto: {
             /** Format: uuid */
             planId: string;
+            disconnectWhatsAppNumbers: string[] | null;
+            /** Format: int32 */
+            extraWhatsAppNumbersAccepted: number;
         };
         BackofficeAction: {
             /** Format: uuid */
@@ -5257,6 +5271,9 @@ export interface components {
             quotas: components["schemas"]["OfferQuotaRequest"][] | null;
             optionalModules: components["schemas"]["OptionalModuleRequest"][] | null;
             siteBands: components["schemas"]["SiteBandDto"][] | null;
+            /** Format: double */
+            extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
         };
         OfferVersionDto: {
             /** Format: uuid */
@@ -5277,6 +5294,9 @@ export interface components {
             basePriceAmount: number | null;
             quotas: components["schemas"]["OfferQuotaDto"][] | null;
             siteBands: components["schemas"]["SiteBandDto"][] | null;
+            /** Format: double */
+            extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
             missingQuotaKeys: string[] | null;
             /** Format: date-time */
             createdAtUtc: string;
@@ -5587,6 +5607,14 @@ export interface components {
         SetOrganizationProfilePermissionsCommand: {
             permissionCodes: string[] | null;
         };
+        SeparatePricesDto: {
+            modules: {
+                [key: string]: number;
+            } | null;
+            siteBands: number[] | null;
+            /** Format: double */
+            extraWhatsAppNumber: number | null;
+        };
         ShowcaseItemDto: {
             label: string | null;
             availability: string | null;
@@ -5745,6 +5773,20 @@ export interface components {
             adAccountId: string | null;
             whatsAppPhoneNumberId: string | null;
             whatsAppNumber: string | null;
+        };
+        WhatsAppNumberInUseDto: {
+            phoneNumberId: string | null;
+            displayNumber: string | null;
+            verifiedName: string | null;
+        };
+        WhatsAppNumbersOverPlanDto: {
+            error: string | null;
+            message: string | null;
+            /** Format: int32 */
+            included: number;
+            /** Format: double */
+            extraAmount: number | null;
+            numbers: components["schemas"]["WhatsAppNumberInUseDto"][] | null;
         };
     };
     responses: never;
