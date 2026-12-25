@@ -24,8 +24,16 @@ export function PortalField({
   )
 }
 
-export function PortalInput(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${fieldClass} ${props.className ?? ''}`} />
+/** Quantidades aceitam só algarismos; valores, também ponto e vírgula. */
+const REFUSED: Partial<Record<string, RegExp>> = { numeric: /\D/g, decimal: /[^\d.,]/g }
+
+export function PortalInput({ onChange, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  const refused = REFUSED[props.inputMode ?? '']
+  const change: InputHTMLAttributes<HTMLInputElement>['onChange'] = (e) => {
+    if (refused) e.target.value = e.target.value.replace(refused, '')
+    onChange?.(e)
+  }
+  return <input {...props} onChange={onChange && change} className={`${fieldClass} ${props.className ?? ''}`} />
 }
 
 export function PortalTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
