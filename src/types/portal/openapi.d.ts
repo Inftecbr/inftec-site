@@ -5273,6 +5273,7 @@ export interface components {
             siteBands: components["schemas"]["SiteBandDto"][] | null;
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
         };
         OfferVersionDto: {
             /** Format: uuid */
@@ -5295,6 +5296,7 @@ export interface components {
             siteBands: components["schemas"]["SiteBandDto"][] | null;
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
             missingQuotaKeys: string[] | null;
             /** Format: date-time */
             createdAtUtc: string;
@@ -5604,6 +5606,14 @@ export interface components {
         };
         SetOrganizationProfilePermissionsCommand: {
             permissionCodes: string[] | null;
+        };
+        SeparatePricesDto: {
+            modules: {
+                [key: string]: number;
+            } | null;
+            siteBands: number[] | null;
+            /** Format: double */
+            extraWhatsAppNumber: number | null;
         };
         ShowcaseItemDto: {
             label: string | null;
