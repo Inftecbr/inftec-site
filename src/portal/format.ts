@@ -108,6 +108,7 @@ const ACTIONS: Record<string, string> = {
   'tenant.cancellation_requested': 'Cliente cancelou o contrato',
   'tenant.cancellation_undone': 'Cliente desistiu do cancelamento',
   'tenant.card_changed': 'Cliente trocou o cartão',
+  'tenant.optional_items_removed': 'Cliente tirou opcionais da mensalidade recusada',
   'tenant.contract_ended': 'Contrato encerrado',
   'tenant.courtesy_granted': 'Concedeu cortesia',
   'tenant.courtesy_revoked': 'Encerrou a cortesia',
