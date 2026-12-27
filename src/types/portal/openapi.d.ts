@@ -4934,6 +4934,16 @@ export interface components {
             /** Format: uuid */
             identityId: string | null;
         };
+        /** @description Um site acima das visitas incluídas por dois meses seguidos: a equipe conversa com o cliente; nada é cobrado nem bloqueado. */
+        BackofficeBusySiteDto: {
+            /** Format: uuid */
+            tenantId: string;
+            name: string | null;
+            /** Format: int32 */
+            visits: number;
+            /** Format: int32 */
+            previousVisits: number;
+        };
         BackofficeOverviewDto: {
             /** Format: date-time */
             generatedAtUtc: string;
@@ -4942,6 +4952,7 @@ export interface components {
             catalog: components["schemas"]["BackofficeCatalogSummaryDto"];
             /** Format: int32 */
             teamMembers: number;
+            busySites: components["schemas"]["BackofficeBusySiteDto"][];
         };
         BackofficeTeamMember: {
             /** Format: uuid */

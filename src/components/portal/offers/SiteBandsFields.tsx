@@ -12,7 +12,7 @@ type Props = {
   onChange: (bands: SiteBandDraft[]) => void
 }
 
-/** Preço da vitrine: por quantidade de produtos, que o cliente controla. Visitas não entram na conta. */
+/** Preço da vitrine: por quantidade de produtos, que o cliente controla. Todas incluem 20 mil visitas por mês, e passar disso não cobra nada. */
 export default function SiteBandsFields(props: Props) {
   return props.included ? <StandaloneBands {...props} /> : <AddonBand {...props} />
 }
