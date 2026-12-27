@@ -1,10 +1,14 @@
-import { DOMAINS } from './domains'
+import { PRODUCT, VITRINE } from '../lib/constants'
 
 export type HeaderLink = { label: string; href: string; external?: boolean }
+export type HeaderProduct = HeaderLink & { description: string }
+
+export const HEADER_PRODUCTS: HeaderProduct[] = [
+  { label: VITRINE.name, href: VITRINE.path, description: VITRINE.summary },
+  { label: PRODUCT.name, href: PRODUCT.siteUrl, description: PRODUCT.summary, external: true },
+]
 
 export const HEADER_LINKS: HeaderLink[] = [
-  { label: 'Vitrine', href: '/vitrine' },
-  { label: 'SaleFast', href: DOMAINS.SALEFAST_SITE_URL, external: true },
   { label: 'Empresa', href: '/empresa' },
   { label: 'Segurança', href: '/seguranca' },
   { label: 'Contato', href: '/contato' },
