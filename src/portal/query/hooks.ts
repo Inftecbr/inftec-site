@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePortalApiClient } from '../../hooks/usePortalApiClient'
+import type { ApiClient } from '../../lib/api/apiClient'
 import { backofficeApi, type InvoiceSearch, type TenantSearch } from '../api/backofficeApi'
 import type {
   AssignPlanRequest,
@@ -8,8 +9,10 @@ import type {
   OperatingCostsRequest,
   ProfitabilityRequest,
   ProfitGoal,
+  SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   UpdateOfferPresentationRequest,
+  WhatsAppMessagePrices,
 } from '../api/schema'
 import { portalKeys } from './keys'
 
@@ -235,6 +238,28 @@ export function useOfferMutations() {
     retire: useMutation({ mutationFn: (offerId: string) => backofficeApi.retireOffer(client, offerId), onSuccess: refresh }),
   }
 }
+
+// ---- Preço da Meta por mensagem do WhatsApp ----
+
+export function useMessagePrices() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.messagePrices(), queryFn: () => backofficeApi.messagePrices(client) })
+}
+
+function useMessagePriceChange<T>(change: (client: ApiClient, value: T) => Promise<WhatsAppMessagePrices>) {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (value: T) => change(client, value),
+    onSuccess: (prices) => qc.setQueryData(portalKeys.messagePrices(), prices),
+  })
+}
+
+export const useSaveMessagePrice = () =>
+  useMessagePriceChange<SaveWhatsAppMessagePriceRequest>((client, body) => backofficeApi.saveMessagePrice(client, body))
+export const useConfirmMessagePrice = () => useMessagePriceChange<void>((client) => backofficeApi.confirmMessagePrice(client))
+export const useDeleteMessagePrice = () =>
+  useMessagePriceChange<string>((client, validFrom) => backofficeApi.deleteMessagePrice(client, validFrom))
 
 // ---- Lucro das ofertas ----
 

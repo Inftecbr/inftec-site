@@ -47,5 +47,16 @@ export type ProfitGoal = Schemas['ProfitGoalDto']
 export type Profitability = Schemas['ProfitabilityDto']
 export type ProfitabilityRequest = Schemas['ProfitabilityRequest']
 
+/** Quanto a Meta cobra do cliente por mensagem do WhatsApp. As datas vêm sem hora: AAAA-MM-DD. */
+export type WhatsAppMessagePrice = { validFrom: string; amount: number; sourceUrl: string; checkedOn: string }
+export type WhatsAppMessagePrices = {
+  current: WhatsAppMessagePrice
+  /** Do mais antigo ao mais novo. */
+  all: WhatsAppMessagePrice[]
+  /** Ninguém conferiu a tabela da Meta neste mês. */
+  needsCheck: boolean
+}
+export type SaveWhatsAppMessagePriceRequest = Omit<WhatsAppMessagePrice, 'checkedOn'>
+
 export type InvoiceSituation = 'pending' | 'overdue' | 'paid' | 'cancelled'
 export type TenantStatusFilter = 'trial' | 'active' | 'suspended' | 'expired'

@@ -37,6 +37,16 @@ export function date(value: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d)
 }
 
+/** Data sem hora ("2026-10-01"): não passa por fuso, senão viraria o dia anterior no Brasil. */
+export function calendarDay(value: string): string {
+  return value.slice(0, 10).split('-').reverse().join('/')
+}
+
+/** Preço por mensagem, com as casas que a Meta usa: "R$ 0,035". */
+export function messagePrice(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 6 })
+}
+
 export function dateTime(value: string | null | undefined): string {
   if (!value) return '—'
   const d = new Date(value)
