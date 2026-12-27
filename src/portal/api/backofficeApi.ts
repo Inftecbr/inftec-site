@@ -23,6 +23,7 @@ import type {
   ProfitabilityRequest,
   ProfitGoal,
   QuotaType,
+  SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   TeamMember,
   TenantAction,
@@ -31,6 +32,7 @@ import type {
   TenantPage,
   TenantStatusFilter,
   UpdateOfferPresentationRequest,
+  WhatsAppMessagePrices,
 } from './schema'
 
 /** Rotas do back-office no core. O cliente sempre vem da URL; nada age na organização do operador. */
@@ -117,6 +119,14 @@ export const backofficeApi = {
   publishOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/publish`)),
   newOfferVersion: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/versions`)),
   retireOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/retire`)),
+
+  // Preço da Meta por mensagem do WhatsApp
+  messagePrices: (c: ApiClient) => data(c.get<WhatsAppMessagePrices>('/whatsapp-message-prices')),
+  saveMessagePrice: (c: ApiClient, body: SaveWhatsAppMessagePriceRequest) =>
+    data(c.put<WhatsAppMessagePrices>('/whatsapp-message-prices', body)),
+  confirmMessagePrice: (c: ApiClient) => data(c.post<WhatsAppMessagePrices>('/whatsapp-message-prices/confirm')),
+  deleteMessagePrice: (c: ApiClient, validFrom: string) =>
+    data(c.delete<WhatsAppMessagePrices>(`/whatsapp-message-prices/${enc(validFrom)}`)),
 
   // Lucro das ofertas (interno da equipe)
   operatingCosts: (c: ApiClient) => data(c.get<OperatingCosts>('/catalog/operating-costs')),

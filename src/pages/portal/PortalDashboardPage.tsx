@@ -3,9 +3,9 @@ import { PortalErrorState, PortalModuleCard, PortalPageHeader } from '../../comp
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import { PORTAL_MODULES } from '../../config/portalNavigation'
-import { useBackofficeHealth, useBackofficeOverview } from '../../portal/query/hooks'
+import { useBackofficeHealth, useBackofficeOverview, useMessagePrices } from '../../portal/query/hooks'
 import { errorMessage } from '../../lib/api/apiError'
-import { dateTime, healthStatus, money } from '../../portal/format'
+import { calendarDay, dateTime, healthStatus, messagePrice, money } from '../../portal/format'
 
 type JourneyRow = {
   id: string
@@ -20,6 +20,7 @@ type JourneyRow = {
 export default function PortalDashboardPage() {
   const overview = useBackofficeOverview()
   const health = useBackofficeHealth()
+  const messagePrices = useMessagePrices().data
   const o = overview.data
   const healthLabel = health.isLoading ? 'Verificando…' : healthStatus(health.data?.status).label
   const healthOk = health.data?.status === 'ok'
@@ -71,6 +72,21 @@ export default function PortalDashboardPage() {
           actionLabel: 'Ver equipe',
           actionTo: '/app/team',
         },
+        ...(messagePrices
+          ? [
+              {
+                id: 'message-price',
+                label: 'Preço da Meta no WhatsApp',
+                value: messagePrice(messagePrices.current.amount),
+                hint: messagePrices.needsCheck
+                  ? 'Ninguém conferiu a tabela da Meta neste mês. Os clientes veem este preço'
+                  : `Conferido em ${calendarDay(messagePrices.current.checkedOn)}. Os clientes veem este preço`,
+                ok: !messagePrices.needsCheck,
+                actionLabel: 'Conferir preço',
+                actionTo: '/app/whatsapp-price',
+              },
+            ]
+          : []),
       ]
     : []
 

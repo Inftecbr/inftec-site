@@ -12,6 +12,7 @@ const PortalOffersPage = lazy(() => import('../pages/portal/PortalOffersPage'))
 const PortalOfferDetailPage = lazy(() => import('../pages/portal/PortalOfferDetailPage'))
 const PortalModulesPage = lazy(() => import('../pages/portal/PortalModulesPage'))
 const PortalOperatingCostsPage = lazy(() => import('../pages/portal/PortalOperatingCostsPage'))
+const PortalMessagePricePage = lazy(() => import('../pages/portal/PortalMessagePricePage'))
 const PortalBillingPage = lazy(() => import('../pages/portal/PortalBillingPage'))
 const PortalTeamPage = lazy(() => import('../pages/portal/PortalTeamPage'))
 const PortalDiagnosticsPage = lazy(() => import('../pages/portal/PortalDiagnosticsPage'))
@@ -45,6 +46,7 @@ export function portalRoutes() {
           <Route path="plans/:offerId" element={onDemand(<PortalOfferDetailPage />)} />
           <Route path="modules" element={onDemand(<PortalModulesPage />)} />
           <Route path="costs" element={onDemand(<PortalOperatingCostsPage />)} />
+          <Route path="whatsapp-price" element={onDemand(<PortalMessagePricePage />)} />
           <Route path="billing" element={onDemand(<PortalBillingPage />)} />
           <Route path="team" element={onDemand(<PortalTeamPage />)} />
           <Route path="diagnostics" element={onDemand(<PortalDiagnosticsPage />)} />

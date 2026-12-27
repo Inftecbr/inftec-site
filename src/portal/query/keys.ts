@@ -28,6 +28,7 @@ export const portalKeys = {
     offers: () => [...portalKeys.catalog.all(), 'offers'] as const,
     offer: (offerId: string) => [...portalKeys.catalog.all(), 'offer', offerId] as const,
   },
+  messagePrices: () => [...portalKeys.all, 'message-prices'] as const,
   profit: {
     all: () => [...portalKeys.all, 'profit'] as const,
     costs: () => [...portalKeys.profit.all(), 'costs'] as const,
