@@ -47,6 +47,7 @@ export default function PortalMessagePricePage() {
   function review() {
     const value = parseAmount(amount)
     if (value === null || value <= 0 || value > 10) return toast.error('Escreva o preço de uma mensagem em reais, como 0,035.')
+    if (Number(value.toFixed(6)) !== value) return toast.error('Use até 6 casas depois da vírgula, como 0,035.')
     if (!validFrom) return toast.error('Informe o dia em que o preço começa.')
     if (!/^https:\/\/\S+$/.test(source.trim())) return toast.error('Cole o endereço da página da Meta, começando com https://.')
     setPending({ kind: 'save', price: { amount: value, validFrom, sourceUrl: source.trim() } })
