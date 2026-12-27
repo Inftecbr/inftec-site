@@ -64,7 +64,7 @@ export function useVitrineOffer(): VitrineOfferState {
  */
 export function vitrineSignupUrl(state: VitrineOfferState, size?: VitrineSize): string | null {
   if (!runtimeEnv.vitrineAccountUrl || state.status !== 'ready') return null
-  const query = new URLSearchParams({ plano: state.offer.code })
+  const query = new URLSearchParams({ produto: 'vitrine', plano: state.offer.code })
   if (size) query.set('produtos', String(size.activeProducts))
   return `${runtimeEnv.vitrineAccountUrl}/cadastro?${query}`
 }
