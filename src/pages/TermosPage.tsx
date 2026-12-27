@@ -7,8 +7,8 @@ export default function TermosPage() {
   return (
     <>
       <PageMeta
-        title="Termos de Uso | INFTEC — Ecossistema SaaS e Salefast"
-        description="Termos de Uso da INFTEC TECNOLOGIA LTDA: plataformas SaaS, Salefast, APIs, OAuth Meta/WhatsApp, multi-tenant e governança operacional."
+        title="Termos de Uso | INFTEC — Ecossistema SaaS e SaleFast"
+        description="Termos de Uso da INFTEC TECNOLOGIA LTDA: plataformas SaaS, SaleFast, APIs, OAuth Meta/WhatsApp, multi-tenant e governança operacional."
         path="/termos"
       />
       <LegalLayout title="Termos de Uso" updated="26 de maio de 2026">

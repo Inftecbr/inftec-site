@@ -12,7 +12,7 @@ export function PlatformSecuritySection() {
         />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           <InfoCard title="Multi-tenant">Isolamento lógico por tenant em dados, filas e configuração.</InfoCard>
-          <InfoCard title="Superfícies isoladas">Portal INFTEC, Salefast Operation e docs não compartilham sessão.</InfoCard>
+          <InfoCard title="Superfícies isoladas">Portal INFTEC, SaleFast Operation e docs não compartilham sessão.</InfoCard>
           <InfoCard title="Auth0">Identidade federada preparada — integração progressiva no portal /app.</InfoCard>
           <InfoCard title="Governança de APIs">Contratos, headers de roteamento e revisão por superfície.</InfoCard>
           <InfoCard title="Observabilidade">Logs, métricas e tracing como requisito de plataforma.</InfoCard>

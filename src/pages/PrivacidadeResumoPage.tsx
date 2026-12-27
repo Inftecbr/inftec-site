@@ -8,8 +8,8 @@ export default function PrivacidadeResumoPage() {
   return (
     <>
       <PageMeta
-        title="Privacidade — resumo | INFTEC — Salefast"
-        description="Resumo da política de privacidade do Salefast e da INFTEC para landing, onboarding e integrações Meta/WhatsApp."
+        title="Privacidade — resumo | INFTEC — SaleFast"
+        description="Resumo da política de privacidade do SaleFast e da INFTEC para landing, onboarding e integrações Meta/WhatsApp."
         path="/privacidade/resumo"
       />
       <LegalLayout title="Privacidade — resumo" updated="25 de maio de 2026">

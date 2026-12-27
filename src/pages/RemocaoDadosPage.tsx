@@ -7,8 +7,8 @@ export default function RemocaoDadosPage() {
   return (
     <>
       <PageMeta
-        title="Remoção de dados | INFTEC — LGPD e Salefast"
-        description="Procedimento enterprise de remoção e exclusão de dados pessoais na INFTEC e no Salefast: titularidade, integrações Meta/WhatsApp, prazos e canais oficiais."
+        title="Remoção de dados | INFTEC — LGPD e SaleFast"
+        description="Procedimento enterprise de remoção e exclusão de dados pessoais na INFTEC e no SaleFast: titularidade, integrações Meta/WhatsApp, prazos e canais oficiais."
         path="/remocao-de-dados"
       />
       <LegalLayout title="Remoção de dados" updated="26 de maio de 2026">

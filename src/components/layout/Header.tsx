@@ -119,7 +119,7 @@ export default function Header() {
             {PORTAL_LABELS.inftecPortal}
           </Button>
           <Button variant="primary" href={PRODUCT.siteUrl} external className="px-4">
-            Conhecer Salefast
+            Conhecer SaleFast
           </Button>
         </div>
 
@@ -187,7 +187,7 @@ export default function Header() {
                 {PORTAL_LABELS.inftecPortal}
               </Button>
               <Button variant="primary" href={PRODUCT.siteUrl} external className="w-full">
-                Conhecer Salefast
+                Conhecer SaleFast
               </Button>
             </div>
           </motion.div>

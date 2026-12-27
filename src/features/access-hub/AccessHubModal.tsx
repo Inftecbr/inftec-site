@@ -97,7 +97,7 @@ export default function AccessHubModal() {
                   Entrar
                 </h2>
                 <p className="mt-1 text-sm text-text-secondary">
-                  Escolha a superfície correta. Portal INFTEC, app Salefast e documentação têm logins e propósitos distintos.
+                  Escolha a superfície correta. Portal INFTEC, app SaleFast e documentação têm logins e propósitos distintos.
                 </p>
               </div>
               <button type="button" className="text-text-muted hover:text-text-primary p-1" onClick={close} aria-label="Fechar modal">

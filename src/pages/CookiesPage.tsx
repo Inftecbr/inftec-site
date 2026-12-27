@@ -33,7 +33,7 @@ export default function CookiesPage() {
             </li>
           </ul>
           <p className="text-sm text-text-muted">
-            A plataforma Salefast em app.salefast.com.br possui política própria de cookies/sessão para usuários autenticados.
+            A plataforma SaleFast em app.salefast.com.br possui política própria de cookies/sessão para usuários autenticados.
           </p>
         </section>
 
