@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { COMPANY, PRODUCT, PORTAL_LABELS } from '../../lib/constants'
+import { COMPANY, PRODUCT, VITRINE } from '../../lib/constants'
 import { DOMAINS } from '../../config/domains'
 
 const legalLinks = [
@@ -35,8 +35,8 @@ export default function Footer() {
             <p className="text-xs font-medium uppercase tracking-wider text-text-muted mb-4">Produtos</p>
             <ul className="space-y-2 text-sm text-text-secondary">
               <li>
-                <Link to="/produtos" className="hover:text-text-primary">
-                  Portfólio INFTEC
+                <Link to="/vitrine" className="hover:text-text-primary">
+                  {VITRINE.name}
                 </Link>
               </li>
               <li>
@@ -59,7 +59,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border space-y-3 text-xs text-text-muted">
           <p>
-            {PRODUCT.name} é um produto desenvolvido e operado por {COMPANY.legalName}.
+            {VITRINE.name} e {PRODUCT.name} são produtos desenvolvidos e operados por {COMPANY.legalName}.
           </p>
           <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
             <p>© {new Date().getFullYear()} {COMPANY.name}</p>

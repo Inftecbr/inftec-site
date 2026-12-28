@@ -38,7 +38,7 @@ export function PrivacyPolicyBody() {
         </ol>
       </nav>
 
-      <Section id="introducao" title="1. Introdução — o que é o Salefast">
+      <Section id="introducao" title="1. Introdução — o que é o SaleFast">
         <p>
           O <strong>{PRODUCT.name}</strong> é uma plataforma SaaS de inteligência comercial e operação de atendimento
           orientada a comportamento, desenvolvida e operada pela {COMPANY.brand}. O produto integra canais comerciais
@@ -77,8 +77,8 @@ export function PrivacyPolicyBody() {
         <p>Aplica-se a:</p>
         <ul className="list-disc pl-5 space-y-1">
           <li>Navegação no site institucional INFTEC e páginas públicas relacionadas;</li>
-          <li>Cadastro, autenticação e uso das superfícies autenticadas (portal INFTEC, aplicação Salefast e APIs correlatas);</li>
-          <li>Tratamento de dados operacionais e conversacionais processados em nome de clientes na plataforma Salefast;</li>
+          <li>Cadastro, autenticação e uso das superfícies autenticadas (portal INFTEC, aplicação SaleFast e APIs correlatas);</li>
+          <li>Tratamento de dados operacionais e conversacionais processados em nome de clientes na plataforma SaleFast;</li>
           <li>Integrações habilitadas pelo cliente (incluindo Meta, WhatsApp Business e demais canais comerciais suportados ou em preparação).</li>
         </ul>
         <p>
@@ -111,7 +111,7 @@ export function PrivacyPolicyBody() {
           <li>
             <strong>Dados de cobrança</strong> (somente de quem contrata um plano): CPF ou CNPJ, plano, valores e situação
             dos pagamentos. Servem para cobrar a mensalidade e limitar o teste grátis a um por empresa. O número do cartão é
-            digitado na página do Asaas e não passa pelo Salefast, que guarda apenas a bandeira, os quatro últimos dígitos e
+            digitado na página do Asaas e não passa pelo SaleFast, que guarda apenas a bandeira, os quatro últimos dígitos e
             uma referência de cobrança;
           </li>
           <li>
@@ -127,7 +127,7 @@ export function PrivacyPolicyBody() {
 
       <Section id="operacionais" title="5. Dados operacionais e conversacionais">
         <p>
-          No Salefast, clientes podem processar — conforme integrações e uso autorizado — dados relacionados à operação
+          No SaleFast, clientes podem processar — conforme integrações e uso autorizado — dados relacionados à operação
           comercial, por exemplo:
         </p>
         <ul className="list-disc pl-5 space-y-1">
@@ -148,7 +148,7 @@ export function PrivacyPolicyBody() {
         <p>
           Integrações com Meta (Facebook, Instagram, WhatsApp Business, contas de anúncio e ativos correlatos) dependem de{' '}
           <strong>autorização explícita do cliente</strong> via fluxos OAuth ou mecanismos oficiais do provedor. O
-          Salefast utiliza essas integrações para <strong>descobrir e vincular ativos</strong> que o cliente possui
+          SaleFast utiliza essas integrações para <strong>descobrir e vincular ativos</strong> que o cliente possui
           direito de administrar, e para operar canais conforme permissões concedidas — não para acessar contas sem
           consentimento do administrador autorizado.
         </p>
@@ -166,7 +166,7 @@ export function PrivacyPolicyBody() {
 
       <Section id="ia" title="7. Uso de IA assistiva e automações">
         <p>
-          O Salefast emprega IA e regras configuráveis para apoiar a operação comercial — por exemplo, qualificação
+          O SaleFast emprega IA e regras configuráveis para apoiar a operação comercial — por exemplo, qualificação
           inicial, organização de filas, priorização, sugestões de resposta e detecção de sinais operacionais conforme
           parâmetros definidos pelo cliente. Na v0, o modelo operacional previsto é{' '}
           <strong>IA na linha de frente com handoff para humanos</strong> quando há sinais de negociação, risco ou
@@ -256,7 +256,7 @@ export function PrivacyPolicyBody() {
           necessário (ver seção 12).
         </p>
         <p>
-          Rastreabilidade operacional no Salefast permite reconstruir, dentro dos limites do produto, o que ocorreu em
+          Rastreabilidade operacional no SaleFast permite reconstruir, dentro dos limites do produto, o que ocorreu em
           filas, handoffs e integrações — sem expor dados além do necessário a usuários não autorizados.
         </p>
       </Section>
@@ -285,7 +285,7 @@ export function PrivacyPolicyBody() {
           consentimento.
         </p>
         <p>
-          Solicitações sobre dados processados <strong>em nome de um cliente Salefast</strong> devem, em regra, ser
+          Solicitações sobre dados processados <strong>em nome de um cliente SaleFast</strong> devem, em regra, ser
           direcionadas ao controlador (cliente). Encaminharemos solicitações recebidas quando identificarmos o controlador
           responsável. Para dados nos quais a INFTEC é controladora (ex.: site, conta direta), contate{' '}
           <a href={`mailto:${COMPANY.privacyEmail}`} className="text-data">
@@ -347,7 +347,7 @@ export function PrivacyPolicyBody() {
           .
         </p>
         <p>
-          Produto Salefast:{' '}
+          Produto SaleFast:{' '}
           <a href={PRODUCT.appUrl} className="text-data">
             {PRODUCT.appUrl}
           </a>{' '}

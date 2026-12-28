@@ -83,7 +83,7 @@ export function DataRemovalBody() {
       </LegalSection>
 
       <LegalSection id="dados-existentes" title="Quais dados podem existir">
-        <p>Dependendo do seu vínculo com a INFTEC e do uso do Salefast, podemos processar:</p>
+        <p>Dependendo do seu vínculo com a INFTEC e do uso do SaleFast, podemos processar:</p>
         <LegalList
           items={[
             'Dados cadastrais e de conta: nome, e-mail, telefone, organização, perfil de acesso, identificadores de autenticação.',
@@ -120,7 +120,7 @@ export function DataRemovalBody() {
           <LegalList
             items={[
               'Nome completo e e-mail de resposta;',
-              'Produto/superfície (site INFTEC, Salefast, portal, integração específica);',
+              'Produto/superfície (site INFTEC, SaleFast, portal, integração específica);',
               'Organização/tenant e papel (titular, admin, representante legal);',
               'Escopo desejado (conta individual, tenant completo, integração Meta, conversas, logs);',
               'Documentos de apoio, se solicitados na triagem.',

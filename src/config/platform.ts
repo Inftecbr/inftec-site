@@ -55,7 +55,7 @@ export const PLATFORM_SURFACES: {
   },
   {
     id: 'salefast-operation',
-    name: 'Salefast Operation',
+    name: 'SaleFast Operation',
     objective: 'Operação comercial diária com inteligência orientada a comportamento.',
     audience: 'Times comerciais e atendimento dos clientes.',
     responsibility: 'Conversas, fila, prioridade e contexto omnichannel.',
@@ -64,7 +64,7 @@ export const PLATFORM_SURFACES: {
   },
   {
     id: 'salefast-onboarding',
-    name: 'Salefast Onboarding',
+    name: 'SaleFast Onboarding',
     objective: 'Entrada e configuração inicial do tenant comercial.',
     audience: 'Implementação e admins do cliente.',
     responsibility: 'Setup, integrações iniciais e habilitação de canais.',
@@ -73,7 +73,7 @@ export const PLATFORM_SURFACES: {
   },
   {
     id: 'salefast-insights',
-    name: 'Salefast Insights',
+    name: 'SaleFast Insights',
     objective: 'Visão gerencial sobre comportamento e operação comercial.',
     audience: 'Gestores comerciais.',
     responsibility: 'Indicadores operacionais derivados da operação viva.',

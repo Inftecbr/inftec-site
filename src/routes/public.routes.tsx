@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route } from 'react-router-dom'
 import HomePage from '../pages/HomePage'
+import VitrinePage from '../pages/VitrinePage'
 import ProdutosPage from '../pages/ProdutosPage'
 import SegurancaPage from '../pages/SegurancaPage'
 import EmpresaPage from '../pages/EmpresaPage'
@@ -23,6 +24,7 @@ export function publicRoutes() {
   return (
     <>
       <Route path="/" element={<HomePage />} />
+      <Route path="/vitrine" element={<VitrinePage />} />
       <Route path="/produtos" element={<ProdutosPage />} />
       <Route path="/ecossistema" element={
         <Suspense fallback={fallback}>

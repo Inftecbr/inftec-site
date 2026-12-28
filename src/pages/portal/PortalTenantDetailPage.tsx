@@ -6,8 +6,11 @@ import { PortalModalShell } from '../../components/portal/feedback/PortalConfirm
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
 import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../components/portal/forms/PortalFormFields'
 import PortalPageToolbar, { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
+import WhatsAppNumbersChoice from '../../components/portal/tenants/WhatsAppNumbersChoice'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
+import type { WhatsAppNumbersOverPlan } from '../../portal/api/schema'
+import { decisionFrom, numbersOverPlan, type NumberAnswers } from '../../portal/whatsAppNumbers'
 import {
   actionLabel,
   courtesyState,
@@ -70,6 +73,9 @@ export default function PortalTenantDetailPage() {
   const [reason, setReason] = useState('')
   const [offerOpen, setOfferOpen] = useState(false)
   const [offerId, setOfferId] = useState('')
+  /** O cliente usa mais números de WhatsApp do que o plano escolhido inclui. */
+  const [numbersOver, setNumbersOver] = useState<WhatsAppNumbersOverPlan | null>(null)
+  const [numberAnswers, setNumberAnswers] = useState<NumberAnswers>({})
   const [generateOpen, setGenerateOpen] = useState(false)
   const [courtesyOpen, setCourtesyOpen] = useState(false)
   const [courtesyOfferId, setCourtesyOfferId] = useState('')
@@ -112,17 +118,35 @@ export default function PortalTenantDetailPage() {
     }
   }
 
+  function chooseOffer(id: string) {
+    setOfferId(id)
+    setNumbersOver(null)
+    setNumberAnswers({})
+  }
+
   async function confirmOffer() {
     if (!offerId) {
       toast.error('Escolha um plano à venda.')
       return
     }
+    const decision = numbersOver ? decisionFrom(numbersOver, numberAnswers) : null
+    if (decision && 'error' in decision) {
+      toast.error(decision.error)
+      return
+    }
     try {
-      await actions.activateOffer.mutateAsync(offerId)
+      await actions.activateOffer.mutateAsync({ planId: offerId, ...decision })
       toast.success('Plano ativado para o cliente.')
       setOfferOpen(false)
     } catch (e) {
-      toast.error(errorMessage(e))
+      const over = numbersOverPlan(e)
+      if (!over) {
+        toast.error(errorMessage(e))
+        return
+      }
+      // Os números podem ter mudado desde a última resposta: a escolha recomeça com a lista atual.
+      setNumbersOver(over)
+      setNumberAnswers({})
     }
   }
 
@@ -314,7 +338,7 @@ export default function PortalTenantDetailPage() {
                   variant="primary"
                   disabled={isSuspended}
                   onClick={() => {
-                    setOfferId('')
+                    chooseOffer('')
                     setOfferOpen(true)
                   }}
                 >
@@ -521,7 +545,7 @@ export default function PortalTenantDetailPage() {
           <PortalField label="Plano">
             <PortalSelect
               value={offerId}
-              onChange={(e) => setOfferId(e.target.value)}
+              onChange={(e) => chooseOffer(e.target.value)}
               options={[
                 { value: '', label: offers.isLoading ? 'Carregando…' : 'Selecione…' },
                 ...sellable.map((o) => ({
@@ -532,6 +556,14 @@ export default function PortalTenantDetailPage() {
             />
           </PortalField>
         )}
+        {numbersOver ? (
+          <WhatsAppNumbersChoice
+            over={numbersOver}
+            answers={numberAnswers}
+            planPrice={sellable.find((o) => o.id === offerId)?.publishedVersion?.priceAmount}
+            onChange={setNumberAnswers}
+          />
+        ) : null}
       </PortalModalShell>
 
       <PortalModalShell

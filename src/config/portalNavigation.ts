@@ -30,6 +30,7 @@ export const PORTAL_NAV_GROUPS: PortalNavGroup[] = [
       { to: '/app/plans', label: 'Planos', shortLabel: 'Pla' },
       { to: '/app/modules', label: 'Módulos', shortLabel: 'Mód' },
       { to: '/app/costs', label: 'Custos da operação', shortLabel: 'Cus' },
+      { to: '/app/whatsapp-price', label: 'Preço da Meta', shortLabel: 'Meta' },
     ],
   },
   {
@@ -64,6 +65,7 @@ export const PORTAL_APP_ROUTES = [
   '/app/plans/:offerId',
   '/app/modules',
   '/app/costs',
+  '/app/whatsapp-price',
   '/app/billing',
   '/app/team',
   '/app/diagnostics',

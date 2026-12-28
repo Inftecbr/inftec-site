@@ -85,12 +85,12 @@ export function TermsOfUseBody() {
         </p>
       </LegalSection>
 
-      <LegalSection id="estrutura" title="Estrutura da plataforma e relação INFTEC — Salefast">
+      <LegalSection id="estrutura" title="Estrutura da plataforma e relação INFTEC — SaleFast">
         <p>
           A INFTEC opera um <strong>ecossistema multi-produto</strong> sob infraestrutura e governança comuns. O{' '}
           <strong>{PRODUCT.name}</strong> é um produto SaaS da INFTEC, com presença institucional em{' '}
           {PRODUCT.siteUrl} e operação em {PRODUCT.appUrl}. O site {URLS.inftecSite} é o hub corporativo; o site e a
-          aplicação Salefast são superfícies operacionais e comerciais do mesmo produto.
+          aplicação SaleFast são superfícies operacionais e comerciais do mesmo produto.
         </p>
         <p>
           Funcionalidades, limites de uso, integrações habilitadas (incluindo Meta, WhatsApp Business e OAuth
@@ -100,7 +100,7 @@ export function TermsOfUseBody() {
         </p>
         <LegalSubsection title="Multi-tenant e contexto operacional">
           <p>
-            Serviços como o Salefast segregam dados e configurações por organização (tenant), com contexto operacional,
+            Serviços como o SaleFast segregam dados e configurações por organização (tenant), com contexto operacional,
             auditoria e controle de acesso aplicados por ambiente. Cada cliente é responsável pelos usuários,
             integrações e dados inseridos em seu tenant.
           </p>
@@ -166,7 +166,7 @@ export function TermsOfUseBody() {
       <LegalSection id="dados" title="Dados, privacidade e governança">
         <p>
           O tratamento de dados pessoais observa a LGPD e a{' '}
-          <Link to="/privacidade">Política de Privacidade</Link>. Em operações B2B no Salefast, o cliente em regra atua
+          <Link to="/privacidade">Política de Privacidade</Link>. Em operações B2B no SaleFast, o cliente em regra atua
           como controlador dos dados de titulares finais; a INFTEC atua como operadora na execução técnica do SaaS,
           conforme instruções contratuais.
         </p>
@@ -219,7 +219,7 @@ export function TermsOfUseBody() {
 
       <LegalSection id="pi" title="Propriedade intelectual">
         <p>
-          Software, APIs, documentação, marcas INFTEC e Salefast, identidade visual, fluxos proprietários, modelos de
+          Software, APIs, documentação, marcas INFTEC e SaleFast, identidade visual, fluxos proprietários, modelos de
           dados operacionais e arquitetura do ecossistema são de titularidade da INFTEC ou licenciadores. Nenhuma cláusula
           transfere propriedade intelectual além da licença de uso limitada do SaaS.
         </p>
@@ -237,7 +237,7 @@ export function TermsOfUseBody() {
           base em insights ou automações da plataforma.
         </p>
         <p>
-          O Salefast apoia operação humana e IA assistiva; não substitui assessoria jurídica, fiscal ou compliance
+          O SaleFast apoia operação humana e IA assistiva; não substitui assessoria jurídica, fiscal ou compliance
           específica do cliente. Limites quantitativos de responsabilidade, quando existirem, constam do contrato
           enterprise aplicável.
         </p>

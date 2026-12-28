@@ -43,7 +43,7 @@ export function PrivacyLandingSummary() {
 export function PrivacyOnboardingSummary() {
   return (
     <div className="space-y-3 text-sm leading-relaxed text-text-secondary">
-      <p className="font-medium text-text-primary">Privacidade no Salefast (resumo)</p>
+      <p className="font-medium text-text-primary">Privacidade no SaleFast (resumo)</p>
       <ul className="list-disc space-y-1.5 pl-5">
         <li>
           Processamos dados operacionais e conversacionais inseridos ou recebidos via canais que{' '}

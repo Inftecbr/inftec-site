@@ -23,7 +23,7 @@ const PER_CUSTOMER: CostField[] = [
 ]
 const SITE: CostField[] = [
   { key: 'siteCostPerThousandVisits', label: 'Mil visitas a um site (R$)', hint: ESTIMATE },
-  { key: 'siteVisitsPerMonth', label: 'Visitas por mês em cada site', hint: 'Só para a conta. O cliente não tem limite de visitas.' },
+  { key: 'siteVisitsPerMonth', label: 'Visitas por mês em cada site', hint: 'Só para a conta. Cada plano inclui 20 mil; quem passa continua no ar e não paga a mais.' },
   { key: 'aiPerThousandSiteSearches', label: 'IA, por mil buscas no site (R$)', hint: ESTIMATE },
   { key: 'siteInfrastructurePerCustomer', label: 'Servidor dos sites, por cliente (R$)', hint: ESTIMATE },
   { key: 'siteSupportMinutes', label: 'Suporte a mais por cliente com site (minutos por mês)', hint: ESTIMATE },
