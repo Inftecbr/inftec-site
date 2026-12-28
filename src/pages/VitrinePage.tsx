@@ -114,7 +114,7 @@ export default function VitrinePage() {
             text="A IA responde na hora e a sua equipe acompanha. Você paga o plano do SaleFast mais a Vitrine."
             media={<ConversationExample />}
             action={
-              <Button variant="primaryLarge" href={VITRINE.withSaleFastUrl} external>
+              <Button variant="primaryLarge" href={`${VITRINE.withSaleFastUrl}?${new URLSearchParams({ [BUSINESS_PARAM]: choice.business.segment })}#exemplos`} external>
                 Ver com o SaleFast
               </Button>
             }
