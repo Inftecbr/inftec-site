@@ -27,5 +27,4 @@ build/
 .DS_Store
 
 # Public assets placeholders
-public/og-image.png
 public/favicon.ico

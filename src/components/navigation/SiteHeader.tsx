@@ -43,8 +43,8 @@ export default function SiteHeader() {
   return (
     <header ref={headerRef} className="fixed top-0 left-0 right-0 z-50 h-[72px] border-b border-border bg-bg-deep/90 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center lg:w-40" aria-label="INFTEC">
-          <img src={logoSvg} alt="" className="h-9 w-auto sm:h-10" />
+        <Link to="/" className="flex shrink-0 items-center lg:w-56" aria-label="INFTEC">
+          <img src={logoSvg} alt="" className="h-10 w-auto sm:h-[46px]" />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-7" aria-label="Principal">
@@ -54,7 +54,7 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden lg:flex w-40 items-center justify-end">
+        <div className="hidden lg:flex w-56 items-center justify-end">
           <Button variant="secondary" onClick={openAccessHub}>
             Entrar
           </Button>
