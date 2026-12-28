@@ -12,12 +12,12 @@ import { formatCount, formatPrice, useVitrineOffer, type VitrineOfferState } fro
 import { PRODUCT } from '../lib/constants'
 
 const examples = [
-  { name: 'Imobiliária', image: imoveis },
-  { name: 'Loja de carros', image: carros },
-  { name: 'Loja de motos', image: motos },
-  { name: 'Dentista', image: dentista },
-  { name: 'Clínica', image: clinica },
-  { name: 'Software', image: software },
+  { name: 'Imobiliária', slug: 'imobiliaria', image: imoveis },
+  { name: 'Loja de carros', slug: 'carros', image: carros },
+  { name: 'Loja de motos', slug: 'motos', image: motos },
+  { name: 'Dentista', slug: 'dentista', image: dentista },
+  { name: 'Clínica', slug: 'clinica', image: clinica },
+  { name: 'Software', slug: 'software', image: software },
 ]
 
 const questions = (trialDays: number | null) => [
@@ -104,21 +104,27 @@ export default function VitrinePage() {
         </Actions>
       </Band>
 
-      <Band alt>
-        <Heading title="Um visual para cada tipo de negócio" lead="Escolha o estilo e as cores que combinam com a sua marca." />
+      <Band alt id="exemplos">
+        <Heading
+          title="Um visual para cada tipo de negócio"
+          lead="Abra cada exemplo e navegue como um cliente navegaria: veja os produtos, use a busca e os filtros."
+        />
         <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {examples.map(({ name, image }) => (
-            <figure key={name} className="overflow-hidden rounded-2xl border border-line bg-bg-secondary">
-              <img
-                src={image}
-                alt={`Site de exemplo: ${name}`}
-                width={910}
-                height={560}
-                loading="lazy"
-                className="aspect-[13/8] w-full object-cover"
-              />
-              <figcaption className="p-3.5 text-center font-semibold text-text-primary">{name}</figcaption>
-            </figure>
+          {examples.map(({ name, slug, image }) => (
+            <a
+              key={name}
+              href={`/exemplos/${slug}/index.html`}
+              aria-label={`Abrir o site de exemplo: ${name}`}
+              className="group overflow-hidden rounded-2xl border border-line bg-bg-secondary transition-colors hover:border-accent"
+            >
+              <img src={image} alt="" width={910} height={560} loading="lazy" className="aspect-[13/8] w-full object-cover" />
+              <span className="flex flex-col items-center gap-3 p-5 font-semibold text-text-primary">
+                {name}
+                <span className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 text-base transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+                  Abrir o site
+                </span>
+              </span>
+            </a>
           ))}
         </div>
         <p className="text-sm text-text-soft">Lojas de exemplo.</p>
