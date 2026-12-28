@@ -7,11 +7,14 @@
  * As fotos já ficam prontas em public/exemplos/fotos; os créditos estão no README.
  */
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer, get } from 'node:http'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { cartao, dadosDe, pesquisar } from './catalogo.mjs'
+import { adaptar } from './enderecos.mjs'
 import { LOJAS } from './lojas.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -21,8 +24,6 @@ const [CORE_PORT, SITE_PORT] = [5065, 5066]
 const DOMAIN = '.exemplo.localhost'
 const sharp = createRequire(join(VITRINE, 'package.json'))('sharp')
 
-const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-const money = (value) => `R$ ${value.toLocaleString('pt-BR')}`
 const mix = (a, b, t) => {
   const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   const to = channels(b)
@@ -47,11 +48,6 @@ for (const loja of LOJAS)
       }),
     )
 
-const card = (loja, p) => ({
-  id: p.code, code: p.code, name: p.name, category: p.category, summary: p.summary, reserved: false, photo: p.photos[0],
-  price: p.priceAmount === null ? null : money(p.priceAmount) + (loja.porMes ? ' por mês' : ''),
-})
-
 const siteOf = (loja, host) => ({
   host, companyName: loja.empresa, headline: loja.titulo, presentation: loja.texto, segment: loja.segment,
   showsStock: ['real_estate', 'automobile_sales', 'motorcycle_sales'].includes(loja.segment),
@@ -65,34 +61,6 @@ const siteOf = (loja, host) => ({
   productCount: loja.produtos.length, searchExamples: loja.buscas, isPublished: true,
 })
 
-/** Uma busca simples: tipo, preço e as palavras que cada produto conhece. */
-function search(loja, params) {
-  const categories = [...new Set(loja.produtos.map((p) => p.category))]
-  const phrase = plain(params.get('q') ?? '')
-  const category = params.get('f.tipo') ?? categories.find((c) => phrase.includes(plain(c))) ?? ''
-  const max = Number(params.get('f.preco') ?? (phrase.match(/ate (\d+) mil/)?.[1] ?? 0) * 1000)
-  const known = new Set(loja.produtos.flatMap((p) => p.palavras.split(' ').filter((word) => word.length > 3)))
-  const words = params.has('w') ? params.getAll('w') : phrase.split(/\W+/).filter((word) => known.has(word))
-  const items = loja.produtos.filter(
-    (p) => (!category || p.category === category) && (!max || (p.priceAmount ?? Infinity) <= max) && words.every((w) => plain(p.palavras).includes(plain(w))),
-  )
-  const accented = { automatico: 'automático', economica: 'econômica', sabado: 'sábado', convenio: 'convênio', coracao: 'coração' }
-  return {
-    items: items.map((p) => card(loja, p)), total: items.length, page: 1, pageSize: 24,
-    filters: [
-      { key: 'tipo', label: loja.filtro, kind: 'choice', options: categories.map((value) => ({ value, label: value, count: 1 })) },
-      ...(loja.precos.length
-        ? [{ key: 'preco', label: loja.porMes ? 'Até por mês' : 'Preço até', kind: 'max', options: loja.precos.map((v) => ({ value: String(v), label: `Até ${money(v)}`, count: 1 })) }]
-        : []),
-    ],
-    applied: [
-      ...(category ? [{ key: 'tipo', value: category, label: category }] : []),
-      ...(max ? [{ key: 'preco', value: String(max), label: `Até ${money(max)}` }] : []),
-    ],
-    words: words.map((word) => accented[word] ?? word), unknown: [],
-  }
-}
-
 const core = createServer((request, response) => {
   const url = new URL(request.url, 'http://core')
   const [host, kind, ...rest] = url.pathname.replace('/public/storefront/sites/', '').split('/').map(decodeURIComponent)
@@ -103,17 +71,17 @@ const core = createServer((request, response) => {
     : !kind
       ? siteOf(loja, host)
       : kind === 'products' && rest.length === 0
-        ? search(loja, url.searchParams)
+        ? pesquisar(loja, { order: url.searchParams.get('order') ?? undefined })
         : product && {
-            ...card(loja, product), priceAmount: product.priceAmount, highlight: product.highlight, photos: product.photos,
-            facts: Object.entries(product.facts).map(([label, value]) => ({ label, value })),
-            similar: loja.produtos.filter((p) => p !== product).slice(0, 3).map((p) => card(loja, p)),
+            ...cartao(loja, product), priceAmount: product.priceAmount, highlight: product.highlight, photos: product.photos,
+            facts: dadosDe(loja, product),
+            similar: loja.produtos.filter((p) => p !== product).slice(0, 3).map((p) => cartao(loja, p)),
           }
   response.writeHead(body ? 200 : 404, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
 }).listen(CORE_PORT)
 
 const vitrine = spawn('node', [join(VITRINE, 'dist/server/entry.mjs')], {
-  env: { ...process.env, CORE_URL: `http://localhost:${CORE_PORT}`, PORT: String(SITE_PORT), HOST: '127.0.0.1', PHOTOS_URL: '' },
+  env: { ...process.env, CORE_URL: `http://localhost:${CORE_PORT}`, PORT: String(SITE_PORT), HOST: '127.0.0.1', PHOTOS_URL: '', ACCOUNT_URL: 'https://salefast.exemplo' },
   stdio: ['ignore', 'ignore', 'inherit'],
 })
 
@@ -135,57 +103,62 @@ async function ready() {
   throw new Error('A Vitrine não subiu.')
 }
 
-const decode = (href) => href.replaceAll('&amp;', '&').replaceAll('&#38;', '&')
-/** O mesmo endereço, sempre escrito do mesmo jeito, para a busca do navegador encontrar a página pronta. */
-const canonical = (query) => new URLSearchParams([...new URLSearchParams(query)].filter(([, v]) => v).sort(([a, x], [b, y]) => (a + x < b + y ? -1 : 1))).toString()
+/**
+ * O catálogo e as peças da Vitrine em um arquivo só, para os filtros funcionarem sem servidor. São duas passadas: o Astro só entrega
+ * os componentes prontos para um servidor, e depois tudo vira um arquivo de navegador.
+ */
+async function pack() {
+  const from = (path) => import(pathToFileURL(join(VITRINE, 'node_modules', path)).href)
+  const [{ getViteConfig }, { build: bundle }] = [await from('astro/dist/config/index.js'), await from('vite/dist/node/index.js')]
+  const config = await getViteConfig({}, { root: VITRINE, logLevel: 'error' })({ mode: 'production', command: 'build' })
+  const out = join(tmpdir(), 'exemplos-busca')
+  const locals = {
+    name: 'dados-da-loja', enforce: 'pre',
+    transform: (code, id) => (id.endsWith('.astro') ? code.replaceAll('Astro.locals', 'globalThis.EXEMPLO.locals') : null),
+  }
+  await bundle({
+    ...config, configFile: false, root: VITRINE, logLevel: 'error', plugins: [locals, ...config.plugins],
+    resolve: { ...config.resolve, alias: [
+      { find: /^vitrine\//, replacement: `${VITRINE}/src/` },
+      { find: /^astro-render$/, replacement: join(VITRINE, 'node_modules/@astrojs/runtime/dist/render.js') },
+    ] },
+    ssr: { target: 'webworker', noExternal: true },
+    build: { ssr: join(HERE, 'navegador.js'), outDir: out, emptyOutDir: true, copyPublicDir: false },
+  })
+  await bundle({
+    configFile: false, root: out, logLevel: 'error', define: { 'process.env': '{}' },
+    build: { outDir: OUT, emptyOutDir: false, copyPublicDir: false, lib: { entry: join(out, 'navegador.js'), formats: ['iife'], name: 'Busca', fileName: () => 'busca.js' } },
+  })
+  console.log(`busca.js: ${Math.round(statSync(join(OUT, 'busca.js')).size / 1024)} KB`)
+}
 
 async function build(loja) {
   const [host, base] = [loja.slug + DOMAIN, `/exemplos/${loja.slug}`]
   const folder = join(OUT, loja.slug)
   rmSync(folder, { recursive: true, force: true })
-  const searches = new Map()
-  const queue = ['/', '/privacidade', ...loja.produtos.map((p) => `/produto/${p.code}`)]
-  const searchPage = (query) => {
-    const key = canonical(query)
-    if (!key) return `${base}/index.html`
-    if (!searches.has(key)) {
-      searches.set(key, `${base}/busca/${searches.size + 1}.html`)
-      queue.push(`/?${key}`)
-    }
-    return searches.get(key)
-  }
-  const fileOf = (path) => (path === '/' ? `${base}/index.html` : path.startsWith('/?') ? searchPage(path.slice(2)) : `${base}${path}.html`)
-  for (const type of ['', ...new Set(loja.produtos.map((p) => p.category))])
-    for (const max of ['', ...loja.precos]) searchPage(new URLSearchParams({ 'f.tipo': type, 'f.preco': max }).toString())
-
-  const pages = []
-  while (queue.length) {
-    const path = queue.shift()
-    let html = await read(host, path)
-    html = html
-      .replace(/<script type="application\/ld\+json">.*?<\/script>/gs, '')
-      .replace(/<script type="speculationrules">.*?<\/script>/gs, '')
-      .replace(/<link rel="canonical"[^>]*>|<meta property="og:[^>]*>|<meta name="robots"[^>]*>/g, '')
-      .replaceAll('/_astro/', '/exemplos/_astro/')
-      .replace(/\/foto\/[^/"\s]+\/([^/"\s]+)\/(mini|card|page)\.webp/g, '/exemplos/fotos/$1-$2.webp')
-      .replace(/href="(https:\/\/wa\.me\/|tel:)[^"]*"( target="_blank")?( rel="noopener")?/g, 'href="#contato" data-exemplo-contato')
-      .replace(/href="(\/[^"#]*)(#[^"]*)?"/g, (whole, link, hash = '') => (link.startsWith('/exemplos/') ? whole : `href="${fileOf(decode(link))}${hash}"`))
+  // A página de busca sai com todos os produtos; a lista certa entra no navegador, pelo que está no endereço.
+  const pages = { index: '/', busca: '/?order=lowest', privacidade: '/privacidade' }
+  for (const { code } of loja.produtos) pages[`produto/${code}`] = `/produto/${code}`
+  for (const [name, path] of Object.entries(pages)) {
+    const scripts = ['exemplo.js', ...(name === 'index' || name === 'busca' ? [`${loja.slug}/loja.js`, 'busca.js'] : [])]
+    const html = adaptar(
+      base,
+      (await read(host, path))
+        .replace(/<script type="application\/ld\+json">.*?<\/script>/gs, '')
+        .replace(/<script type="speculationrules">.*?<\/script>/gs, '')
+        .replace(/<link rel="canonical"[^>]*>|<meta property="og:[^>]*>|<meta name="robots"[^>]*>/g, '')
+        .replaceAll('/_astro/', '/exemplos/_astro/'),
+    )
       .replace('</head>', '<meta name="robots" content="noindex"><link rel="stylesheet" href="/exemplos/exemplo.css"></head>')
-      .replace('</body>', `<script src="${base}/buscas.js"></script><script src="/exemplos/exemplo.js"></script></body>`)
-    pages.push([fileOf(path), html])
-  }
-  for (const [file, html] of pages) {
-    const target = join(OUT, file.replace('/exemplos/', ''))
+      .replace('<body', `<body data-exemplo="${loja.nome}"`)
+      .replace('</body>', `${scripts.map((file) => `<script src="/exemplos/${file}"></script>`).join('')}</body>`)
+    const target = join(folder, `${name}.html`)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, html)
   }
-  writeFileSync(
-    join(folder, 'buscas.js'),
-    `window.EXEMPLO = ${JSON.stringify({
-      nome: loja.nome, inicio: `${base}/index.html`, buscas: Object.fromEntries(searches), tipos: [...new Set(loja.produtos.map((p) => p.category))], precos: loja.precos,
-    })}\n`,
-  )
-  console.log(`${loja.nome}: ${pages.length} páginas`)
+  const { segment, campos, produtos } = loja
+  writeFileSync(join(folder, 'loja.js'), `window.EXEMPLO = ${JSON.stringify({ base, loja: { segment, campos, produtos }, locals: { site: siteOf(loja, host), photoBase: '' } })}\n`)
+  console.log(`${loja.nome}: ${Object.keys(pages).length} páginas`)
 }
 
 try {
@@ -193,6 +166,7 @@ try {
   rmSync(join(OUT, '_astro'), { recursive: true, force: true })
   cpSync(join(VITRINE, 'dist/client/_astro'), join(OUT, '_astro'), { recursive: true })
   for (const loja of LOJAS) await build(loja)
+  await pack()
   for (const file of ['exemplo.css', 'exemplo.js']) if (!existsSync(join(OUT, file))) throw new Error(`Falta ${file}`)
 } finally {
   vitrine.kill()
