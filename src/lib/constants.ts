@@ -43,6 +43,9 @@ export const VITRINE = {
   name: 'Vitrine',
   summary: 'O site da sua empresa com os seus produtos: fotos, busca, filtros e contato pelo WhatsApp.',
   path: '/vitrine',
+  questionsPath: '/vitrine/duvidas',
+  /** A mesma Vitrine, apresentada como módulo do SaleFast. */
+  withSaleFastUrl: `${DOMAINS.SALEFAST_SITE_URL}/vitrine`,
 } as const
 
 export const PORTAL_LABELS = {

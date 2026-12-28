@@ -7,25 +7,7 @@ import VitrineSignupButton from '../features/vitrine/VitrineSignupButton'
 import { formatCount, formatPrice, useVitrineOffer, type VitrineOfferState } from '../features/vitrine/vitrineOffer'
 import { BUSINESS_PARAM, MODEL_PARAM, readChoice, type VitrineChoice } from '../features/vitrine/vitrineModels'
 import { ConversationExample, ProductCard } from '../features/products/ProductCard'
-import { PRODUCT } from '../lib/constants'
-
-const questions = (trialDays: number | null) => [
-  { title: 'Preciso contratar o SaleFast?', text: 'Não. A Vitrine é um produto completo e você paga só por ela.' },
-  {
-    title: 'E se eu passar do limite de produtos?',
-    text: 'Nada é cobrado sozinho. O site continua no ar e você escolhe se quer mudar de tamanho para colocar mais.',
-  },
-  {
-    title: 'E quando as buscas com IA do mês acabam?',
-    text: 'A busca continua funcionando, só que sem IA, até o mês seguinte.',
-  },
-  trialDays
-    ? {
-        title: 'Quando começo a pagar?',
-        text: `Só depois dos ${trialDays} dias grátis. Se cancelar antes, não paga nada.`,
-      }
-    : { title: 'Posso mudar de tamanho depois?', text: 'Pode. Você escolhe pelo que tem hoje e muda quando precisar.' },
-]
+import { VITRINE } from '../lib/constants'
 
 function Prices({ state, choice }: { state: VitrineOfferState; choice: VitrineChoice }) {
   if (state.status === 'loading')
@@ -69,7 +51,6 @@ function Prices({ state, choice }: { state: VitrineOfferState; choice: VitrineCh
 
 export default function VitrinePage() {
   const offer = useVitrineOffer()
-  const trialDays = offer.status === 'ready' ? offer.offer.trialDays : null
   const navigate = useNavigate()
   const { search, hash } = useLocation()
   const choice = readChoice(new URLSearchParams(search))
@@ -133,8 +114,8 @@ export default function VitrinePage() {
             text="A IA responde na hora e a sua equipe acompanha. Você paga o plano do SaleFast mais a Vitrine."
             media={<ConversationExample />}
             action={
-              <Button variant="primaryLarge" href={PRODUCT.siteUrl} external>
-                Conhecer o SaleFast
+              <Button variant="primaryLarge" href={VITRINE.withSaleFastUrl} external>
+                Ver com o SaleFast
               </Button>
             }
           />
@@ -194,18 +175,12 @@ export default function VitrinePage() {
           </div>
         ) : null}
         <Prices state={offer} choice={choice} />
-      </Band>
-
-      <Band alt>
-        <Heading title="Antes de começar" />
-        <div className="grid w-full gap-6 md:grid-cols-2">
-          {questions(trialDays).map(({ title, text }) => (
-            <TextCard key={title} title={title}>
-              {text}
-            </TextCard>
-          ))}
-        </div>
-        <VitrineSignupButton offer={offer} choice={choice} />
+        <Link
+          to={{ pathname: VITRINE.questionsPath, search }}
+          className="inline-flex min-h-11 items-center px-2 text-center font-semibold text-data underline"
+        >
+          Tem dúvidas antes de começar? Veja as respostas
+        </Link>
       </Band>
     </>
   )
