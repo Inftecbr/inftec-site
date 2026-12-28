@@ -1,13 +1,10 @@
 import { isApiError } from '../lib/api/apiError'
 import type { WhatsAppNumbersOverPlan } from './api/schema'
-import { priceRuleError } from './format'
 
 /** Cota do core (QuotaTypes.WhatsAppNumbers). */
 export const WHATSAPP_NUMBERS_QUOTA = 'numeros_whatsapp'
-/** Valor aprovado pelo dono em 25/12/2026. Pode ser mudado na tela. */
-export const SUGGESTED_EXTRA_NUMBER_AMOUNT = '97'
-
-export const extraNumberAmountError = (amount: string) => priceRuleError(amount, false)
+/** Somado ao plano, que termina em 7, é múltiplo de 10. Pode ser mudado na tela. */
+export const SUGGESTED_EXTRA_NUMBER_AMOUNT = '100'
 
 /** O que o core pede quando o cliente usa mais números do que o plano novo inclui. */
 export function numbersOverPlan(error: unknown): WhatsAppNumbersOverPlan | null {

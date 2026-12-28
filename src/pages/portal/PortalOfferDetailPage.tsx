@@ -13,7 +13,7 @@ import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { dateTime, money, number, offerStatus, optionalAmountError, parseAmount, priceRuleError } from '../../portal/format'
+import { addonAmountError, dateTime, money, number, offerStatus, parseAmount, priceRuleError } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
 import { separateDraft, separateItems, separatePricesFrom, type SeparateDraft } from '../../portal/separatePrices'
 import {
@@ -27,7 +27,7 @@ import {
   SUGGESTED_STANDALONE_BANDS,
   type SiteBandDraft,
 } from '../../portal/siteBands'
-import { extraNumberAmountError, SUGGESTED_EXTRA_NUMBER_AMOUNT, WHATSAPP_NUMBERS_QUOTA } from '../../portal/whatsAppNumbers'
+import { SUGGESTED_EXTRA_NUMBER_AMOUNT, WHATSAPP_NUMBERS_QUOTA } from '../../portal/whatsAppNumbers'
 import { useCatalogReference, useOffer, useOfferMutations, useProfitGoal, useSaveProfitGoal } from '../../portal/query/hooks'
 import { priceLabel } from './PortalOffersPage'
 
@@ -609,7 +609,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
           {isNew ? (
             <div className="p-4 space-y-2 text-sm text-text-secondary">
               <p>Depois de criar o rascunho, confira o cálculo de lucro e clique em Publicar versão 1.</p>
-              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas, valor de módulo opcional múltiplo de 10, e valores da vitrine, do número a mais e das cobranças separadas terminados em 7.</p>
+              <p>Para publicar: preço inteiro terminado em 7, pelo menos um módulo, todas as cotas definidas, e valores dos módulos opcionais, da vitrine junto com o plano, do número a mais e das cobranças separadas múltiplos de 10. Assim todo total termina em 7.</p>
             </div>
           ) : o.publishedVersion ? (
             <VersionSummary version={o.publishedVersion} moduleName={moduleName} />
@@ -748,7 +748,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                       onChange={(v) => setTerms((t) => ({ ...t, extraNumber: v ? SUGGESTED_EXTRA_NUMBER_AMOUNT : null }))}
                     />
                     {terms.extraNumber !== null ? (
-                      <PortalField label="Valor por mês de cada um (R$)" error={extraNumberAmountError(terms.extraNumber)}>
+                      <PortalField label="Valor por mês de cada um (R$)" error={addonAmountError(terms.extraNumber)}>
                         <PortalInput
                           inputMode="decimal"
                           value={terms.extraNumber}
@@ -928,7 +928,7 @@ function OptionalModulesFields({
             <div key={key} className="grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
               <PortalCheck label={moduleName(key)} checked={optional} onChange={(v) => onChange(key, v ? '' : null)} />
               {optional ? (
-                <PortalField label="Valor por mês (R$)" error={optionalAmountError(amount)}>
+                <PortalField label="Valor por mês (R$)" error={addonAmountError(amount)}>
                   <PortalInput
                     inputMode="decimal"
                     value={amount}
