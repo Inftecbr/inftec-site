@@ -9,6 +9,17 @@ Para refazer depois de mudar uma loja ou o visual da Vitrine:
 
 `exemplo.js`, `exemplo.css` e `fotos` são feitos à mão; o resto é refeito pelo comando.
 
+## Busca e filtros
+
+As páginas não têm servidor, então a busca roda no navegador (`busca.js`), com as mesmas peças de tela da Vitrine.
+
+- `lojas.mjs`: os produtos, com os campos do cadastro. Um filtro só aparece quando algum produto tem o campo preenchido.
+- `catalogo.mjs`: a busca e os filtros de cada tipo de negócio. Repete as regras do `inftec-core` (`FilterDefinitions.cs` e `SiteCatalog.cs`); mudou lá, mude aqui.
+- `enderecos.mjs`: troca os endereços da Vitrine pelos das páginas paradas, e os botões de contato e a "Área restrita" por um aviso.
+- `navegador.js`: liga tudo isso na página.
+
+Para as marcas não baterem com as fotos, as dos carros e das motos são inventadas.
+
 ## Fotos
 
 Gratuitas para uso comercial, pela [licença do Unsplash](https://unsplash.com/license), conferida na página de cada uma em 26 e 28/12/2026. Marcas e placas foram apagadas. As telas de software são desenhos nossos.
