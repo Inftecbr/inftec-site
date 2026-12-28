@@ -103,59 +103,7 @@ export default function VitrinePage() {
         </Actions>
       </Band>
 
-      <Band alt id="exemplos">
-        <Heading
-          title="Escolha o seu negócio e o seu modelo"
-          lead="São três modelos para cada tipo de negócio. Abra um deles e navegue como um cliente: veja os produtos, use a busca e os filtros."
-        />
-        <ModelChooser
-          choice={choice}
-          onBusiness={({ segment }) => choose(segment)}
-          onModel={({ modelo }) => {
-            choose(choice.business.segment, modelo, '#precos')
-            document.getElementById('precos')?.scrollIntoView({ behavior: 'smooth' })
-          }}
-        />
-        <p className="text-center text-sm text-text-soft">
-          Lojas de exemplo. O estilo e as cores podem ser trocados depois, quando você quiser. Não achou o seu negócio?{' '}
-          <Link className="underline hover:text-text-primary" to="/contato">
-            Fale com a Inftec
-          </Link>
-          .
-        </p>
-      </Band>
-
-      <Band>
-        <Heading title="No ar em três passos" />
-        <div className="grid w-full gap-6 md:grid-cols-3">
-          <TextCard title="1. Escolha o modelo">O site já nasce com ele. Depois você põe o seu logo e muda as cores, se quiser.</TextCard>
-          <TextCard title="2. Cadastre os produtos">Coloque preço, detalhes e fotos. Para publicar, basta um produto com foto.</TextCard>
-          <TextCard title="3. Publique">
-            O site entra no ar em minutos. Se você tem domínio próprio, pode usar o seu.
-          </TextCard>
-        </div>
-      </Band>
-
-      <Band alt id="precos">
-        <Heading
-          title="O preço depende de quantos produtos você tem"
-          lead="Todos os tamanhos incluem até 20 mil visitas por mês. Se passar, o site continua no ar e nada é cobrado sozinho."
-        />
-        {choice.model ? (
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl border border-accent bg-bg-secondary p-4" role="status">
-            <img src={`/exemplos/telas/${choice.model.slug}.webp`} alt="" width={910} height={560} className="aspect-[13/8] w-32 rounded-lg object-cover" />
-            <p className="text-center text-text-primary">
-              Modelo escolhido: <strong>{choice.model.estilo}</strong>, para {choice.business.nome.toLowerCase()}
-            </p>
-            <a href="#exemplos" className="inline-flex min-h-11 items-center px-2 font-semibold text-data underline">
-              Trocar
-            </a>
-          </div>
-        ) : null}
-        <Prices state={offer} choice={choice} />
-      </Band>
-
-      <Band>
+      <Band alt>
         <Heading
           title="Por onde você quer começar?"
           lead="O site é o mesmo. O que muda é quem responde quando o cliente chama."
@@ -194,6 +142,58 @@ export default function VitrinePage() {
         <p className="text-balance text-center text-text-soft">
           Pode começar só com a Vitrine e contratar o SaleFast depois. O site e os produtos continuam os mesmos.
         </p>
+      </Band>
+
+      <Band id="exemplos">
+        <Heading
+          title="Escolha o seu negócio e o seu modelo"
+          lead="São três modelos para cada tipo de negócio. Abra um deles e navegue como um cliente: veja os produtos, use a busca e os filtros."
+        />
+        <ModelChooser
+          choice={choice}
+          onBusiness={({ segment }) => choose(segment)}
+          onModel={({ modelo }) => {
+            choose(choice.business.segment, modelo, '#precos')
+            document.getElementById('precos')?.scrollIntoView({ behavior: 'smooth' })
+          }}
+        />
+        <p className="text-center text-sm text-text-soft">
+          Lojas de exemplo. O estilo e as cores podem ser trocados depois, quando você quiser. Não achou o seu negócio?{' '}
+          <Link className="underline hover:text-text-primary" to="/contato">
+            Fale com a Inftec
+          </Link>
+          .
+        </p>
+      </Band>
+
+      <Band alt>
+        <Heading title="No ar em três passos" />
+        <div className="grid w-full gap-6 md:grid-cols-3">
+          <TextCard title="1. Escolha o modelo">O site já nasce com ele. Depois você põe o seu logo e muda as cores, se quiser.</TextCard>
+          <TextCard title="2. Cadastre os produtos">Coloque preço, detalhes e fotos. Para publicar, basta um produto com foto.</TextCard>
+          <TextCard title="3. Publique">
+            O site entra no ar em minutos. Se você tem domínio próprio, pode usar o seu.
+          </TextCard>
+        </div>
+      </Band>
+
+      <Band id="precos">
+        <Heading
+          title="O preço depende de quantos produtos você tem"
+          lead="Todos os tamanhos incluem até 20 mil visitas por mês. Se passar, o site continua no ar e nada é cobrado sozinho."
+        />
+        {choice.model ? (
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl border border-accent bg-bg-secondary p-4" role="status">
+            <img src={`/exemplos/telas/${choice.model.slug}.webp`} alt="" width={910} height={560} className="aspect-[13/8] w-32 rounded-lg object-cover" />
+            <p className="text-center text-text-primary">
+              Modelo escolhido: <strong>{choice.model.estilo}</strong>, para {choice.business.nome.toLowerCase()}
+            </p>
+            <a href="#exemplos" className="inline-flex min-h-11 items-center px-2 font-semibold text-data underline">
+              Trocar
+            </a>
+          </div>
+        ) : null}
+        <Prices state={offer} choice={choice} />
       </Band>
 
       <Band alt>
