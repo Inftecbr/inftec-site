@@ -13,6 +13,7 @@ export const portalKeys = {
     detail: (tenantId: string) => [...portalKeys.tenants.all(), 'detail', tenantId] as const,
     history: (tenantId: string) => [...portalKeys.tenants.all(), 'history', tenantId] as const,
     optionalModules: (tenantId: string) => [...portalKeys.tenants.all(), 'optional-modules', tenantId] as const,
+    sitePlan: (tenantId: string) => [...portalKeys.tenants.all(), 'site-plan', tenantId] as const,
     courtesy: (tenantId: string) => [...portalKeys.tenants.all(), 'courtesy', tenantId] as const,
   },
   invoices: {
@@ -27,6 +28,7 @@ export const portalKeys = {
     offers: () => [...portalKeys.catalog.all(), 'offers'] as const,
     offer: (offerId: string) => [...portalKeys.catalog.all(), 'offer', offerId] as const,
   },
+  messagePrices: () => [...portalKeys.all, 'message-prices'] as const,
   profit: {
     all: () => [...portalKeys.all, 'profit'] as const,
     costs: () => [...portalKeys.profit.all(), 'costs'] as const,

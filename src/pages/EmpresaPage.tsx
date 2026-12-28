@@ -1,7 +1,7 @@
 import PageMeta from '../components/PageMeta'
 import Container, { Section, SectionHeader } from '../components/ui/Container'
 import Button from '../components/ui/Button'
-import { COMPANY, PRODUCT, PORTAL_LABELS, URLS } from '../lib/constants'
+import { COMPANY, PRODUCT, PORTAL_LABELS, URLS, VITRINE } from '../lib/constants'
 
 export default function EmpresaPage() {
   return (
@@ -95,9 +95,9 @@ export default function EmpresaPage() {
             <div>
               <h2 className="text-lg font-semibold text-text-primary mb-3">Produtos no ecossistema</h2>
               <p>
-                {PRODUCT.name} é o primeiro produto SaaS do portfólio, com {PORTAL_LABELS.salefastSite} e{' '}
-                {PORTAL_LABELS.salefastApp}. Novos produtos seguirão a mesma lógica: marca INFTEC no institucional,
-                identidade e jornada comercial no site de cada linha.
+                Hoje são dois: a {VITRINE.name}, o site da empresa com os produtos dela, apresentada e vendida aqui; e o{' '}
+                {PRODUCT.name}, o atendimento com IA, com {PORTAL_LABELS.salefastSite} e {PORTAL_LABELS.salefastApp}. Cada um
+                funciona sozinho e os dois se completam.
               </p>
             </div>
 

@@ -23,8 +23,8 @@ export default function SolucoesPage() {
   return (
     <>
       <PageMeta
-        title="Soluções Salefast — Imobiliárias e operações comerciais | INFTEC"
-        description="Salefast para imobiliárias, times comerciais e atendimento: priorização por comportamento, contexto omnichannel e operação viva."
+        title="Soluções SaleFast — Imobiliárias e operações comerciais | INFTEC"
+        description="SaleFast para imobiliárias, times comerciais e atendimento: priorização por comportamento, contexto omnichannel e operação viva."
         path="/solucoes"
       />
       <Section className="pt-12 md:pt-16">
@@ -32,7 +32,7 @@ export default function SolucoesPage() {
           <SectionHeader
             eyebrow="Soluções"
             title="Vertical e operação importam — a plataforma adapta o domínio."
-            lead="Verticais do produto Salefast (INFTEC). Detalhes comerciais e demonstração no site do produto."
+            lead="Verticais do produto SaleFast (INFTEC). Detalhes comerciais e demonstração no site do produto."
           />
           <div className="space-y-4">
             {verticals.map((v) => (

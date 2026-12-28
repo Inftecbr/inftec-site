@@ -106,7 +106,7 @@ export default function PortalTenantsPage() {
                   return <PortalStatusBadge label={s.label} tone={s.tone} />
                 },
               },
-              { id: 'plan', header: 'Oferta', render: (t) => t.currentPlanName || '—' },
+              { id: 'plan', header: 'Plano', render: (t) => t.currentPlanName || '—' },
               {
                 id: 'subscription',
                 header: 'Assinatura',

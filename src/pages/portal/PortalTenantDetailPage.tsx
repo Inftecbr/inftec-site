@@ -6,8 +6,11 @@ import { PortalModalShell } from '../../components/portal/feedback/PortalConfirm
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
 import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../components/portal/forms/PortalFormFields'
 import PortalPageToolbar, { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
+import WhatsAppNumbersChoice from '../../components/portal/tenants/WhatsAppNumbersChoice'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
+import type { WhatsAppNumbersOverPlan } from '../../portal/api/schema'
+import { decisionFrom, numbersOverPlan, type NumberAnswers } from '../../portal/whatsAppNumbers'
 import {
   actionLabel,
   courtesyState,
@@ -16,6 +19,7 @@ import {
   dateTime,
   money,
   optionalModuleState,
+  sitePlanState,
   subscriptionStatus,
   tenantStatus,
 } from '../../portal/format'
@@ -27,13 +31,14 @@ import {
   useTenantHistory,
   useTenantMutations,
   useTenantOptionalModules,
+  useTenantSitePlan,
 } from '../../portal/query/hooks'
 
 type TabId = 'overview' | 'offer' | 'courtesy' | 'invoices' | 'history'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Visão geral' },
-  { id: 'offer', label: 'Oferta' },
+  { id: 'offer', label: 'Plano' },
   { id: 'courtesy', label: 'Cortesia' },
   { id: 'invoices', label: 'Faturas' },
   { id: 'history', label: 'Histórico' },
@@ -59,6 +64,7 @@ export default function PortalTenantDetailPage() {
   const history = useTenantHistory(tenantId)
   const courtesy = useTenantCourtesy(tenantId)
   const optional = useTenantOptionalModules(tenantId)
+  const site = useTenantSitePlan(tenantId)
   const invoices = useInvoices({ tenantId, page: 1, pageSize: 50 })
   const offers = useOffers()
   const actions = useTenantMutations(tenantId)
@@ -67,6 +73,9 @@ export default function PortalTenantDetailPage() {
   const [reason, setReason] = useState('')
   const [offerOpen, setOfferOpen] = useState(false)
   const [offerId, setOfferId] = useState('')
+  /** O cliente usa mais números de WhatsApp do que o plano escolhido inclui. */
+  const [numbersOver, setNumbersOver] = useState<WhatsAppNumbersOverPlan | null>(null)
+  const [numberAnswers, setNumberAnswers] = useState<NumberAnswers>({})
   const [generateOpen, setGenerateOpen] = useState(false)
   const [courtesyOpen, setCourtesyOpen] = useState(false)
   const [courtesyOfferId, setCourtesyOfferId] = useState('')
@@ -86,7 +95,7 @@ export default function PortalTenantDetailPage() {
   const isSuspended = (overview?.status ?? '').toLowerCase() === 'suspended'
   const sellable = (offers.data ?? []).filter((o) => o.sellable)
   const hasPaidPlan = (overview?.activeSubscription?.status ?? '').toLowerCase() === 'active'
-  const offerName = (id: string) => (offers.data ?? []).find((o) => o.id === id)?.name || 'Oferta'
+  const offerName = (id: string) => (offers.data ?? []).find((o) => o.id === id)?.name || 'Plano'
 
   async function confirmLifecycle() {
     if (!lifecycle) return
@@ -109,24 +118,42 @@ export default function PortalTenantDetailPage() {
     }
   }
 
+  function chooseOffer(id: string) {
+    setOfferId(id)
+    setNumbersOver(null)
+    setNumberAnswers({})
+  }
+
   async function confirmOffer() {
     if (!offerId) {
-      toast.error('Escolha uma oferta à venda.')
+      toast.error('Escolha um plano à venda.')
+      return
+    }
+    const decision = numbersOver ? decisionFrom(numbersOver, numberAnswers) : null
+    if (decision && 'error' in decision) {
+      toast.error(decision.error)
       return
     }
     try {
-      await actions.activateOffer.mutateAsync(offerId)
-      toast.success('Oferta ativada para o cliente.')
+      await actions.activateOffer.mutateAsync({ planId: offerId, ...decision })
+      toast.success('Plano ativado para o cliente.')
       setOfferOpen(false)
     } catch (e) {
-      toast.error(errorMessage(e))
+      const over = numbersOverPlan(e)
+      if (!over) {
+        toast.error(errorMessage(e))
+        return
+      }
+      // Os números podem ter mudado desde a última resposta: a escolha recomeça com a lista atual.
+      setNumbersOver(over)
+      setNumberAnswers({})
     }
   }
 
   async function confirmCourtesy() {
     const text = courtesyReason.trim()
     if (!courtesyOfferId) {
-      toast.error('Escolha a oferta da cortesia.')
+      toast.error('Escolha o plano da cortesia.')
       return
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(courtesyEnd) || courtesyEnd <= dateInDays(0)) {
@@ -145,7 +172,7 @@ export default function PortalTenantDetailPage() {
       // Termina no fim do dia escolhido, no fuso de quem concedeu.
       const endsAtUtc = new Date(`${courtesyEnd}T23:59:59`).toISOString()
       await actions.grantCourtesy.mutateAsync({ offerId: courtesyOfferId, endsAtUtc, reason: text })
-      toast.success('Cortesia concedida. Os módulos da oferta já estão liberados.')
+      toast.success('Cortesia concedida. Os módulos do plano já estão liberados.')
       setCourtesyOpen(false)
     } catch (e) {
       toast.error(errorMessage(e))
@@ -254,7 +281,7 @@ export default function PortalTenantDetailPage() {
               </PortalDataCard>
               <PortalDataCard title="Situação comercial">
                 <dl className="p-4 space-y-3 text-sm">
-                  <Row label="Oferta atual" value={overview.currentPlanName || 'Sem oferta'} />
+                  <Row label="Plano atual" value={overview.currentPlanName || 'Sem plano'} />
                   <Row
                     label="Assinatura"
                     value={
@@ -277,11 +304,11 @@ export default function PortalTenantDetailPage() {
           ) : null}
 
           {tab === 'offer' ? (
-            <PortalDataCard title="Oferta contratada">
+            <PortalDataCard title="Plano contratado">
               <div className="p-4 space-y-4">
                 <p className="text-sm text-text-secondary">
-                  Oferta atual:{' '}
-                  <span className="font-medium text-text-primary">{overview.currentPlanName || 'Sem oferta'}</span>
+                  Plano atual:{' '}
+                  <span className="font-medium text-text-primary">{overview.currentPlanName || 'Sem plano'}</span>
                 </p>
                 {optional.data?.modules?.length ? (
                   <dl className="space-y-3 text-sm">
@@ -298,22 +325,27 @@ export default function PortalTenantDetailPage() {
                     ))}
                   </dl>
                 ) : null}
+                {site.data?.offered ? (
+                  <dl className="space-y-3 text-sm">
+                    <Row label="Vitrine" value={sitePlanState(site.data)} />
+                  </dl>
+                ) : null}
                 <p className="text-xs text-text-muted">
-                  Trocar a oferta cria a assinatura na versão publicada e libera os módulos dela. Só ofertas à venda
+                  Trocar o plano cria a assinatura na versão publicada e libera os módulos dele. Só planos à venda
                   aparecem na lista.
                 </p>
                 <PortalActionButton
                   variant="primary"
                   disabled={isSuspended}
                   onClick={() => {
-                    setOfferId('')
+                    chooseOffer('')
                     setOfferOpen(true)
                   }}
                 >
-                  Trocar oferta
+                  Trocar plano
                 </PortalActionButton>
                 {isSuspended ? (
-                  <p className="text-xs text-warning">Reative o cliente antes de trocar a oferta.</p>
+                  <p className="text-xs text-warning">Reative o cliente antes de trocar o plano.</p>
                 ) : null}
               </div>
             </PortalDataCard>
@@ -324,8 +356,8 @@ export default function PortalTenantDetailPage() {
               <PortalDataCard title="Cortesia">
                 <div className="p-4 space-y-4">
                   <p className="text-xs text-text-muted">
-                    Libera uma oferta publicada sem cobrança até a data de fim. Na data, os módulos são desligados
-                    sozinhos. Trocar a oferta do cliente durante a cortesia encerra a cortesia e mantém a oferta nova.
+                    Libera um plano publicado sem cobrança até a data de fim. Na data, os módulos são desligados
+                    sozinhos. Trocar o plano do cliente durante a cortesia encerra a cortesia e mantém o plano novo.
                   </p>
                   {courtesy.isLoading ? (
                     <PortalLoadingState label="Carregando cortesia…" />
@@ -334,7 +366,7 @@ export default function PortalTenantDetailPage() {
                   ) : courtesy.data?.open ? (
                     <>
                       <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                        <Row label="Oferta" value={offerName(courtesy.data.open.offerId)} />
+                        <Row label="Plano" value={offerName(courtesy.data.open.offerId)} />
                         <Row
                           label="Período"
                           value={`${date(courtesy.data.open.startsAtUtc)} até ${date(courtesy.data.open.endsAtUtc)}`}
@@ -385,7 +417,7 @@ export default function PortalTenantDetailPage() {
                   emptyTitle="Nenhuma cortesia encerrada"
                   emptyMessage="Cortesias que venceram ou foram encerradas aparecem aqui."
                   columns={[
-                    { id: 'offer', header: 'Oferta', render: (g) => offerName(g.offerId) },
+                    { id: 'offer', header: 'Plano', render: (g) => offerName(g.offerId) },
                     { id: 'period', header: 'Período', render: (g) => `${date(g.startsAtUtc)} até ${date(g.endsAtUtc)}` },
                     {
                       id: 'state',
@@ -447,7 +479,7 @@ export default function PortalTenantDetailPage() {
                   rows={history.data ?? []}
                   rowKey={(a) => a.id}
                   emptyTitle="Nenhuma ação registrada"
-                  emptyMessage="Suspensões, reativações e trocas de oferta aparecem aqui, com quem fez e o motivo."
+                  emptyMessage="Suspensões, reativações e trocas de plano aparecem aqui, com quem fez e o motivo."
                   columns={[
                     { id: 'when', header: 'Quando', render: (a) => dateTime(a.occurredAtUtc) },
                     { id: 'what', header: 'O quê', render: (a) => actionLabel(a.action) },
@@ -486,7 +518,7 @@ export default function PortalTenantDetailPage() {
 
       <PortalModalShell
         open={offerOpen}
-        title="Trocar oferta"
+        title="Trocar plano"
         onClose={() => setOfferOpen(false)}
         footer={
           <>
@@ -496,24 +528,24 @@ export default function PortalTenantDetailPage() {
               onClick={() => void confirmOffer()}
               disabled={actions.activateOffer.isPending}
             >
-              {actions.activateOffer.isPending ? 'Aguarde…' : 'Ativar oferta'}
+              {actions.activateOffer.isPending ? 'Aguarde…' : 'Ativar plano'}
             </PortalActionButton>
           </>
         }
       >
         {sellable.length === 0 && !offers.isLoading ? (
           <p className="text-sm text-text-secondary">
-            Nenhuma oferta à venda. Publique uma oferta em{' '}
-            <Link to="/app/offers" className="text-data underline">
-              Ofertas
+            Nenhum plano à venda. Publique um plano em{' '}
+            <Link to="/app/plans" className="text-data underline">
+              Planos
             </Link>
             .
           </p>
         ) : (
-          <PortalField label="Oferta">
+          <PortalField label="Plano">
             <PortalSelect
               value={offerId}
-              onChange={(e) => setOfferId(e.target.value)}
+              onChange={(e) => chooseOffer(e.target.value)}
               options={[
                 { value: '', label: offers.isLoading ? 'Carregando…' : 'Selecione…' },
                 ...sellable.map((o) => ({
@@ -524,12 +556,20 @@ export default function PortalTenantDetailPage() {
             />
           </PortalField>
         )}
+        {numbersOver ? (
+          <WhatsAppNumbersChoice
+            over={numbersOver}
+            answers={numberAnswers}
+            planPrice={sellable.find((o) => o.id === offerId)?.publishedVersion?.priceAmount}
+            onChange={setNumberAnswers}
+          />
+        ) : null}
       </PortalModalShell>
 
       <PortalModalShell
         open={courtesyOpen}
         title="Conceder cortesia"
-        description="O cliente recebe os módulos e as cotas da oferta, sem cobrança, até a data de fim."
+        description="O cliente recebe os módulos e as cotas do plano, sem cobrança, até a data de fim."
         onClose={() => setCourtesyOpen(false)}
         footer={
           <>
@@ -545,7 +585,7 @@ export default function PortalTenantDetailPage() {
         }
       >
         <div className="space-y-4">
-          <PortalField label="Oferta">
+          <PortalField label="Plano">
             <PortalSelect
               value={courtesyOfferId}
               onChange={(e) => setCourtesyOfferId(e.target.value)}
@@ -573,7 +613,7 @@ export default function PortalTenantDetailPage() {
       <PortalModalShell
         open={revokeOpen}
         title="Encerrar cortesia"
-        description="Os módulos da oferta são desligados agora."
+        description="Os módulos do plano são desligados agora."
         onClose={() => setRevokeOpen(false)}
         footer={
           <>

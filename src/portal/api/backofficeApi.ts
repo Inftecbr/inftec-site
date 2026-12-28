@@ -1,9 +1,11 @@
 import type { ApiClient } from '../../lib/api/apiClient'
 import type {
   ActivatePlanResult,
+  AssignPlanRequest,
   CourtesyGrant,
   CourtesyStatus,
   TenantOptionalModules,
+  TenantSitePlan,
   BackofficeHealth,
   BackofficeMe,
   BackofficeOverview,
@@ -21,6 +23,7 @@ import type {
   ProfitabilityRequest,
   ProfitGoal,
   QuotaType,
+  SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   TeamMember,
   TenantAction,
@@ -29,6 +32,7 @@ import type {
   TenantPage,
   TenantStatusFilter,
   UpdateOfferPresentationRequest,
+  WhatsAppMessagePrices,
 } from './schema'
 
 /** Rotas do back-office no core. O cliente sempre vem da URL; nada age na organização do operador. */
@@ -72,10 +76,11 @@ export const backofficeApi = {
   tenant: (c: ApiClient, tenantId: string) => data(c.get<TenantDetail>(`/tenants/${enc(tenantId)}`)),
   tenantHistory: (c: ApiClient, tenantId: string) =>
     data(c.get<TenantAction[]>(`/tenants/${enc(tenantId)}/history${query({ take: 50 })}`)),
-  activateOffer: (c: ApiClient, tenantId: string, offerId: string) =>
-    data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, { planId: offerId })),
+  activateOffer: (c: ApiClient, tenantId: string, request: Partial<AssignPlanRequest>) =>
+    data(c.post<ActivatePlanResult>(`/tenants/${enc(tenantId)}/plan`, request)),
   optionalModules: (c: ApiClient, tenantId: string) =>
     data(c.get<TenantOptionalModules>(`/tenants/${enc(tenantId)}/optional-modules`)),
+  sitePlan: (c: ApiClient, tenantId: string) => data(c.get<TenantSitePlan>(`/tenants/${enc(tenantId)}/site-plan`)),
   courtesy: (c: ApiClient, tenantId: string) => data(c.get<CourtesyStatus>(`/tenants/${enc(tenantId)}/courtesy`)),
   grantCourtesy: (c: ApiClient, tenantId: string, offerId: string, endsAtUtc: string, reason: string) =>
     data(c.post<CourtesyGrant>(`/tenants/${enc(tenantId)}/courtesy`, { offerId, endsAtUtc, reason })),
@@ -114,6 +119,14 @@ export const backofficeApi = {
   publishOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/publish`)),
   newOfferVersion: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/versions`)),
   retireOffer: (c: ApiClient, offerId: string) => data(c.post<Offer>(`/catalog/offers/${enc(offerId)}/retire`)),
+
+  // Preço da Meta por mensagem do WhatsApp
+  messagePrices: (c: ApiClient) => data(c.get<WhatsAppMessagePrices>('/whatsapp-message-prices')),
+  saveMessagePrice: (c: ApiClient, body: SaveWhatsAppMessagePriceRequest) =>
+    data(c.put<WhatsAppMessagePrices>('/whatsapp-message-prices', body)),
+  confirmMessagePrice: (c: ApiClient) => data(c.post<WhatsAppMessagePrices>('/whatsapp-message-prices/confirm')),
+  deleteMessagePrice: (c: ApiClient, validFrom: string) =>
+    data(c.delete<WhatsAppMessagePrices>(`/whatsapp-message-prices/${enc(validFrom)}`)),
 
   // Lucro das ofertas (interno da equipe)
   operatingCosts: (c: ApiClient) => data(c.get<OperatingCosts>('/catalog/operating-costs')),

@@ -9,13 +9,13 @@ export default function PrivacidadePage() {
   return (
     <>
       <PageMeta
-        title="Política de Privacidade | INFTEC — Salefast"
-        description="Política de Privacidade da INFTEC e do Salefast: LGPD, integrações Meta/WhatsApp, IA assistiva, multi-tenant, direitos do titular e exclusão de dados."
+        title="Política de Privacidade | INFTEC — SaleFast"
+        description="Política de Privacidade da INFTEC e do SaleFast: LGPD, integrações Meta/WhatsApp, IA assistiva, multi-tenant, direitos do titular e exclusão de dados."
         path="/privacidade"
       />
       <LegalLayout title="Política de Privacidade" updated="25 de maio de 2026">
         <p className="text-text-secondary leading-relaxed">
-          Documento aplicável ao site {COMPANY.siteUrl}, ao ecossistema INFTEC e à plataforma Salefast. Versão orientada
+          Documento aplicável ao site {COMPANY.siteUrl}, ao ecossistema INFTEC e à plataforma SaleFast. Versão orientada
           à operação real do produto, integrações comerciais e App Review futuro — sem promessas de certificação ou
           controles não implementados.
         </p>

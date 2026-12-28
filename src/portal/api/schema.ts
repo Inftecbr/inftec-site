@@ -23,12 +23,17 @@ export type CourtesyGrant = Schemas['CourtesyGrantDto']
 export type InvoicePage = Schemas['BackofficeInvoicePageDto']
 export type InvoiceRow = Schemas['BackofficeInvoiceDto']
 export type TenantOptionalModules = Schemas['ContractedOptionalModulesDto']
+export type TenantSitePlan = Schemas['ContractedSitePlanDto']
 export type InvoiceTotals = Schemas['InvoiceTotals']
 export type Invoice = Schemas['Invoice']
 
 export type Offer = Schemas['OfferDto']
 export type OfferVersion = Schemas['OfferVersionDto']
 export type OfferQuota = Schemas['OfferQuotaDto']
+export type SiteBand = Schemas['SiteBandDto']
+export type SeparatePrices = Schemas['SeparatePricesDto']
+export type AssignPlanRequest = Schemas['AssignTenantPlanRequestDto']
+export type WhatsAppNumbersOverPlan = Schemas['WhatsAppNumbersOverPlanDto']
 export type OfferTermsRequest = Schemas['OfferTermsRequest']
 export type CreateOfferRequest = Schemas['CreateOfferRequest']
 export type UpdateOfferPresentationRequest = Schemas['UpdateOfferPresentationRequest']
@@ -41,6 +46,17 @@ export type OperatingCostsRequest = Schemas['OperatingCostsRequest']
 export type ProfitGoal = Schemas['ProfitGoalDto']
 export type Profitability = Schemas['ProfitabilityDto']
 export type ProfitabilityRequest = Schemas['ProfitabilityRequest']
+
+/** Quanto a Meta cobra do cliente por mensagem do WhatsApp. As datas vêm sem hora: AAAA-MM-DD. */
+export type WhatsAppMessagePrice = { validFrom: string; amount: number; sourceUrl: string; checkedOn: string }
+export type WhatsAppMessagePrices = {
+  current: WhatsAppMessagePrice
+  /** Do mais antigo ao mais novo. */
+  all: WhatsAppMessagePrice[]
+  /** Ninguém conferiu a tabela da Meta neste mês. */
+  needsCheck: boolean
+}
+export type SaveWhatsAppMessagePriceRequest = Omit<WhatsAppMessagePrice, 'checkedOn'>
 
 export type InvoiceSituation = 'pending' | 'overdue' | 'paid' | 'cancelled'
 export type TenantStatusFilter = 'trial' | 'active' | 'suspended' | 'expired'

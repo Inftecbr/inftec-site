@@ -33,18 +33,24 @@ export const COMPANY = {
 } as const
 
 export const PRODUCT = {
-  name: 'Salefast',
-  tagline: 'Plataforma de inteligência operacional comercial.',
-  /** Texto institucional no site INFTEC — sem funcionalidades comerciais. */
-  institutionalSummary:
-    'Primeiro produto SaaS do ecossistema INFTEC. Site e aplicação próprios; jornada comercial no domínio do produto.',
+  name: 'SaleFast',
+  summary: 'Atendimento com IA no WhatsApp, Instagram e Messenger, com a sua equipe acompanhando cada venda.',
   siteUrl: DOMAINS.SALEFAST_SITE_URL,
   appUrl: DOMAINS.SALEFAST_APP_URL,
 } as const
 
+export const VITRINE = {
+  name: 'Vitrine',
+  summary: 'O site da sua empresa com os seus produtos: fotos, busca, filtros e contato pelo WhatsApp.',
+  path: '/vitrine',
+  questionsPath: '/vitrine/duvidas',
+  /** A mesma Vitrine, apresentada como módulo do SaleFast. */
+  withSaleFastUrl: `${DOMAINS.SALEFAST_SITE_URL}/vitrine`,
+} as const
+
 export const PORTAL_LABELS = {
   inftecPortal: 'Portal INFTEC',
-  salefastApp: 'Salefast App',
-  salefastSite: 'Site Salefast',
+  salefastApp: 'SaleFast App',
+  salefastSite: 'Site SaleFast',
   apiPlatform: 'API Platform',
 } as const

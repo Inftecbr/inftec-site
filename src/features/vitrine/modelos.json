@@ -1,0 +1,170 @@
+[
+  {
+    "segment": "real_estate",
+    "nome": "Imobiliária",
+    "modelos": [
+      {
+        "slug": "imobiliaria",
+        "modelo": "classic.esmeralda",
+        "estilo": "Galeria",
+        "empresa": "Vila Sol Imóveis"
+      },
+      {
+        "slug": "imobiliaria-2",
+        "modelo": "modern.meia-noite",
+        "estilo": "Showroom",
+        "empresa": "Mirante Alto Padrão"
+      },
+      {
+        "slug": "imobiliaria-3",
+        "modelo": "elegant.terracota",
+        "estilo": "Revista",
+        "empresa": "Ateliê do Lar"
+      }
+    ]
+  },
+  {
+    "segment": "automobile_sales",
+    "nome": "Loja de carros",
+    "modelos": [
+      {
+        "slug": "carros",
+        "modelo": "modern.laranja",
+        "estilo": "Showroom",
+        "empresa": "Rota 9 Seminovos"
+      },
+      {
+        "slug": "carros-2",
+        "modelo": "classic.cobalto",
+        "estilo": "Galeria",
+        "empresa": "Família Motors"
+      },
+      {
+        "slug": "carros-3",
+        "modelo": "elegant.rubi",
+        "estilo": "Revista",
+        "empresa": "Garagem 57"
+      }
+    ]
+  },
+  {
+    "segment": "motorcycle_sales",
+    "nome": "Loja de motos",
+    "modelos": [
+      {
+        "slug": "motos",
+        "modelo": "modern.pista",
+        "estilo": "Showroom",
+        "empresa": "Duas Rodas Garage"
+      },
+      {
+        "slug": "motos-2",
+        "modelo": "elegant.esmeralda",
+        "estilo": "Revista",
+        "empresa": "Oficina Bento"
+      },
+      {
+        "slug": "motos-3",
+        "modelo": "classic.ceu",
+        "estilo": "Galeria",
+        "empresa": "Pista Norte Motos"
+      }
+    ]
+  },
+  {
+    "segment": "dental_clinic",
+    "nome": "Dentista",
+    "modelos": [
+      {
+        "slug": "dentista",
+        "modelo": "elegant.petroleo",
+        "estilo": "Revista",
+        "empresa": "Clínica Prado"
+      },
+      {
+        "slug": "dentista-2",
+        "modelo": "classic.ceu",
+        "estilo": "Galeria",
+        "empresa": "Sorria Odonto"
+      },
+      {
+        "slug": "dentista-3",
+        "modelo": "modern.lavanda",
+        "estilo": "Showroom",
+        "empresa": "Estúdio Aurora Dental"
+      }
+    ]
+  },
+  {
+    "segment": "clinic",
+    "nome": "Clínica",
+    "modelos": [
+      {
+        "slug": "clinica",
+        "modelo": "elegant.terracota",
+        "estilo": "Revista",
+        "empresa": "Vitalis Saúde"
+      },
+      {
+        "slug": "clinica-2",
+        "modelo": "classic.petroleo",
+        "estilo": "Galeria",
+        "empresa": "Clínica Jardim"
+      },
+      {
+        "slug": "clinica-3",
+        "modelo": "modern.meia-noite",
+        "estilo": "Showroom",
+        "empresa": "Foco Diagnósticos"
+      }
+    ]
+  },
+  {
+    "segment": "physiotherapy_clinic",
+    "nome": "Fisioterapia",
+    "modelos": [
+      {
+        "slug": "fisioterapia",
+        "modelo": "elegant.esmeralda",
+        "estilo": "Revista",
+        "empresa": "Movimento Fisioterapia"
+      },
+      {
+        "slug": "fisioterapia-2",
+        "modelo": "classic.ceu",
+        "estilo": "Galeria",
+        "empresa": "Passo a Passo Reabilitação"
+      },
+      {
+        "slug": "fisioterapia-3",
+        "modelo": "modern.lavanda",
+        "estilo": "Showroom",
+        "empresa": "Estúdio Eixo"
+      }
+    ]
+  },
+  {
+    "segment": "saas",
+    "nome": "Software",
+    "modelos": [
+      {
+        "slug": "software",
+        "modelo": "classic.cobalto",
+        "estilo": "Galeria",
+        "empresa": "Balcão Sistemas"
+      },
+      {
+        "slug": "software-2",
+        "modelo": "modern.lima",
+        "estilo": "Showroom",
+        "empresa": "Comanda Certa"
+      },
+      {
+        "slug": "software-3",
+        "modelo": "elegant.lavanda",
+        "estilo": "Revista",
+        "empresa": "Agenda Leve"
+      }
+    ]
+  }
+]

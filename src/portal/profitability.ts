@@ -1,10 +1,14 @@
 import type { Profitability, ProfitabilityRequest, ProfitGoal } from './api/schema'
 import { number, parseAmount } from './format'
+import { siteBandsFrom, type SiteTerms } from './siteBands'
 
 const AI_RESPONSES_QUOTA = 'respostas_atendimento_ia_por_mes'
 const PRODUCTS_QUOTA = 'produtos'
 
 export type GoalDraft = Record<keyof ProfitGoal, string>
+
+/** Mesma meta inicial do core (ProfitGoal.Initial), usada antes de o plano existir. */
+export const INITIAL_PROFIT_GOAL: ProfitGoal = { profitPercent: 60, usagePercent: 70, customersPaid: 2, supportMinutes: 60 }
 
 export function goalDraftFrom(goal: ProfitGoal | null | undefined): GoalDraft {
   const text = (value: number | undefined) => (value === undefined ? '' : String(value).replace('.', ','))
@@ -33,13 +37,14 @@ export type OfferDraft = {
   optionalAmounts: string[]
   /** Uma entrada para cada cota que os módulos marcados exigem, mesmo sem valor. */
   quotas: Record<string, { limit: string; unlimited: boolean } | undefined>
+  site: SiteTerms
 }
 
 /** Os números para o cálculo, ou o motivo de ainda não dar para calcular. */
 export type ProfitabilityInput = { request: ProfitabilityRequest } | { missing: string }
 
 export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): ProfitabilityInput {
-  if (offer.onRequest) return { missing: 'Oferta sob consulta não tem preço para conferir.' }
+  if (offer.onRequest) return { missing: 'Plano sob consulta não tem preço para conferir.' }
   const price = parseAmount(offer.price)
   if (!price) return { missing: 'Informe o preço para ver se ele se paga.' }
 
@@ -53,6 +58,9 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
   if (limits.some((limit) => !Number.isInteger(parseAmount(limit))))
     return { missing: 'Informe as cotas de respostas da IA e de produtos, com números inteiros, para calcular.' }
 
+  const site = siteBandsFrom(offer.site)
+  if ('error' in site) return { missing: site.error }
+
   const goal = goalFrom(goalDraft)
   if (!goal) return { missing: 'Preencha a meta de lucro para calcular.' }
 
@@ -61,8 +69,11 @@ export function profitabilityInput(offer: OfferDraft, goalDraft: GoalDraft): Pro
       price,
       optionalAmount: offer.optionalAmounts.reduce((sum, amount) => sum + (parseAmount(amount) ?? 0), 0),
       aiResponses: parseAmount(ai?.limit ?? '') ?? 0,
-      activeProducts: parseAmount(products?.limit ?? '') ?? 0,
+      // Com a vitrine sozinha, a primeira faixa diz quantos produtos o preço do plano cobre.
+      activeProducts: offer.site.included ? (site.bands[0]?.activeProducts ?? 0) : (parseAmount(products?.limit ?? '') ?? 0),
       goal,
+      siteBands: site.bands,
+      siteIncluded: offer.site.included,
     },
   }
 }

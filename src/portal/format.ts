@@ -37,6 +37,16 @@ export function date(value: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d)
 }
 
+/** Data sem hora ("2026-10-01"): não passa por fuso, senão viraria o dia anterior no Brasil. */
+export function calendarDay(value: string): string {
+  return value.slice(0, 10).split('-').reverse().join('/')
+}
+
+/** Preço por mensagem, com as casas que a Meta usa: "R$ 0,035". */
+export function messagePrice(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 6 })
+}
+
 export function dateTime(value: string | null | undefined): string {
   if (!value) return '—'
   const d = new Date(value)
@@ -93,7 +103,7 @@ export function invoiceSituation(situation: string | null | undefined) {
 const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: 'Rascunho', tone: 'muted' },
   published: { label: 'À venda', tone: 'success' },
-  retired: { label: 'Aposentada', tone: 'muted' },
+  retired: { label: 'Aposentado', tone: 'muted' },
 }
 
 export function offerStatus(status: string | null | undefined) {
@@ -103,23 +113,24 @@ export function offerStatus(status: string | null | undefined) {
 const ACTIONS: Record<string, string> = {
   'tenant.suspended': 'Suspendeu o cliente',
   'tenant.reactivated': 'Reativou o cliente',
-  'tenant.plan_activated': 'Ativou uma oferta',
+  'tenant.plan_activated': 'Ativou um plano',
   'tenant.contracted': 'Cliente contratou pela plataforma',
   'tenant.cancellation_requested': 'Cliente cancelou o contrato',
   'tenant.cancellation_undone': 'Cliente desistiu do cancelamento',
   'tenant.card_changed': 'Cliente trocou o cartão',
+  'tenant.optional_items_removed': 'Cliente tirou opcionais da mensalidade recusada',
   'tenant.contract_ended': 'Contrato encerrado',
   'tenant.courtesy_granted': 'Concedeu cortesia',
   'tenant.courtesy_revoked': 'Encerrou a cortesia',
   'tenant.courtesy_expired': 'Cortesia venceu',
-  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de oferta',
+  'tenant.courtesy_superseded': 'Cortesia encerrada por troca de plano',
 }
 
 const COURTESY_STATE: Record<string, { label: string; tone: Tone }> = {
   open: { label: 'Em andamento', tone: 'data' },
   revoked: { label: 'Encerrada pela equipe', tone: 'muted' },
   expired: { label: 'Venceu', tone: 'muted' },
-  superseded: { label: 'Substituída por oferta', tone: 'muted' },
+  superseded: { label: 'Substituída por plano', tone: 'muted' },
 }
 
 export function courtesyState(state: string | null | undefined) {
@@ -150,8 +161,8 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
 }
 
-/** Preço terminado em 7 menos um múltiplo de 10 continua terminando em 7. */
-export function optionalAmountError(amount: string): string | undefined {
+/** Preço terminado em 7, mais ou menos múltiplos de 10, continua terminando em 7. */
+export function addonAmountError(amount: string): string | undefined {
   if (amount.trim() === '') return undefined
   const value = parseAmount(amount)
   if (value !== null && Number.isInteger(value) && value > 0 && value % 10 === 0) return undefined
@@ -161,4 +172,17 @@ export function optionalAmountError(amount: string): string | undefined {
 export function optionalModuleState(state: string | null | undefined, offFromUtc: string | null | undefined): string {
   if (state === 'turning_off') return `Ligado até a próxima cobrança. O cliente desligou a partir de ${date(offFromUtc)}`
   return state === 'off' ? `Desligado pelo cliente desde ${date(offFromUtc)}` : 'Ligado'
+}
+
+type ContractedBands = { bands: { activeProducts: number; amount: number }[] | null; current: number | null; next: number | null; nextMonthUtc: string | null }
+
+/** A vitrine do cliente em uma linha: a faixa em vigor e, se ele pediu, a do mês seguinte. */
+export function sitePlanState({ bands, current, next, nextMonthUtc }: ContractedBands): string {
+  const name = (index: number | null) => {
+    const band = index === null ? undefined : bands?.[index]
+    return band ? `até ${number(band.activeProducts)} produtos, ${money(band.amount)}/mês` : 'desligada'
+  }
+  const now = name(current)
+  const text = `${now.charAt(0).toUpperCase()}${now.slice(1)}`
+  return next === current ? text : `${text}. A partir de ${date(nextMonthUtc)}: ${name(next)}`
 }

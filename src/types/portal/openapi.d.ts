@@ -3926,6 +3926,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organization/site-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.SitePlan`
+         *     **Purpose:** Vitrine no plano contratado: consultar, ligar, desligar e mudar de faixa.
+         *     **Operational flow:** Ligar e subir vale na hora; descer e desligar vale na próxima cobrança.
+         *     **Current route:** `api/organization/site-plan`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractedSitePlanDto"];
+                    };
+                };
+            };
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Tenant administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.SitePlan`
+         *     **Purpose:** Vitrine no plano contratado: consultar, ligar, desligar e mudar de faixa.
+         *     **Operational flow:** Ligar e subir vale na hora; descer e desligar vale na próxima cobrança.
+         *     **Current route:** `api/organization/site-plan`
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChooseSiteBandRequest"];
+                    "text/json": components["schemas"]["ChooseSiteBandRequest"];
+                    "application/*+json": components["schemas"]["ChooseSiteBandRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractedSitePlanDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subscriptions/active": {
         parameters: {
             query?: never;
@@ -4583,6 +4663,17 @@ export interface paths {
                         "text/json": components["schemas"]["ActivateCommercialPlanResult"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                        "application/json": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                        "text/json": components["schemas"]["WhatsAppNumbersOverPlanDto"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -4683,6 +4774,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tenants/{tenantId}/site-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description **Product surface:** `BFF.Admin / Tenants`
+         *     **BFF:** `BFF.Admin`
+         *     **Primary consumer:** `Platform administrators`
+         *     **Frontend allowed:** `True`
+         *     **Boundary:** `Plans.SitePlan`
+         *     **Purpose:** Vitrine contratada pelo cliente e a faixa em vigor.
+         *     **Operational flow:** Consulta do back-office; nada é alterado.
+         *     **Current route:** `tenants/{tenantId:guid}/site-plan`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ContractedSitePlanDto"];
+                        "application/json": components["schemas"]["ContractedSitePlanDto"];
+                        "text/json": components["schemas"]["ContractedSitePlanDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4704,6 +4844,9 @@ export interface components {
         AssignTenantPlanRequestDto: {
             /** Format: uuid */
             planId: string;
+            disconnectWhatsAppNumbers: string[] | null;
+            /** Format: int32 */
+            extraWhatsAppNumbersAccepted: number;
         };
         BackofficeAction: {
             /** Format: uuid */
@@ -4791,6 +4934,16 @@ export interface components {
             /** Format: uuid */
             identityId: string | null;
         };
+        /** @description Um site acima das visitas incluídas por dois meses seguidos: a equipe conversa com o cliente; nada é cobrado nem bloqueado. */
+        BackofficeBusySiteDto: {
+            /** Format: uuid */
+            tenantId: string;
+            name: string | null;
+            /** Format: int32 */
+            visits: number;
+            /** Format: int32 */
+            previousVisits: number;
+        };
         BackofficeOverviewDto: {
             /** Format: date-time */
             generatedAtUtc: string;
@@ -4799,6 +4952,7 @@ export interface components {
             catalog: components["schemas"]["BackofficeCatalogSummaryDto"];
             /** Format: int32 */
             teamMembers: number;
+            busySites: components["schemas"]["BackofficeBusySiteDto"][];
         };
         BackofficeTeamMember: {
             /** Format: uuid */
@@ -4833,6 +4987,10 @@ export interface components {
         ChoosePlanRequest: {
             offerCode: string | null;
             offModules: string[] | null;
+        };
+        ChooseSiteBandRequest: {
+            /** Format: int32 */
+            band: number | null;
         };
         CommercialSegmentAdminDto: {
             id: string | null;
@@ -4870,6 +5028,26 @@ export interface components {
             /** Format: date-time */
             nextMonthUtc: string | null;
             modules: components["schemas"]["ContractedOptionalModuleDto"][] | null;
+        };
+        ContractedSiteBandDto: {
+            /** Format: int32 */
+            activeProducts: number;
+            /** Format: int32 */
+            monthlyAiSearches: number;
+            /** Format: double */
+            amount: number;
+        };
+        ContractedSitePlanDto: {
+            offered: boolean;
+            includedInOffer: boolean;
+            bands: components["schemas"]["ContractedSiteBandDto"][] | null;
+            /** Format: int32 */
+            current: number | null;
+            /** Format: int32 */
+            next: number | null;
+            /** Format: date-time */
+            nextMonthUtc: string | null;
+            isInTrial: boolean;
         };
         ContractingStateDto: {
             enabled: boolean;
@@ -5103,6 +5281,10 @@ export interface components {
             modules: string[] | null;
             quotas: components["schemas"]["OfferQuotaRequest"][] | null;
             optionalModules: components["schemas"]["OptionalModuleRequest"][] | null;
+            siteBands: components["schemas"]["SiteBandDto"][] | null;
+            /** Format: double */
+            extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
         };
         OfferVersionDto: {
             /** Format: uuid */
@@ -5122,6 +5304,10 @@ export interface components {
             /** Format: double */
             basePriceAmount: number | null;
             quotas: components["schemas"]["OfferQuotaDto"][] | null;
+            siteBands: components["schemas"]["SiteBandDto"][] | null;
+            /** Format: double */
+            extraWhatsAppNumberAmount: number | null;
+            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
             missingQuotaKeys: string[] | null;
             /** Format: date-time */
             createdAtUtc: string;
@@ -5159,6 +5345,16 @@ export interface components {
             companyFixedPerMonth: number;
             /** Format: double */
             serversPerMonth: number;
+            /** Format: double */
+            siteCostPerThousandVisits: number | null;
+            /** Format: double */
+            siteVisitsPerMonth: number | null;
+            /** Format: double */
+            aiPerThousandSiteSearches: number | null;
+            /** Format: double */
+            siteInfrastructurePerCustomer: number | null;
+            /** Format: double */
+            siteSupportMinutes: number | null;
         };
         OptionalModuleDto: {
             moduleKey: string | null;
@@ -5365,6 +5561,7 @@ export interface components {
             /** Format: double */
             photoGigabytes: number;
             costs: components["schemas"]["CostLineDto"][] | null;
+            siteBands: components["schemas"]["SiteBandProfitDto"][] | null;
         };
         ProfitabilityRequest: {
             /** Format: double */
@@ -5376,6 +5573,8 @@ export interface components {
             /** Format: int32 */
             activeProducts: number;
             goal: components["schemas"]["ProfitGoalDto"];
+            siteBands: components["schemas"]["SiteBandDto"][] | null;
+            siteIncluded: boolean;
         };
         QuotaTypeDto: {
             key: string | null;
@@ -5419,6 +5618,14 @@ export interface components {
         SetOrganizationProfilePermissionsCommand: {
             permissionCodes: string[] | null;
         };
+        SeparatePricesDto: {
+            modules: {
+                [key: string]: number;
+            } | null;
+            siteBands: number[] | null;
+            /** Format: double */
+            extraWhatsAppNumber: number | null;
+        };
         ShowcaseItemDto: {
             label: string | null;
             availability: string | null;
@@ -5430,6 +5637,27 @@ export interface components {
             availability: string | null;
             /** Format: int32 */
             order: number;
+        };
+        SiteBandDto: {
+            /** Format: int32 */
+            activeProducts: number;
+            /** Format: int32 */
+            monthlyAiSearches: number;
+            /** Format: double */
+            amount: number;
+        };
+        SiteBandProfitDto: {
+            /** Format: int32 */
+            activeProducts: number;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            cost: number;
+            /** Format: double */
+            profit: number;
+            /** Format: double */
+            profitPercent: number;
+            verdict: string | null;
         };
         StartContractingRequest: {
             offerCode: string | null;
@@ -5556,6 +5784,20 @@ export interface components {
             adAccountId: string | null;
             whatsAppPhoneNumberId: string | null;
             whatsAppNumber: string | null;
+        };
+        WhatsAppNumberInUseDto: {
+            phoneNumberId: string | null;
+            displayNumber: string | null;
+            verifiedName: string | null;
+        };
+        WhatsAppNumbersOverPlanDto: {
+            error: string | null;
+            message: string | null;
+            /** Format: int32 */
+            included: number;
+            /** Format: double */
+            extraAmount: number | null;
+            numbers: components["schemas"]["WhatsAppNumberInUseDto"][] | null;
         };
     };
     responses: never;

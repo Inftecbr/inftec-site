@@ -46,6 +46,8 @@ export const runtimeEnv = {
   auth0Audience: readEnv('VITE_AUTH0_AUDIENCE'),
   auth0CallbackPath: readEnv('VITE_AUTH0_CALLBACK_PATH') || '/app',
   apiBaseUrl: readEnv('VITE_API_BASE_URL').replace(/\/$/, ''),
+  /** Endereço do cadastro e da entrada de quem contrata só a Vitrine. Vazio enquanto não estiver no ar. */
+  vitrineAccountUrl: readEnv('VITE_VITRINE_ACCOUNT_URL').replace(/\/$/, ''),
   portalSwaggerUrl: readEnv('VITE_INFTEC_PORTAL_SWAGGER_URL'),
   mode: viteEnv.MODE,
   dev: viteEnv.DEV,
