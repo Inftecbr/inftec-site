@@ -36,7 +36,7 @@
     bar.classList.add('exemplo-escolhendo')
   } else {
     const escolha = new URLSearchParams({ negocio: negocio.segment, modelo: modelo.modelo })
-    bar.querySelector('.exemplo-voltar').href = origin ? `${origin}/vitrine#exemplos` : `/vitrine?${new URLSearchParams({ negocio: negocio.segment })}#exemplos`
+    bar.querySelector('.exemplo-voltar').href = `${origin}/vitrine?${new URLSearchParams({ negocio: negocio.segment })}#exemplos`
     bar.querySelector('.exemplo-quero').href = origin ? `${origin}/#contato` : `/vitrine?${escolha}#precos`
   }
   document.body.append(bar)
