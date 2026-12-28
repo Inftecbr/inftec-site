@@ -3,6 +3,7 @@ import { PortalErrorState, PortalModuleCard, PortalPageHeader } from '../../comp
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import { PORTAL_MODULES } from '../../config/portalNavigation'
+import type { BackofficeOverview } from '../../portal/api/schema'
 import { useBackofficeHealth, useBackofficeOverview, useMessagePrices } from '../../portal/query/hooks'
 import { errorMessage } from '../../lib/api/apiError'
 import { calendarDay, dateTime, healthStatus, messagePrice, money } from '../../portal/format'
@@ -17,11 +18,16 @@ type JourneyRow = {
   actionTo: string
 }
 
+const describeBusySite = ({ name, visits, previousVisits }: BackofficeOverview['busySites'][number]) =>
+  `${name ?? 'Cliente sem nome'}: ${previousVisits.toLocaleString('pt-BR')} e depois ${visits.toLocaleString('pt-BR')} visitas`
+
 export default function PortalDashboardPage() {
   const overview = useBackofficeOverview()
   const health = useBackofficeHealth()
   const messagePrices = useMessagePrices().data
   const o = overview.data
+  // Um inftec-core anterior à contagem de visitas não manda a lista.
+  const busySites = o?.busySites ?? []
   const healthLabel = health.isLoading ? 'Verificando…' : healthStatus(health.data?.status).label
   const healthOk = health.data?.status === 'ok'
 
@@ -62,6 +68,17 @@ export default function PortalDashboardPage() {
           ok: o.catalog.pendingNewVersion === 0,
           actionLabel: 'Ver planos',
           actionTo: '/app/plans',
+        },
+        {
+          id: 'busy-sites',
+          label: 'Vitrines com visitas demais',
+          value: String(busySites.length),
+          hint: busySites.length
+            ? `Falar com o cliente. ${busySites.map(describeBusySite).join('; ')}`
+            : 'Mais de 20 mil visitas por mês em dois meses seguidos',
+          ok: busySites.length === 0,
+          actionLabel: busySites.length === 1 ? 'Ver cliente' : 'Ver clientes',
+          actionTo: busySites.length === 1 ? `/app/tenants/${busySites[0].tenantId}` : '/app/tenants',
         },
         {
           id: 'team',
