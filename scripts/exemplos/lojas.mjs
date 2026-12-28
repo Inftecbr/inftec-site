@@ -1,5 +1,6 @@
 /**
- * As seis lojas de exemplo da Vitrine. Empresas, pessoas, marcas de veículos, telefones e registros são inventados.
+ * As lojas de exemplo da Vitrine: três modelos para cada tipo de negócio, cada um com um estilo do sistema. Empresas, pessoas,
+ * marcas de veículos, telefones e registros são inventados. `modelo` é o estilo e a paleta, como o cliente escolhe ao contratar.
  * `campos` usa os mesmos campos do cadastro de produtos do SaleFast: é deles que saem os filtros e os dados de cada página.
  */
 const produto = (code, name, category, priceAmount, fotos, campos, highlight = null, priceNote = null) => ({
@@ -17,17 +18,27 @@ const CARRO = {
 const MOTO = { model: 'Marca, modelo e cilindrada', year_mileage: 'Ano e quilometragem', brakes: 'Partida e freios', trade_in: 'Aceita troca' }
 const DENTISTA = { purpose: 'Para que serve', duration: 'Duração da consulta', professional: 'Dentista responsável e registro', insurance: 'Convênios' }
 const CLINICA = { specialty: 'Especialidade', professional: 'Médico responsável e registro', duration: 'Duração', insurance: 'Convênios' }
+const FISIO = {
+  specialty: 'Área de atendimento', purpose: 'Para que serve', professional: 'Fisioterapeuta responsável e registro', duration: 'Duração da sessão',
+  home_visit: 'Atende em casa', insurance: 'Convênios',
+}
 const SOFTWARE = { audience: 'Para quem é', features: 'Recursos incluídos', trial: 'Teste grátis', setup_time: 'Prazo de implantação' }
 
 const [HELENA, CAIO] = ['Dra. Helena Prado, CRO-SP 00000', 'Dr. Caio Mendes, CRO-SP 00001']
 const [RENATO, LIVIA, OTAVIO] = ['Dr. Renato Lima, CRM-SP 000000', 'Dra. Lívia Rocha, CRM-SP 000001', 'Dr. Otávio Reis, CRM-SP 000002']
+const [MARINA, TIAGO] = ['Dra. Marina Castro, CRO-RJ 00000', 'Dr. Tiago Luz, CRO-RJ 00001']
+const [BRUNA, PAULO] = ['Dra. Bruna Teles, CRO-PR 00000', 'Dr. Paulo Nery, CRO-PR 00001']
+const [ELISA, HUGO] = ['Dra. Elisa Moura, CRM-MG 000000', 'Dr. Hugo Farias, CRM-MG 000001']
+const [SANDRA, IGOR] = ['Dra. Sandra Pires, CRM-PR 000000', 'Dr. Igor Bastos, CRM-PR 000001']
+const [CAMILA, RAFAEL] = ['Dra. Camila Duarte, CREFITO-3 000000-F', 'Dr. Rafael Nunes, CREFITO-3 000001-F']
+const [JOANA, VITOR] = ['Dra. Joana Reis, CREFITO-4 000000-F', 'Dr. Vítor Salles, CREFITO-4 000001-F']
+const [PATRICIA, DANIEL] = ['Dra. Patrícia Lemos, CREFITO-8 000000-F', 'Dr. Daniel Couto, CREFITO-8 000001-F']
 
 export const LOJAS = [
   {
-    slug: 'imobiliaria', nome: 'Imobiliária', segment: 'real_estate', style: 'classic', item: ['imóvel', 'imóveis'], campos: IMOVEL,
+    slug: 'imobiliaria', nome: 'Imobiliária', segment: 'real_estate', modelo: 'classic.esmeralda', item: ['imóvel', 'imóveis'], campos: IMOVEL,
     empresa: 'Vila Sol Imóveis', titulo: 'A casa certa começa por uma boa conversa',
     texto: 'Casas, apartamentos e terrenos escolhidos de perto pela nossa equipe.', contato: 'Quero visitar',
-    cores: ['#006b4f', '#c9f26b', '#eaf5ef'],
     buscas: ['Casa com piscina até 900 mil', 'Apartamento para alugar em Campinas', 'Studio mobiliado'],
     produtos: [
       produto('IM-0142', 'Casa com piscina e jardim', 'Casa', 890000, ['casa-piscina', 'casa-piscina-2'],
@@ -48,10 +59,49 @@ export const LOJAS = [
     ],
   },
   {
-    slug: 'carros', nome: 'Loja de carros', segment: 'automobile_sales', style: 'modern', item: ['carro', 'carros'], campos: CARRO,
+    slug: 'imobiliaria-2', nome: 'Imobiliária', segment: 'real_estate', modelo: 'modern.meia-noite', item: ['imóvel', 'imóveis'], campos: IMOVEL,
+    empresa: 'Mirante Alto Padrão', titulo: 'Casas que valem a visita',
+    texto: 'Imóveis de alto padrão no Rio de Janeiro e em Santa Catarina, com visita acompanhada.', contato: 'Agendar visita',
+    buscas: ['Casa com piscina no Rio de Janeiro', 'Apartamento em Florianópolis até 2 milhões', '4 quartos com varanda'],
+    produtos: [
+      produto('MR-0061', 'Casa com jardim e vista livre', 'Casa', 4850000, ['casa-noturna'],
+        { rooms: '5 quartos, 4 suítes e 4 vagas', area: '520 m²', neighborhood: 'Barra da Tijuca', city: 'Rio de Janeiro', state: 'RJ', deal: 'Venda', bathrooms: '6', amenities: 'Piscina, Varanda, Churrasqueira', financing: 'Sim', street: 'Rua dos Flamboyants' }, 'A iluminação da fachada e do jardim é automática.'),
+      produto('MR-0058', 'Casa térrea com piscina e gramado', 'Casa', 3900000, ['casa-gramado'],
+        { rooms: '4 quartos, 4 suítes e 4 vagas', area: '430 m²', neighborhood: 'Itacorubi', city: 'Florianópolis', state: 'SC', deal: 'Venda', bathrooms: '5', amenities: 'Piscina, Quintal, Churrasqueira', financing: 'Sim', street: 'Rua das Garças' }),
+      produto('MR-0055', 'Casa com pátio central', 'Casa', 3250000, ['casa-patio'],
+        { rooms: '4 quartos, 3 suítes e 3 vagas', area: '380 m²', neighborhood: 'Recreio', city: 'Rio de Janeiro', state: 'RJ', deal: 'Venda', bathrooms: '4', amenities: 'Piscina, Quintal', financing: 'Sim', street: 'Rua do Coqueiral' }),
+      produto('MR-0053', 'Apartamento com sala em madeira', 'Apartamento', 1980000, ['apto-madeira'],
+        { rooms: '3 quartos, 2 suítes e 2 vagas', area: '142 m²', neighborhood: 'Agronômica', city: 'Florianópolis', state: 'SC', deal: 'Venda', bathrooms: '3', amenities: 'Varanda, Elevador, Academia', condo_fee: 'R$ 1.450 por mês', financing: 'Sim', street: 'Rua das Conchas' }),
+      produto('MR-0050', 'Casa com vista para a mata', 'Casa', 14500, ['casa-vista'],
+        { rooms: '3 quartos, 3 suítes e 2 vagas', area: '260 m²', neighborhood: 'Joá', city: 'Rio de Janeiro', state: 'RJ', deal: 'Aluguel', bathrooms: '4', amenities: 'Mobiliado, Varanda, Ar-condicionado', street: 'Estrada da Mata' }, null, 'por mês'),
+      produto('MR-0047', 'Apartamento claro perto da praia', 'Apartamento', 8900, ['apto-claro'],
+        { rooms: '2 quartos, 2 suítes e 2 vagas', area: '98 m²', neighborhood: 'Leblon', city: 'Rio de Janeiro', state: 'RJ', deal: 'Aluguel', bathrooms: '2', amenities: 'Mobiliado, Elevador, Aceita animais', condo_fee: 'R$ 1.900 por mês', street: 'Rua das Amendoeiras' }, null, 'por mês'),
+    ],
+  },
+  {
+    slug: 'imobiliaria-3', nome: 'Imobiliária', segment: 'real_estate', modelo: 'elegant.terracota', item: ['imóvel', 'imóveis'], campos: IMOVEL,
+    empresa: 'Ateliê do Lar', titulo: 'Encontre um lugar com a sua cara',
+    texto: 'Poucos imóveis, bem escolhidos, com fotos de verdade e endereço conferido.', contato: 'Quero conhecer',
+    buscas: ['Apartamento em Curitiba', 'Casa para comprar em Londrina', 'Aluguel que aceita animais'],
+    produtos: [
+      produto('AL-0033', 'Apartamento com sol da manhã', 'Apartamento', 540000, ['apto-sol'],
+        { rooms: '2 quartos, 1 suíte e 1 vaga', area: '81 m²', neighborhood: 'Batel', city: 'Curitiba', state: 'PR', deal: 'Venda', bathrooms: '2', amenities: 'Varanda, Elevador, Aceita animais', condo_fee: 'R$ 720 por mês', financing: 'Sim', street: 'Rua das Araucárias' }, 'A sala recebe sol até o começo da tarde.'),
+      produto('AL-0031', 'Casa com piscina de borda larga', 'Casa', 2350000, ['casa-lago'],
+        { rooms: '4 quartos, 3 suítes e 4 vagas', area: '360 m²', neighborhood: 'Gleba Palhano', city: 'Londrina', state: 'PR', deal: 'Venda', bathrooms: '5', amenities: 'Piscina, Varanda, Churrasqueira', financing: 'Sim', street: 'Rua do Lago' }),
+      produto('AL-0028', 'Sobrado branco de esquina', 'Casa', 1280000, ['sobrado-branco'],
+        { rooms: '3 quartos, 1 suíte e 2 vagas', area: '210 m²', neighborhood: 'Água Verde', city: 'Curitiba', state: 'PR', deal: 'Venda', bathrooms: '3', amenities: 'Varanda, Quintal', financing: 'Sim', street: 'Rua dos Ipês' }),
+      produto('AL-0026', 'Apartamento com sacada e vista', 'Apartamento', 3100, ['apto-sacada'],
+        { rooms: '2 quartos e 1 vaga', area: '76 m²', neighborhood: 'Centro', city: 'Londrina', state: 'PR', deal: 'Aluguel', bathrooms: '2', amenities: 'Mobiliado, Varanda, Elevador', condo_fee: 'R$ 480 por mês', street: 'Rua das Palmeiras' }, null, 'por mês'),
+      produto('AL-0024', 'Studio decorado', 'Studio', 2200, ['studio-verde'],
+        { rooms: '1 quarto', area: '38 m²', neighborhood: 'Batel', city: 'Curitiba', state: 'PR', deal: 'Aluguel', bathrooms: '1', amenities: 'Mobiliado, Aceita animais', condo_fee: 'R$ 390 por mês', street: 'Rua das Hortênsias' }, null, 'por mês'),
+      produto('AL-0021', 'Apartamento amplo para a família', 'Apartamento', 790000, ['apto-sofa'],
+        { rooms: '3 quartos, 1 suíte e 2 vagas', area: '118 m²', neighborhood: 'Água Verde', city: 'Curitiba', state: 'PR', deal: 'Venda', bathrooms: '3', amenities: 'Elevador, Academia', condo_fee: 'R$ 980 por mês', financing: 'Sim', street: 'Rua do Bosque' }),
+    ],
+  },
+  {
+    slug: 'carros', nome: 'Loja de carros', segment: 'automobile_sales', modelo: 'modern.laranja', item: ['carro', 'carros'], campos: CARRO,
     empresa: 'Rota 9 Seminovos', titulo: 'Seminovos com história conferida',
     texto: 'Todos os carros passam por laudo antes de entrar no nosso pátio.', contato: 'Agendar test drive',
-    cores: ['#17191d', '#ff7f1f', '#f5f3f0'],
     buscas: ['Hatch até 80 mil', 'Automático com teto solar', 'Carro a partir de 2020'],
     produtos: [
       produto('CR-0218', 'Aurora Lince 1.6 turbo 2021', 'Hatch', 107900, ['hatch-vermelho'],
@@ -69,10 +119,49 @@ export const LOJAS = [
     ],
   },
   {
-    slug: 'motos', nome: 'Loja de motos', segment: 'motorcycle_sales', style: 'modern', item: ['moto', 'motos'], campos: MOTO,
+    slug: 'carros-2', nome: 'Loja de carros', segment: 'automobile_sales', modelo: 'classic.cobalto', item: ['carro', 'carros'], campos: CARRO,
+    empresa: 'Família Motors', titulo: 'Espaço para a família toda',
+    texto: 'Utilitários revisados, com garantia da loja e documentação pronta.', contato: 'Quero ver de perto',
+    buscas: ['SUV com sete lugares', 'Híbrido a partir de 2022', 'SUV até 180 mil'],
+    produtos: [
+      produto('FM-0144', 'Boreal Atlas de sete lugares 2023', 'SUV', 249900, ['suv-praia'],
+        { model: 'Boreal Atlas 3.5', year_mileage: '2023, 22.000 km', drivetrain: 'Automático, gasolina, verde', options: 'Sete lugares, Teto solar, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }, 'É de único dono, com todas as revisões na concessionária.'),
+      produto('FM-0141', 'Aurora Vale 2023 com teto solar', 'SUV', 212900, ['suv-cinza'],
+        { model: 'Aurora Vale 2.5 híbrido', year_mileage: '2023, 18.000 km', drivetrain: 'Automático, híbrido, cinza', options: 'Teto solar, Bancos de couro, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+      produto('FM-0139', 'Boreal Tundra 2024', 'SUV', 198900, ['suv-grafite'],
+        { model: 'Boreal Tundra 1.6 turbo', year_mileage: '2024, 9.000 km', drivetrain: 'Automático, híbrido, cinza', options: 'Bancos de couro, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+      produto('FM-0136', 'Vértice Mata 2022', 'SUV', 164900, ['suv-azul'],
+        { model: 'Vértice Mata 2.0 turbo', year_mileage: '2022, 34.000 km', drivetrain: 'Automático, gasolina, azul', options: 'Sete lugares, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+      produto('FM-0132', 'Aurora Volt elétrico 2024', 'SUV', 229900, ['suv-verde'],
+        { model: 'Aurora Volt', year_mileage: '2024, 11.000 km', drivetrain: 'Automático, elétrico, verde', options: 'Teto solar, Câmera de ré' }),
+      produto('FM-0127', 'Vértice Trilha 2018', 'SUV', 174900, ['jipe-preto'],
+        { model: 'Vértice Trilha 3.6', year_mileage: '2018, 58.000 km', drivetrain: 'Automático, gasolina, preto', options: 'Bancos de couro', trade_in: 'Sim, com avaliação na loja' }),
+    ],
+  },
+  {
+    slug: 'carros-3', nome: 'Loja de carros', segment: 'automobile_sales', modelo: 'elegant.rubi', item: ['carro', 'carros'], campos: CARRO,
+    empresa: 'Garagem 57', titulo: 'Carros com história para contar',
+    texto: 'Clássicos e esportivos escolhidos um a um, com visita marcada.', contato: 'Marcar uma visita',
+    buscas: ['Clássico manual', 'Cupê até 300 mil', 'Carro prata'],
+    produtos: [
+      produto('GR-0019', 'Boreal Alvorada 1966 restaurado', 'Clássico', 189000, ['classico-creme'],
+        { model: 'Boreal Alvorada 4.6', year_mileage: '1966, 92.000 km', drivetrain: 'Manual, gasolina, bege', options: 'Bancos de couro' }, 'A restauração levou dois anos e está toda fotografada.'),
+      produto('GR-0018', 'Vértice Coupé turbo 2016', 'Cupê', 329000, ['cupe-prata'],
+        { model: 'Vértice Coupé 3.0 turbo', year_mileage: '2016, 41.000 km', drivetrain: 'Automático, gasolina, prata', options: 'Bancos de couro, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+      produto('GR-0016', 'Aurora Falcão 2019', 'Cupê', 299000, ['cupe-branco'],
+        { model: 'Aurora Falcão 6.2', year_mileage: '2019, 27.000 km', drivetrain: 'Automático, gasolina, branco', options: 'Bancos de couro, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+      produto('GR-0014', 'Boreal Raio 2017', 'Esportivo', 489000, ['esportivo-branco'],
+        { model: 'Boreal Raio 3.8 turbo', year_mileage: '2017, 33.000 km', drivetrain: 'Automático, gasolina, branco', options: 'Bancos de couro' }),
+      produto('GR-0012', 'Aurora Fênix 2020', 'Esportivo', 1290000, ['esportivo-laranja'],
+        { model: 'Aurora Fênix 5.2', year_mileage: '2020, 8.000 km', drivetrain: 'Automático, gasolina, laranja', options: 'Bancos de couro, Câmera de ré' }),
+      produto('GR-0011', 'Vértice Prime Sport 2023', 'Sedã', 159000, ['sedan-prata'],
+        { model: 'Vértice Prime 1.5 turbo', year_mileage: '2023, 19.000 km', drivetrain: 'Manual, gasolina, prata', options: 'Teto solar, Câmera de ré', trade_in: 'Sim, com avaliação na loja' }),
+    ],
+  },
+  {
+    slug: 'motos', nome: 'Loja de motos', segment: 'motorcycle_sales', modelo: 'modern.pista', item: ['moto', 'motos'], campos: MOTO,
     empresa: 'Duas Rodas Garage', titulo: 'Sua próxima moto já está pronta para rodar',
     texto: 'Revisadas, com documentação em dia e garantia da loja.', contato: 'Conhecer a moto',
-    cores: ['#151517', '#ff4433', '#f4f2f1'],
     buscas: ['Scooter até 20 mil', 'Moto com freios ABS', 'Street até 30 mil'],
     produtos: [
       produto('MT-0087', 'Corisco Classic com pintura refeita', 'Custom', 43900, ['moto-custom'],
@@ -90,10 +179,50 @@ export const LOJAS = [
     ],
   },
   {
-    slug: 'dentista', nome: 'Dentista', segment: 'dental_clinic', style: 'elegant', item: ['tratamento', 'tratamentos'], campos: DENTISTA,
+    slug: 'motos-2', nome: 'Loja de motos', segment: 'motorcycle_sales', modelo: 'elegant.esmeralda', item: ['moto', 'motos'], campos: MOTO,
+    empresa: 'Oficina Bento', titulo: 'Motos refeitas à mão',
+    texto: 'Cafés e clássicas restauradas na nossa oficina, uma de cada vez.', contato: 'Falar da moto',
+    buscas: ['Café até 40 mil', 'Moto a partir de 2015', 'Partida elétrica com ABS'],
+    produtos: [
+      produto('OB-0042', 'Corisco Café verde', 'Café', 38900, ['cafe-verde'],
+        { model: 'Corisco Café, 400 cc', year_mileage: '1981, 48.000 km', brakes: 'Partida elétrica e a pedal', trade_in: 'Sim, moto ou carro' }, 'O banco de couro foi costurado aqui na oficina.'),
+      produto('OB-0040', 'Trovão Boxer creme', 'Café', 57900, ['cafe-creme'],
+        { model: 'Trovão Boxer, 980 cc', year_mileage: '1986, 61.000 km', brakes: 'Partida elétrica', trade_in: 'Sim, moto ou carro' }),
+      produto('OB-0038', 'Veleta Farol', 'Clássica', 24900, ['cafe-farol'],
+        { model: 'Veleta Farol, 400 cc', year_mileage: '2019, 14.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+      produto('OB-0035', 'Corisco Quatro branca', 'Café', 46900, ['cafe-branca'],
+        { model: 'Corisco Quatro, 750 cc', year_mileage: '1979, 39.000 km', brakes: 'Partida elétrica' }),
+      produto('OB-0033', 'Trovão Rota com banco de couro', 'Clássica', 62900, ['cafe-couro'],
+        { model: 'Trovão Rota, 1200 cc', year_mileage: '2018, 17.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+      produto('OB-0030', 'Corisco Noite', 'Café', 33900, ['cafe-preta'],
+        { model: 'Corisco Noite, 650 cc', year_mileage: '2021, 9.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+    ],
+  },
+  {
+    slug: 'motos-3', nome: 'Loja de motos', segment: 'motorcycle_sales', modelo: 'classic.ceu', item: ['moto', 'motos'], campos: MOTO,
+    empresa: 'Pista Norte Motos', titulo: 'Potência com procedência',
+    texto: 'Esportivas e elétricas com laudo, garantia e entrega em todo o estado.', contato: 'Tenho interesse',
+    buscas: ['Esportiva até 60 mil', 'Moto elétrica', 'Moto com freios ABS'],
+    produtos: [
+      produto('PN-0210', 'Trovão Reta amarela', 'Esportiva', 58900, ['esportiva-amarela'],
+        { model: 'Trovão Reta, 599 cc', year_mileage: '2020, 12.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }, 'A garantia da loja vale por seis meses.'),
+      produto('PN-0207', 'Trovão Reta azul', 'Esportiva', 89900, ['esportiva-azul'],
+        { model: 'Trovão Reta, 998 cc', year_mileage: '2021, 7.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+      produto('PN-0204', 'Corisco Sport vermelha', 'Esportiva', 72900, ['esportiva-vermelha'],
+        { model: 'Corisco Sport, 937 cc', year_mileage: '2019, 16.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+      produto('PN-0201', 'Veleta Watt elétrica', 'Elétrica', 94900, ['eletrica-laranja'],
+        { model: 'Veleta Watt', year_mileage: '2023, 3.000 km', brakes: 'Partida elétrica, Freios ABS' }),
+      produto('PN-0198', 'Corisco Trilho preta', 'Esportiva', 34900, ['esportiva-preta'],
+        { model: 'Corisco Trilho, 636 cc', year_mileage: '2005, 42.000 km', brakes: 'Partida elétrica', trade_in: 'Sim, moto ou carro' }),
+      produto('PN-0195', 'Veleta Serra', 'Clássica', 49900, ['moto-serra'],
+        { model: 'Veleta Serra, 900 cc', year_mileage: '2016, 28.000 km', brakes: 'Partida elétrica, Freios ABS', trade_in: 'Sim, moto ou carro' }),
+    ],
+  },
+  {
+    slug: 'dentista', nome: 'Dentista', segment: 'dental_clinic', modelo: 'elegant.petroleo', item: ['tratamento', 'tratamentos'], campos: DENTISTA,
     empresa: 'Clínica Prado', titulo: 'Cuidar do sorriso pode ser tranquilo',
     texto: 'Tratamentos explicados com calma, do primeiro contato ao retorno.', contato: 'Marcar avaliação',
-    cores: ['#0a5563', '#ffb79f', '#e8f3f4'], semPreco: 'Valor na avaliação',
+    semPreco: 'Valor na avaliação',
     buscas: ['Clareamento', 'Ortodontia pelo Dental Mais'], responsavel: HELENA,
     produtos: [
       produto('OD-0031', 'Clareamento dental', 'Estética', null, ['consultorio'],
@@ -107,10 +236,42 @@ export const LOJAS = [
     ],
   },
   {
-    slug: 'clinica', nome: 'Clínica', segment: 'clinic', style: 'elegant', item: ['atendimento', 'atendimentos'], campos: CLINICA,
+    slug: 'dentista-2', nome: 'Dentista', segment: 'dental_clinic', modelo: 'classic.ceu', item: ['tratamento', 'tratamentos'], campos: DENTISTA,
+    empresa: 'Sorria Odonto', titulo: 'Dentista perto de casa e sem pressa',
+    texto: 'Atendimento para todas as idades, com horário também no sábado.', contato: 'Marcar horário', semPreco: 'Valor na avaliação', responsavel: MARINA,
+    buscas: ['Implante', 'Limpeza pelo Dental Mais'],
+    produtos: [
+      produto('SR-0014', 'Avaliação completa', 'Prevenção', null, ['cadeira-laranja'],
+        { purpose: 'Mostra como está a saúde da boca', duration: '40 minutos', professional: MARINA, insurance: 'Dental Mais, Sorriso Saúde, Particular' }, 'Você sai com o plano de tratamento por escrito.'),
+      produto('SR-0012', 'Limpeza dos dentes', 'Prevenção', null, ['instrumentos'],
+        { purpose: 'Remove o tártaro e as manchas', duration: '45 minutos', professional: MARINA, insurance: 'Dental Mais, Particular' }),
+      produto('SR-0010', 'Radiografia panorâmica', 'Exame', null, ['radiografia'],
+        { purpose: 'Mostra os dentes e os ossos em uma imagem', duration: '20 minutos', professional: TIAGO, insurance: 'Dental Mais, Sorriso Saúde, Particular' }),
+      produto('SR-0008', 'Implante unitário', 'Implante', null, ['modelo-dente'],
+        { purpose: 'Repõe um dente perdido', duration: 'Primeira consulta de 50 minutos', professional: TIAGO, insurance: 'Particular' }),
+    ],
+  },
+  {
+    slug: 'dentista-3', nome: 'Dentista', segment: 'dental_clinic', modelo: 'modern.lavanda', item: ['tratamento', 'tratamentos'], campos: DENTISTA,
+    empresa: 'Estúdio Aurora Dental', titulo: 'O seu sorriso, com calma e técnica',
+    texto: 'Estética e reabilitação em um consultório pensado para você relaxar.', contato: 'Quero uma avaliação', semPreco: 'Valor na avaliação', responsavel: BRUNA,
+    buscas: ['Facetas', 'Tratamento de canal pelo Sorriso Saúde'],
+    produtos: [
+      produto('EA-0022', 'Facetas de porcelana', 'Estética', null, ['sorriso'],
+        { purpose: 'Ajusta a forma e a cor dos dentes', duration: 'Avaliação de 60 minutos', professional: BRUNA, insurance: 'Particular' }, 'O desenho do sorriso é combinado com você antes de começar.'),
+      produto('EA-0020', 'Reabilitação completa', 'Prótese', null, ['consultorio-vista'],
+        { purpose: 'Recupera a mastigação e a estética', duration: 'Avaliação de 60 minutos', professional: PAULO, insurance: 'Particular' }),
+      produto('EA-0017', 'Tratamento de canal', 'Canal', null, ['dentista-explica'],
+        { purpose: 'Trata a raiz e salva o dente', duration: 'Sessões de 90 minutos', professional: PAULO, insurance: 'Sorriso Saúde, Particular' }),
+      produto('EA-0015', 'Primeira consulta', 'Prevenção', null, ['sala-espera'],
+        { purpose: 'Conhece a sua história e tira dúvidas', duration: '30 minutos', professional: BRUNA, insurance: 'Sorriso Saúde, Particular' }),
+    ],
+  },
+  {
+    slug: 'clinica', nome: 'Clínica', segment: 'clinic', modelo: 'elegant.terracota', item: ['atendimento', 'atendimentos'], campos: CLINICA,
     empresa: 'Vitalis Saúde', titulo: 'Atendimento médico com tempo para ouvir',
     texto: 'Consultas e exames no mesmo lugar, com horário marcado.', contato: 'Marcar consulta',
-    cores: ['#bd4420', '#ffc9a3', '#fbf0e8'], semPreco: 'Valor com a equipe',
+    semPreco: 'Valor com a equipe',
     buscas: ['Consulta de cardiologia', 'Exame pelo Vida Mais'], responsavel: RENATO,
     produtos: [
       produto('CL-0012', 'Consulta de cardiologia', 'Consulta', null, ['recepcao'],
@@ -124,18 +285,125 @@ export const LOJAS = [
     ],
   },
   {
-    slug: 'software', nome: 'Software', segment: 'saas', style: 'classic', item: ['plano', 'planos'], campos: SOFTWARE,
+    slug: 'clinica-2', nome: 'Clínica', segment: 'clinic', modelo: 'classic.petroleo', item: ['atendimento', 'atendimentos'], campos: CLINICA,
+    empresa: 'Clínica Jardim', titulo: 'Saúde da família em um só lugar',
+    texto: 'Da primeira consulta das crianças ao acompanhamento dos avós.', contato: 'Agendar', semPreco: 'Valor com a equipe', responsavel: ELISA,
+    buscas: ['Pediatria', 'Consulta pelo Bem Cuidar'],
+    produtos: [
+      produto('CJ-0018', 'Consulta de clínica geral', 'Consulta', null, ['recepcao-verde'],
+        { specialty: 'Clínica geral', professional: ELISA, duration: '40 minutos', insurance: 'Vida Mais, Bem Cuidar, Particular' }, 'O retorno em até 30 dias já está incluído.'),
+      produto('CJ-0016', 'Consulta de pediatria', 'Consulta', null, ['medica'],
+        { specialty: 'Pediatria', professional: ELISA, duration: '40 minutos', insurance: 'Vida Mais, Particular' }),
+      produto('CJ-0013', 'Ultrassom', 'Exame', null, ['ultrassom'],
+        { specialty: 'Imagem', professional: HUGO, duration: '30 minutos', insurance: 'Vida Mais, Bem Cuidar, Particular' }),
+      produto('CJ-0011', 'Consulta de cardiologia', 'Consulta', null, ['estetoscopio-roxo'],
+        { specialty: 'Cardiologia', professional: HUGO, duration: '40 minutos', insurance: 'Bem Cuidar, Particular' }),
+    ],
+  },
+  {
+    slug: 'clinica-3', nome: 'Clínica', segment: 'clinic', modelo: 'modern.meia-noite', item: ['atendimento', 'atendimentos'], campos: CLINICA,
+    empresa: 'Foco Diagnósticos', titulo: 'Exames com hora marcada e resultado rápido',
+    texto: 'Aparelhos novos e uma equipe que explica cada etapa.', contato: 'Marcar exame', semPreco: 'Valor com a equipe', responsavel: SANDRA,
+    buscas: ['Ultrassom pelo Vida Mais', 'Consulta de preparo'],
+    produtos: [
+      produto('FD-0044', 'Ultrassom de abdome', 'Exame', null, ['ultrassom-painel'],
+        { specialty: 'Ultrassom', professional: SANDRA, duration: '30 minutos', insurance: 'Vida Mais, Particular' }, 'O resultado fica pronto no mesmo dia.'),
+      produto('FD-0041', 'Ultrassom de tireoide', 'Exame', null, ['ultrassom-sala'],
+        { specialty: 'Ultrassom', professional: SANDRA, duration: '20 minutos', insurance: 'Vida Mais, Bem Cuidar, Particular' }),
+      produto('FD-0038', 'Ultrassom vascular', 'Exame', null, ['ultrassom-imagem'],
+        { specialty: 'Vascular', professional: IGOR, duration: '40 minutos', insurance: 'Bem Cuidar, Particular' }),
+      produto('FD-0035', 'Consulta de preparo', 'Consulta', null, ['estetoscopio-mesa'],
+        { specialty: 'Clínica geral', professional: IGOR, duration: '20 minutos', insurance: 'Vida Mais, Particular' }),
+    ],
+  },
+  {
+    slug: 'fisioterapia', nome: 'Fisioterapia', segment: 'physiotherapy_clinic', modelo: 'elegant.esmeralda', item: ['atendimento', 'atendimentos'], campos: FISIO,
+    empresa: 'Movimento Fisioterapia', titulo: 'Voltar a se mover bem começa aqui',
+    texto: 'Avaliação individual e um plano de sessões feito para a sua rotina.', contato: 'Marcar avaliação', semPreco: 'Valor na avaliação', responsavel: CAMILA,
+    buscas: ['Fisioterapia ortopédica', 'Atendimento em casa', 'Sessão pelo Vida Mais'],
+    produtos: [
+      produto('FI-0021', 'Avaliação inicial', 'Avaliação', null, ['fisio-sala'],
+        { specialty: 'Ortopédica', purpose: 'Entender a dor e definir o tratamento', professional: CAMILA, duration: '60 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Vida Mais, Particular' }, 'Traga exames recentes e venha com roupa confortável.'),
+      produto('FI-0019', 'Recuperação depois de cirurgia', 'Sessão', null, ['fisio-elastico'],
+        { specialty: 'Ortopédica', purpose: 'Recuperar a força e o movimento', professional: CAMILA, duration: '50 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Vida Mais, Bem Cuidar, Particular' }),
+      produto('FI-0016', 'Fortalecimento para o dia a dia', 'Sessão', null, ['fisio-halter'],
+        { specialty: 'Geriátrica', purpose: 'Ganhar força e equilíbrio', professional: RAFAEL, duration: '50 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Bem Cuidar, Particular' }),
+      produto('FI-0012', 'Tratamento do ombro', 'Sessão', null, ['fisio-ombro'],
+        { specialty: 'Esportiva', purpose: 'Aliviar a dor e voltar ao treino', professional: RAFAEL, duration: '50 minutos', insurance: 'Particular' }),
+    ],
+  },
+  {
+    slug: 'fisioterapia-2', nome: 'Fisioterapia', segment: 'physiotherapy_clinic', modelo: 'classic.ceu', item: ['atendimento', 'atendimentos'], campos: FISIO,
+    empresa: 'Passo a Passo Reabilitação', titulo: 'Cada sessão, um passo adiante',
+    texto: 'Reabilitação neurológica e ortopédica, com a família por perto.', contato: 'Falar com a clínica', semPreco: 'Valor na avaliação', responsavel: JOANA,
+    buscas: ['Neurológica', 'Reabilitação da mão'],
+    produtos: [
+      produto('PP-0030', 'Reabilitação neurológica', 'Sessão', null, ['fisio-aparelho'],
+        { specialty: 'Neurológica', purpose: 'Recuperar movimentos depois de um AVC', professional: JOANA, duration: '60 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Vida Mais, Particular' }, 'Um familiar pode acompanhar todas as sessões.'),
+      produto('PP-0027', 'Reabilitação da mão', 'Sessão', null, ['fisio-mao'],
+        { specialty: 'Ortopédica', purpose: 'Devolver a firmeza e o movimento fino', professional: JOANA, duration: '40 minutos', insurance: 'Vida Mais, Bem Cuidar, Particular' }),
+      produto('PP-0024', 'Força para o punho e o antebraço', 'Sessão', null, ['fisio-bastao'],
+        { specialty: 'Ortopédica', purpose: 'Tratar a dor de quem usa muito as mãos', professional: VITOR, duration: '40 minutos', insurance: 'Bem Cuidar, Particular' }),
+      produto('PP-0020', 'Avaliação do movimento', 'Avaliação', null, ['fisio-braco'],
+        { specialty: 'Neurológica', purpose: 'Medir a força e montar o plano', professional: VITOR, duration: '60 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Particular' }),
+    ],
+  },
+  {
+    slug: 'fisioterapia-3', nome: 'Fisioterapia', segment: 'physiotherapy_clinic', modelo: 'modern.lavanda', item: ['atendimento', 'atendimentos'], campos: FISIO,
+    empresa: 'Estúdio Eixo', titulo: 'Pilates com olhar de fisioterapeuta',
+    texto: 'Turmas pequenas, aparelhos completos e avaliação antes da primeira aula.', contato: 'Conhecer o estúdio', semPreco: 'Valor na avaliação', responsavel: PATRICIA,
+    buscas: ['Pilates em aparelhos', 'Coluna'],
+    produtos: [
+      produto('EX-0017', 'Pilates em aparelhos', 'Pilates', null, ['pilates-estudio'],
+        { specialty: 'Pilates', purpose: 'Melhorar a postura e a flexibilidade', professional: PATRICIA, duration: '50 minutos', insurance: 'Particular' }, 'As turmas têm no máximo quatro pessoas.'),
+      produto('EX-0015', 'Pilates solo', 'Pilates', null, ['pilates-parede'],
+        { specialty: 'Pilates', purpose: 'Fortalecer com bola, faixa e anel', professional: PATRICIA, duration: '50 minutos', insurance: 'Particular' }),
+      produto('EX-0013', 'Treino funcional leve', 'Sessão', null, ['pilates-halter'],
+        { specialty: 'Esportiva', purpose: 'Voltar à atividade com segurança', professional: DANIEL, duration: '40 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Bem Cuidar, Particular' }),
+      produto('EX-0010', 'Cuidado com a coluna', 'Pacote', null, ['fisio-costas'],
+        { specialty: 'Coluna', purpose: 'Aliviar a tensão das costas', professional: DANIEL, duration: '50 minutos', home_visit: 'Sim, na mesma cidade', insurance: 'Bem Cuidar, Particular' }),
+    ],
+  },
+  {
+    slug: 'software', nome: 'Software', segment: 'saas', modelo: 'classic.cobalto', item: ['plano', 'planos'], campos: SOFTWARE,
     empresa: 'Balcão Sistemas', titulo: 'A loja inteira em um sistema só',
     texto: 'Estoque, vendas e nota fiscal para quem não tem tempo a perder.', contato: 'Pedir demonstração',
-    cores: ['#2443e6', '#ffd34e', '#eef1ff'],
     buscas: ['Plano com financeiro', 'Teste grátis até 200 reais'],
     produtos: [
-      produto('SW-0001', 'Plano Essencial', 'Assinatura', 147, ['tela-azul'],
+      produto('SW-0001', 'Plano Essencial', 'Assinatura', 147, ['sistema-mesa'],
         { audience: 'Empresas com até 3 usuários', features: 'Vendas, Estoque, Nota fiscal', trial: '14 dias', setup_time: '5 dias úteis' }, 'O cadastro de produtos pode ser importado de uma planilha.', 'por mês'),
-      produto('SW-0002', 'Plano Gestão', 'Assinatura', 297, ['tela-verde'],
+      produto('SW-0002', 'Plano Gestão', 'Assinatura', 297, ['sistema-painel'],
         { audience: 'Empresas com até 10 usuários', features: 'Vendas, Estoque, Nota fiscal, Financeiro, Relatórios', trial: '14 dias', setup_time: '10 dias úteis' }, null, 'por mês'),
-      produto('SW-0003', 'Plano Rede', 'Assinatura', 797, ['tela-roxa'],
+      produto('SW-0003', 'Plano Rede', 'Assinatura', 797, ['sistema-grafico'],
         { audience: 'Redes com até 50 usuários', features: 'Vendas, Estoque, Nota fiscal, Financeiro, Relatórios, Integração com bancos', setup_time: '20 dias úteis' }, null, 'por mês'),
+    ],
+  },
+  {
+    slug: 'software-2', nome: 'Software', segment: 'saas', modelo: 'modern.lima', item: ['plano', 'planos'], campos: SOFTWARE,
+    empresa: 'Comanda Certa', titulo: 'Do pedido à cozinha sem papel',
+    texto: 'Sistema para restaurantes, bares e cafés, no balcão ou na mesa.', contato: 'Ver funcionando',
+    buscas: ['Plano com delivery', 'Teste grátis até 200 reais'],
+    produtos: [
+      produto('CC-0003', 'Plano Balcão', 'Assinatura', 127, ['caixa-balcao'],
+        { audience: 'Cafés e lanchonetes com um caixa', features: 'Pedidos, Cardápio digital', trial: '7 dias', setup_time: '2 dias úteis' }, 'O cardápio pode ser trocado na hora, sem chamar ninguém.', 'por mês'),
+      produto('CC-0002', 'Plano Salão', 'Assinatura', 247, ['caixa-tablet'],
+        { audience: 'Restaurantes com até 30 mesas', features: 'Pedidos, Cardápio digital, Mesas, Estoque', trial: '7 dias', setup_time: '5 dias úteis' }, null, 'por mês'),
+      produto('CC-0001', 'Plano Casa Cheia', 'Assinatura', 447, ['caixa-toque'],
+        { audience: 'Restaurantes com mais de um caixa', features: 'Pedidos, Cardápio digital, Mesas, Estoque, Delivery, Relatórios', setup_time: '10 dias úteis' }, null, 'por mês'),
+    ],
+  },
+  {
+    slug: 'software-3', nome: 'Software', segment: 'saas', modelo: 'elegant.lavanda', item: ['plano', 'planos'], campos: SOFTWARE,
+    empresa: 'Agenda Leve', titulo: 'A agenda do seu salão, sem furos',
+    texto: 'Horários, lembretes e pagamentos para salões, clínicas e estúdios.', contato: 'Pedir demonstração',
+    buscas: ['Plano com lembretes', 'Até 100 reais'],
+    produtos: [
+      produto('AG-0003', 'Plano Solo', 'Assinatura', 67, ['agenda-tablet'],
+        { audience: 'Quem atende sozinho', features: 'Agenda, Lembretes', trial: '30 dias', setup_time: 'No mesmo dia' }, 'O cliente escolhe o horário sozinho, pelo celular.', 'por mês'),
+      produto('AG-0002', 'Plano Equipe', 'Assinatura', 147, ['agenda-balcao'],
+        { audience: 'Equipes com até 8 pessoas', features: 'Agenda, Lembretes, Comissões, Relatórios', trial: '30 dias', setup_time: '3 dias úteis' }, null, 'por mês'),
+      produto('AG-0001', 'Plano Rede', 'Assinatura', 347, ['agenda-pagamento'],
+        { audience: 'Empresas com mais de um endereço', features: 'Agenda, Lembretes, Comissões, Relatórios, Pagamentos', setup_time: '10 dias úteis' }, null, 'por mês'),
     ],
   },
 ]

@@ -1,4 +1,5 @@
-import { bandAmountError, EMPTY_SITE_BAND, suggestedAddon, type SiteBandDraft } from '../../../portal/siteBands'
+import { addonAmountError, priceRuleError } from '../../../portal/format'
+import { EMPTY_SITE_BAND, suggestedAddon, type SiteBandDraft } from '../../../portal/siteBands'
 import PortalCheck from '../forms/PortalCheck'
 import { PortalField, PortalInput } from '../forms/PortalFormFields'
 import { PortalActionButton } from '../layout/PortalPageToolbar'
@@ -33,7 +34,12 @@ function AddonBand({ bands, productsQuota, onChange }: Props) {
         />
         {band ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            <AmountField value={band.amount} label="Valor por mês (R$)" onChange={(amount) => onChange([{ ...band, amount }])} />
+            <AmountField
+              value={band.amount}
+              label="Valor por mês (R$)"
+              error={addonAmountError(band.amount)}
+              onChange={(amount) => onChange([{ ...band, amount }])}
+            />
             <SearchesField value={band.searches} label="Buscas com IA por mês" onChange={(searches) => onChange([{ ...band, searches }])} />
           </div>
         ) : null}
@@ -77,6 +83,7 @@ function StandaloneBands({ bands, price, onChange }: Props) {
                 value={band.amount}
                 label="Valor por mês (R$)"
                 name={`Valor da faixa ${index + 1}`}
+                error={priceRuleError(band.amount, false)}
                 onChange={(amount) => change(index, { amount })}
               />
             )}
@@ -98,9 +105,9 @@ function StandaloneBands({ bands, price, onChange }: Props) {
 
 type NumberFieldProps = { value: string; label: string; name?: string; onChange: (value: string) => void }
 
-function AmountField({ value, label, name, onChange }: NumberFieldProps) {
+function AmountField({ value, label, name, error, onChange }: NumberFieldProps & { error?: string }) {
   return (
-    <PortalField label={label} error={bandAmountError(value)}>
+    <PortalField label={label} error={error}>
       <PortalInput inputMode="decimal" value={value} aria-label={name ?? label} onChange={(e) => onChange(e.target.value)} />
     </PortalField>
   )

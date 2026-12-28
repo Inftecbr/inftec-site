@@ -1,5 +1,5 @@
 import type { SiteBand } from './api/schema'
-import { parseAmount, priceRuleError } from './format'
+import { parseAmount } from './format'
 
 /** Módulo do core (OrganizationFeatureModules.Storefront). No plano, a vitrine já vem dentro do preço. */
 export const STOREFRONT_MODULE = 'storefront'
@@ -19,10 +19,11 @@ export const SUGGESTED_STANDALONE_BANDS: SiteBandDraft[] = [
 export const SITE_TRIAL_DAYS = '7'
 /** Sem conversas nem canais para acompanhar, a vitrine sozinha pede menos atendimento. Estimativa, ainda sem medição. */
 export const SITE_SUPPORT_MINUTES = '10'
+/** Somados ao plano, que termina em 7, são múltiplos de 10: o total também termina em 7 (dono, 28/12/2026). */
 const SUGGESTED_ADDONS = [
-  { upTo: 100, searches: '300', amount: '47' },
-  { upTo: 700, searches: '900', amount: '97' },
-  { upTo: Infinity, searches: '1500', amount: '187' },
+  { upTo: 100, searches: '300', amount: '50' },
+  { upTo: 700, searches: '900', amount: '100' },
+  { upTo: Infinity, searches: '1500', amount: '190' },
 ]
 
 /** Junto com o SaleFast, a quantidade de produtos é a cota do plano. */
@@ -67,5 +68,3 @@ export function siteBandsFrom({ included, bands, price, productsQuota }: SiteTer
     ? { bands: parsed as SiteBand[] }
     : { error: 'Preencha a vitrine com números: produtos e buscas inteiros, e o valor por mês.' }
 }
-
-export const bandAmountError = (amount: string) => priceRuleError(amount, false)

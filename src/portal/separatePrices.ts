@@ -1,5 +1,5 @@
 import type { OfferVersion, SeparatePrices } from './api/schema'
-import { parseAmount, priceRuleError } from './format'
+import { addonAmountError, parseAmount } from './format'
 import { STOREFRONT_MODULE } from './siteBands'
 
 const EXTRA_NUMBER = 'whatsapp_numbers'
@@ -21,10 +21,10 @@ export function separateItems(terms: OptionalTerms & { onRequest: boolean }, mod
   return [...modules, ...site, ...number]
 }
 
-/** O próximo valor terminado em 7, como nos preços aprovados pelo dono em 25/12/2026: 30 vira 37, 47 vira 57 e 97 vira 107. */
+/** O próximo múltiplo de 10: 30 vira 40, 50 vira 60 e 100 vira 110. Assim o total do mês continua terminando em 7. */
 export function suggestedSeparate(single: string): string {
   const amount = parseAmount(single)
-  return amount === null ? '' : String(Math.floor((amount + 3) / 10) * 10 + 7)
+  return amount === null ? '' : String((Math.floor(amount / 10) + 1) * 10)
 }
 
 export const separateAmount = (draft: SeparateDraft, { key, single }: SeparateItem) => draft?.[key] ?? suggestedSeparate(single)
@@ -33,7 +33,7 @@ export function separateAmountError(amount: string, single: string): string | un
   const value = parseAmount(amount)
   const least = parseAmount(single)
   if (value !== null && least !== null && value < least) return `Não pode ser menor que na cobrança única (${single}).`
-  return priceRuleError(amount, false)
+  return addonAmountError(amount)
 }
 
 export function separateDraft(version: OfferVersion | null | undefined): SeparateDraft {

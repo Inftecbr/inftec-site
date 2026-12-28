@@ -161,8 +161,8 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
 }
 
-/** Preço terminado em 7 menos um múltiplo de 10 continua terminando em 7. */
-export function optionalAmountError(amount: string): string | undefined {
+/** Preço terminado em 7, mais ou menos múltiplos de 10, continua terminando em 7. */
+export function addonAmountError(amount: string): string | undefined {
   if (amount.trim() === '') return undefined
   const value = parseAmount(amount)
   if (value !== null && Number.isInteger(value) && value > 0 && value % 10 === 0) return undefined

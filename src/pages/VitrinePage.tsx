@@ -1,24 +1,12 @@
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageMeta from '../components/PageMeta'
 import Button from '../components/ui/Button'
 import { Actions, Band, Heading, TextCard } from '../components/ui/Marketing'
-import carros from '../assets/images/vitrine/carros.jpg'
-import clinica from '../assets/images/vitrine/clinica.jpg'
-import dentista from '../assets/images/vitrine/dentista.jpg'
-import imoveis from '../assets/images/vitrine/imoveis.jpg'
-import motos from '../assets/images/vitrine/motos.jpg'
-import software from '../assets/images/vitrine/software.jpg'
+import ModelChooser from '../features/vitrine/ModelChooser'
 import VitrineSignupButton from '../features/vitrine/VitrineSignupButton'
 import { formatCount, formatPrice, useVitrineOffer, type VitrineOfferState } from '../features/vitrine/vitrineOffer'
+import { BUSINESS_PARAM, MODEL_PARAM, readChoice, type VitrineChoice } from '../features/vitrine/vitrineModels'
 import { PRODUCT } from '../lib/constants'
-
-const examples = [
-  { name: 'Imobiliária', slug: 'imobiliaria', image: imoveis },
-  { name: 'Loja de carros', slug: 'carros', image: carros },
-  { name: 'Loja de motos', slug: 'motos', image: motos },
-  { name: 'Dentista', slug: 'dentista', image: dentista },
-  { name: 'Clínica', slug: 'clinica', image: clinica },
-  { name: 'Software', slug: 'software', image: software },
-]
 
 const questions = (trialDays: number | null) => [
   { title: 'Preciso contratar o SaleFast?', text: 'Não. A Vitrine é um produto completo e você paga só por ela.' },
@@ -38,7 +26,7 @@ const questions = (trialDays: number | null) => [
     : { title: 'Posso mudar de tamanho depois?', text: 'Pode. Você escolhe pelo que tem hoje e muda quando precisar.' },
 ]
 
-function Prices({ state }: { state: VitrineOfferState }) {
+function Prices({ state, choice }: { state: VitrineOfferState; choice: VitrineChoice }) {
   if (state.status === 'loading')
     return (
       <p role="status" className="text-text-soft">
@@ -49,7 +37,7 @@ function Prices({ state }: { state: VitrineOfferState }) {
     return (
       <div className="flex max-w-xl flex-col items-center gap-5 rounded-2xl border border-line bg-bg-secondary p-8 text-center">
         <p className="text-lg leading-relaxed text-text-soft">
-          Os preços não estão disponíveis nesta página agora. Conte quantos produtos você tem e a gente passa o valor.
+          A contratação pelo site abre no lançamento, e os preços vão aparecer aqui. Você já pode escolher o modelo e, se quiser, falar com a gente.
         </p>
         <VitrineSignupButton offer={state} />
       </div>
@@ -70,7 +58,7 @@ function Prices({ state }: { state: VitrineOfferState }) {
           <p className="text-text-soft">{formatCount(size.monthlyAiSearches)} buscas com IA por mês</p>
           {trialDays > 0 && <p className="text-text-soft">{trialDays} dias grátis</p>}
           <div className="mt-auto pt-2">
-            <VitrineSignupButton offer={state} size={size} label="Começar" />
+            <VitrineSignupButton offer={state} size={size} choice={choice} label="Começar" />
           </div>
         </article>
       ))}
@@ -81,6 +69,13 @@ function Prices({ state }: { state: VitrineOfferState }) {
 export default function VitrinePage() {
   const offer = useVitrineOffer()
   const trialDays = offer.status === 'ready' ? offer.offer.trialDays : null
+  const navigate = useNavigate()
+  const { search, hash } = useLocation()
+  const choice = readChoice(new URLSearchParams(search))
+  const choose = (segment: string, model?: string, section = hash) => {
+    const params = new URLSearchParams({ [BUSINESS_PARAM]: segment, ...(model ? { [MODEL_PARAM]: model } : {}) })
+    navigate({ search: `?${params}`, hash: section }, { replace: true })
+  }
 
   return (
     <>
@@ -97,7 +92,9 @@ export default function VitrinePage() {
           lead="Fotos, busca, filtros e contato pelo WhatsApp. Você cadastra, escolhe o visual e coloca no ar, sem programador."
         />
         <Actions>
-          <VitrineSignupButton offer={offer} />
+          <Button variant="primaryLarge" href="#exemplos">
+            Escolher o meu modelo
+          </Button>
           <Button variant="secondaryLarge" href="#precos">
             Ver os preços
           </Button>
@@ -106,35 +103,31 @@ export default function VitrinePage() {
 
       <Band alt id="exemplos">
         <Heading
-          title="Um visual para cada tipo de negócio"
-          lead="Abra cada exemplo e navegue como um cliente navegaria: veja os produtos, use a busca e os filtros."
+          title="Escolha o seu negócio e o seu modelo"
+          lead="São três modelos para cada tipo de negócio. Abra um deles e navegue como um cliente: veja os produtos, use a busca e os filtros."
         />
-        <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {examples.map(({ name, slug, image }) => (
-            <a
-              key={name}
-              href={`/exemplos/${slug}/index.html`}
-              aria-label={`Abrir o site de exemplo: ${name}`}
-              className="group overflow-hidden rounded-2xl border border-line bg-bg-secondary transition-colors hover:border-accent"
-            >
-              <img src={image} alt="" width={910} height={560} loading="lazy" className="aspect-[13/8] w-full object-cover" />
-              <span className="flex flex-col items-center gap-3 p-5 font-semibold text-text-primary">
-                {name}
-                <span className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 text-base transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">
-                  Abrir o site
-                </span>
-              </span>
-            </a>
-          ))}
-        </div>
-        <p className="text-sm text-text-soft">Lojas de exemplo.</p>
+        <ModelChooser
+          choice={choice}
+          onBusiness={({ segment }) => choose(segment)}
+          onModel={({ modelo }) => {
+            choose(choice.business.segment, modelo, '#precos')
+            document.getElementById('precos')?.scrollIntoView({ behavior: 'smooth' })
+          }}
+        />
+        <p className="text-center text-sm text-text-soft">
+          Lojas de exemplo. O estilo e as cores podem ser trocados depois, quando você quiser. Não achou o seu negócio?{' '}
+          <Link className="underline hover:text-text-primary" to="/contato">
+            Fale com a Inftec
+          </Link>
+          .
+        </p>
       </Band>
 
       <Band>
         <Heading title="No ar em três passos" />
         <div className="grid w-full gap-6 md:grid-cols-3">
-          <TextCard title="1. Cadastre">Coloque os produtos com fotos, preço e detalhes.</TextCard>
-          <TextCard title="2. Escolha o visual">Estilo, cores e a sua marca, com tudo na tela antes de publicar.</TextCard>
+          <TextCard title="1. Escolha o modelo">O site já nasce com ele. Depois você põe o seu logo e muda as cores, se quiser.</TextCard>
+          <TextCard title="2. Cadastre os produtos">Coloque preço, detalhes e fotos. Para publicar, basta um produto com foto.</TextCard>
           <TextCard title="3. Publique">
             O site entra no ar em minutos. Se você tem domínio próprio, pode usar o seu.
           </TextCard>
@@ -146,7 +139,18 @@ export default function VitrinePage() {
           title="O preço depende de quantos produtos você tem"
           lead="Todos os tamanhos incluem até 20 mil visitas por mês. Se passar, o site continua no ar e nada é cobrado sozinho."
         />
-        <Prices state={offer} />
+        {choice.model ? (
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl border border-accent bg-bg-secondary p-4" role="status">
+            <img src={`/exemplos/telas/${choice.model.slug}.webp`} alt="" width={910} height={560} className="aspect-[13/8] w-32 rounded-lg object-cover" />
+            <p className="text-center text-text-primary">
+              Modelo escolhido: <strong>{choice.model.estilo}</strong>, para {choice.business.nome.toLowerCase()}
+            </p>
+            <a href="#exemplos" className="inline-flex min-h-11 items-center px-2 font-semibold text-data underline">
+              Trocar
+            </a>
+          </div>
+        ) : null}
+        <Prices state={offer} choice={choice} />
       </Band>
 
       <Band>
@@ -174,7 +178,7 @@ export default function VitrinePage() {
             </TextCard>
           ))}
         </div>
-        <VitrineSignupButton offer={offer} />
+        <VitrineSignupButton offer={offer} choice={choice} />
       </Band>
     </>
   )
