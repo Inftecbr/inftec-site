@@ -6,6 +6,7 @@ import ModelChooser from '../features/vitrine/ModelChooser'
 import VitrineSignupButton from '../features/vitrine/VitrineSignupButton'
 import { formatCount, formatPrice, useVitrineOffer, type VitrineOfferState } from '../features/vitrine/vitrineOffer'
 import { BUSINESS_PARAM, MODEL_PARAM, readChoice, type VitrineChoice } from '../features/vitrine/vitrineModels'
+import { ConversationExample, ProductCard } from '../features/products/ProductCard'
 import { PRODUCT } from '../lib/constants'
 
 const questions = (trialDays: number | null) => [
@@ -72,6 +73,7 @@ export default function VitrinePage() {
   const navigate = useNavigate()
   const { search, hash } = useLocation()
   const choice = readChoice(new URLSearchParams(search))
+  const example = choice.model ?? choice.business.modelos[0]
   const choose = (segment: string, model?: string, section = hash) => {
     const params = new URLSearchParams({ [BUSINESS_PARAM]: segment, ...(model ? { [MODEL_PARAM]: model } : {}) })
     navigate({ search: `?${params}`, hash: section }, { replace: true })
@@ -155,18 +157,43 @@ export default function VitrinePage() {
 
       <Band>
         <Heading
-          title="Quando quiser, ligue ao SaleFast"
-          lead="A Vitrine funciona sozinha. Se um dia você contratar o SaleFast, os produtos e o site continuam os mesmos, e quem chama pelo site passa a ser atendido pela IA."
+          title="Por onde você quer começar?"
+          lead="O site é o mesmo. O que muda é quem responde quando o cliente chama."
         />
         <div className="grid w-full gap-6 md:grid-cols-2">
-          <TextCard title="Só a Vitrine">O botão do site abre o WhatsApp da sua empresa e você responde.</TextCard>
-          <TextCard title="Vitrine com SaleFast">
-            A conversa entra no SaleFast. A IA responde na hora e a sua equipe acompanha.
-          </TextCard>
+          <ProductCard
+            name="Só a Vitrine"
+            text="O cliente chama pelo site e você responde no WhatsApp da sua empresa. Você paga só a Vitrine."
+            media={
+              <img
+                src={`/exemplos/telas/${example.slug}.webp`}
+                alt={`Site de exemplo ${example.empresa}`}
+                width={910}
+                height={560}
+                loading="lazy"
+                className="aspect-[13/8] w-full object-cover"
+              />
+            }
+            action={
+              <Button variant="primaryLarge" href={choice.model ? '#precos' : '#exemplos'}>
+                {choice.model ? 'Continuar com o meu modelo' : 'Escolher o meu modelo'}
+              </Button>
+            }
+          />
+          <ProductCard
+            name="Vitrine com SaleFast"
+            text="A IA responde na hora e a sua equipe acompanha. Você paga o plano do SaleFast mais a Vitrine."
+            media={<ConversationExample />}
+            action={
+              <Button variant="primaryLarge" href={PRODUCT.siteUrl} external>
+                Conhecer o SaleFast
+              </Button>
+            }
+          />
         </div>
-        <Button variant="secondaryLarge" href={PRODUCT.siteUrl} external>
-          Conhecer o SaleFast
-        </Button>
+        <p className="text-balance text-center text-text-soft">
+          Pode começar só com a Vitrine e contratar o SaleFast depois. O site e os produtos continuam os mesmos.
+        </p>
       </Band>
 
       <Band alt>
