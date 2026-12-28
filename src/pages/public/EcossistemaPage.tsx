@@ -3,11 +3,11 @@ import PageMeta from '../../components/PageMeta'
 import Container, { Section, SectionHeader } from '../../components/ui/Container'
 import Button from '../../components/ui/Button'
 import { ECOSYSTEM_SURFACES } from '../../config/ecosystem'
-import { COMPANY, PRODUCT } from '../../lib/constants'
+import { COMPANY, PRODUCT, VITRINE } from '../../lib/constants'
 
 const ecosystemLayers = [
   { label: 'Empresa', detail: `${COMPANY.brand} — marca, modelo SaaS, confiança e portfólio` },
-  { label: 'Produtos SaaS', detail: 'Linhas com site próprio (ex.: Salefast hoje; novos produtos amanhã)' },
+  { label: 'Produtos SaaS', detail: 'Vitrine, neste site, e SaleFast, com site próprio' },
   { label: 'Aplicações', detail: 'Operação autenticada dos clientes em cada produto' },
   { label: 'Documentação e status', detail: 'Referência técnica e transparência operacional do ecossistema' },
   { label: 'Clientes', detail: 'Valor entregue via assinatura e uso contínuo dos produtos SaaS' },
@@ -42,8 +42,8 @@ export default function EcossistemaPage() {
               ))}
             </ol>
             <p>
-              <strong className="text-text-primary font-medium">{PRODUCT.name}</strong> é o primeiro produto SaaS
-              visível neste mapa. A INFTEC permanece a entidade constante quando novos produtos entrarem no portfólio.
+              Hoje os produtos são a <strong className="text-text-primary font-medium">{VITRINE.name}</strong>, vendida neste
+              site, e o <strong className="text-text-primary font-medium">{PRODUCT.name}</strong>, com site próprio.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-4">

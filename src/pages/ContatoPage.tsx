@@ -1,7 +1,7 @@
 import PageMeta from '../components/PageMeta'
 import Container, { Section, SectionHeader } from '../components/ui/Container'
 import Button from '../components/ui/Button'
-import { COMPANY, PRODUCT, PORTAL_LABELS } from '../lib/constants'
+import { COMPANY, PRODUCT, PORTAL_LABELS, VITRINE } from '../lib/constants'
 
 const channelCardClass =
   'rounded-xl border border-border bg-bg-secondary p-5 md:p-6 space-y-2'
@@ -11,7 +11,7 @@ export default function ContatoPage() {
     <>
       <PageMeta
         title="Contato — INFTEC Tecnologia"
-        description="Canais institucionais da INFTEC: comercial corporativo, jurídico, privacidade, segurança e contato geral. Produtos comerciais em domínios dedicados."
+        description="Fale com a Inftec sobre a Vitrine, o SaleFast, parcerias, privacidade e segurança."
         path="/contato"
       />
       <Section className="pt-12 md:pt-16">
@@ -19,7 +19,7 @@ export default function ContatoPage() {
           <SectionHeader
             eyebrow="Contato"
             title="Canais da INFTEC."
-            lead="Assuntos da empresa SaaS e do ecossistema. Demonstrações, pricing e onboarding de cada produto ficam no site comercial da respectiva linha."
+            lead="Quer saber por onde começar? Conte o que a sua empresa vende e quantos produtos tem. A gente responde por e-mail."
           />
           <p className="text-sm text-text-secondary max-w-3xl -mt-4 mb-10 leading-relaxed">
             {COMPANY.legalName} · CNPJ {COMPANY.cnpj} · {COMPANY.city}
@@ -27,26 +27,24 @@ export default function ContatoPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
             <div className={channelCardClass}>
+              <h3 className="font-semibold text-text-primary">Conhecer os produtos</h3>
+              <p className="text-sm text-text-secondary">
+                {VITRINE.name} e {PRODUCT.name}: dúvidas, preços e ajuda para escolher.
+              </p>
+              <a
+                href={`mailto:${COMPANY.email}?subject=${encodeURIComponent('Quero conhecer os produtos da Inftec')}`}
+                className="text-sm text-data hover:underline"
+              >
+                {COMPANY.email}
+              </a>
+            </div>
+            <div className={channelCardClass}>
               <h3 className="font-semibold text-text-primary">Institucional</h3>
               <p className="text-sm text-text-secondary">
                 Parcerias estratégicas, governança, ecossistema e assuntos corporativos.
               </p>
               <a href={`mailto:${COMPANY.email}`} className="text-sm text-data hover:underline">
                 {COMPANY.email}
-              </a>
-            </div>
-            <div className={channelCardClass}>
-              <h3 className="font-semibold text-text-primary">Comercial (produtos)</h3>
-              <p className="text-sm text-text-secondary">
-                Demonstrações, pricing e onboarding comercial do {PRODUCT.name} — no site do produto.
-              </p>
-              <a
-                href={PRODUCT.siteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-data hover:underline"
-              >
-                {PRODUCT.siteUrl.replace('https://', '')} ↗
               </a>
             </div>
             <div className={channelCardClass}>

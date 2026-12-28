@@ -1,4 +1,5 @@
 import { DOMAINS } from '../../config/domains'
+import { runtimeEnv } from '../../lib/envConfig'
 import type { AccessHubCardModel } from './types'
 
 export const ACCESS_HUB_CARDS: AccessHubCardModel[] = [
@@ -11,10 +12,22 @@ export const ACCESS_HUB_CARDS: AccessHubCardModel[] = [
     domainLabel: 'inftec.com.br/app',
     portalLogin: true,
   },
+  ...(runtimeEnv.vitrineAccountUrl
+    ? [
+        {
+          id: 'vitrine',
+          title: 'Vitrine',
+          description: 'Para quem contratou a Vitrine: produtos, visual do site e assinatura.',
+          href: `${runtimeEnv.vitrineAccountUrl}/login`,
+          external: true,
+          domainLabel: runtimeEnv.vitrineAccountUrl.replace('https://', ''),
+        },
+      ]
+    : []),
   {
     id: 'salefast-app',
-    title: 'Salefast App',
-    description: 'Aplicação autenticada dos clientes do produto Salefast — operação comercial diária.',
+    title: 'SaleFast App',
+    description: 'Aplicação autenticada dos clientes do produto SaleFast — operação comercial diária.',
     href: DOMAINS.SALEFAST_APP_URL,
     external: true,
     domainLabel: 'app.salefast.com.br',

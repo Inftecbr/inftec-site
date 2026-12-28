@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_AUTH0_AUDIENCE: string
   readonly VITE_AUTH0_CALLBACK_PATH: string
   readonly VITE_API_BASE_URL: string
+  readonly VITE_VITRINE_ACCOUNT_URL?: string
   readonly VITE_INFTEC_PORTAL_SWAGGER_URL: string
 }
 

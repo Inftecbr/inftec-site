@@ -7,6 +7,9 @@ const base =
 const variants = {
   primary: `${base} bg-accent text-white hover:bg-accent-hover px-5 py-2.5 text-sm`,
   secondary: `${base} border border-border-strong bg-bg-surface/50 text-text-primary hover:border-accent/40 px-5 py-2.5 text-sm`,
+  /** Botões grandes das páginas de venda. */
+  primaryLarge: `${base} min-h-12 border border-accent bg-accent text-white hover:bg-accent-hover px-6 py-3 text-base font-semibold`,
+  secondaryLarge: `${base} min-h-12 border border-line text-text-primary hover:border-accent/60 px-6 py-3 text-base font-semibold`,
   ghost: `${base} text-text-secondary hover:text-text-primary px-3 py-2 text-sm`,
   link: 'text-data hover:text-data-dim text-sm font-medium transition-colors',
 } as const
@@ -35,6 +38,13 @@ export default function Button({
   const cls = `${variants[variant]} ${className}${disabled ? ' opacity-50 pointer-events-none' : ''}`
 
   if (href) {
+    if (href.startsWith('#')) {
+      return (
+        <a href={href} className={cls}>
+          {children}
+        </a>
+      )
+    }
     if (external || href.startsWith('http')) {
       return (
         <a href={href} className={cls} target="_blank" rel="noopener noreferrer">

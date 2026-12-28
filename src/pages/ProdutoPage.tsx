@@ -7,8 +7,8 @@ export default function ProdutoPage() {
   return (
     <>
       <PageMeta
-        title="Salefast — Produto da INFTEC | Visão corporativa"
-        description="Salefast é o produto SaaS flagship da INFTEC. Site comercial e app operacional em domínios próprios. Esta página é a visão institucional no site da INFTEC."
+        title="SaleFast — Produto da INFTEC | Visão corporativa"
+        description="SaleFast é o produto SaaS flagship da INFTEC. Site comercial e app operacional em domínios próprios. Esta página é a visão institucional no site da INFTEC."
         path="/produto"
       />
       <Section className="pt-12 md:pt-16">
@@ -16,7 +16,7 @@ export default function ProdutoPage() {
           <SectionHeader
             eyebrow="Produto · INFTEC"
             title={`${PRODUCT.name} — produto SaaS da ${COMPANY.brand}`}
-            lead={`${PRODUCT.tagline} Desenvolvido e operado pela INFTEC, com identidade e portais próprios.`}
+            lead={`${PRODUCT.summary} Desenvolvido e operado pela INFTEC, com identidade e portais próprios.`}
           />
           <div className="prose-inftec max-w-3xl space-y-4 mb-10">
             <p>
