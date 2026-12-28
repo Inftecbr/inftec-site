@@ -6,11 +6,13 @@ import MobileStickyCTA from '../layout/MobileStickyCTA'
 import AccessHubModal from '../../features/access-hub/AccessHubModal'
 
 export default function PublicLayout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname])
+    const section = hash && document.getElementById(hash.slice(1))
+    if (section) section.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash])
 
   return (
     <div className="min-h-screen flex flex-col pt-[72px] pb-16 lg:pb-0">
