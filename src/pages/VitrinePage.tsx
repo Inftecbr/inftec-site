@@ -71,8 +71,8 @@ export default function VitrinePage() {
         <Heading
           main
           eyebrow="Vitrine"
-          title="O site da sua empresa, com os seus produtos"
-          lead="Fotos, busca, filtros e contato pelo WhatsApp. Você cadastra, escolhe o visual e coloca no ar, sem programador."
+          title="O que você vende merece ser visto do jeito certo"
+          lead="Você se dedica ao que vende. A Vitrine mostra isso em um site bonito, com a sua marca, fotos, busca e filtros. O cliente encontra o que procura e chama no WhatsApp, e você coloca tudo no ar sem programador."
         />
         <Actions>
           <Button variant="primaryLarge" href="#exemplos">
@@ -92,7 +92,7 @@ export default function VitrinePage() {
         <div className="grid w-full gap-6 md:grid-cols-2">
           <ProductCard
             name="Só a Vitrine"
-            text="O cliente chama pelo site e você responde no WhatsApp da sua empresa. Você paga só a Vitrine."
+            text="O cliente vê, gosta e chama. Você responde no WhatsApp da sua empresa e paga só a Vitrine."
             media={
               <img
                 src={`/exemplos/telas/${example.slug}.webp`}
@@ -111,7 +111,7 @@ export default function VitrinePage() {
           />
           <ProductCard
             name="Vitrine com SaleFast"
-            text="A IA responde na hora e a sua equipe acompanha. Você paga o plano do SaleFast mais a Vitrine."
+            text="O cliente chama e a IA responde na hora, até de madrugada. Você paga o plano do SaleFast mais a Vitrine."
             media={<ConversationExample />}
             action={
               <Button variant="primaryLarge" href={`${VITRINE.withSaleFastUrl}?${new URLSearchParams({ [BUSINESS_PARAM]: choice.business.segment })}#exemplos`} external>

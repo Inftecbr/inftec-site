@@ -37,6 +37,7 @@ export default function HomePage() {
         <div className="grid w-full gap-6 md:grid-cols-2">
           <ProductCard
             name="Vitrine"
+            tagline={VITRINE.tagline}
             text={VITRINE.summary}
             media={
               <img
@@ -55,6 +56,7 @@ export default function HomePage() {
           />
           <ProductCard
             name="SaleFast"
+            tagline={PRODUCT.tagline}
             text={PRODUCT.summary}
             media={<ConversationExample />}
             action={
@@ -69,9 +71,9 @@ export default function HomePage() {
       <Band>
         <Heading title="Um passo de cada vez, sem recomeçar" />
         <div className="grid w-full gap-6 md:grid-cols-3">
-          <TextCard title="Apareça">Coloque os seus produtos no ar com a Vitrine.</TextCard>
-          <TextCard title="Atenda">Ligue o SaleFast e responda na hora, a qualquer hora.</TextCard>
-          <TextCard title="Organize">Acompanhe negócios e visitas com CRM e Agendamento.</TextCard>
+          <TextCard title="Apareça">Com a Vitrine, você mostra o que vende em um site que dá orgulho de mandar para o cliente.</TextCard>
+          <TextCard title="Atenda">Com o SaleFast, o cliente tem resposta na hora, inclusive de noite e no domingo.</TextCard>
+          <TextCard title="Organize">Com CRM e Agendamento, nenhum negócio e nenhuma visita dependem da sua memória.</TextCard>
         </div>
       </Band>
 
