@@ -4,8 +4,8 @@ export type HeaderLink = { label: string; href: string; external?: boolean }
 export type HeaderProduct = HeaderLink & { description: string }
 
 export const HEADER_PRODUCTS: HeaderProduct[] = [
-  { label: VITRINE.name, href: VITRINE.path, description: VITRINE.summary },
-  { label: PRODUCT.name, href: PRODUCT.siteUrl, description: PRODUCT.summary, external: true },
+  { label: VITRINE.name, href: VITRINE.path, description: VITRINE.tagline },
+  { label: PRODUCT.name, href: PRODUCT.siteUrl, description: PRODUCT.tagline, external: true },
 ]
 
 export const HEADER_LINKS: HeaderLink[] = [

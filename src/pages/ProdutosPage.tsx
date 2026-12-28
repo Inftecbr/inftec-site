@@ -15,13 +15,17 @@ export default function ProdutosPage() {
         <Heading main title="Os produtos da Inftec" lead="Cada produto funciona sozinho. Juntos, eles se completam." />
         <div className="grid w-full gap-6 md:grid-cols-2">
           <div className="flex flex-col items-center gap-6">
-            <TextCard title={VITRINE.name}>{VITRINE.summary}</TextCard>
+            <TextCard title={VITRINE.name}>
+              {VITRINE.tagline} {VITRINE.summary}
+            </TextCard>
             <Button variant="primaryLarge" href={VITRINE.path}>
               Ver a Vitrine
             </Button>
           </div>
           <div className="flex flex-col items-center gap-6">
-            <TextCard title={PRODUCT.name}>{PRODUCT.summary}</TextCard>
+            <TextCard title={PRODUCT.name}>
+              {PRODUCT.tagline} {PRODUCT.summary}
+            </TextCard>
             <Button variant="primaryLarge" href={PRODUCT.siteUrl} external>
               Ver o SaleFast
             </Button>

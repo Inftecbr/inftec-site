@@ -34,14 +34,18 @@ export const COMPANY = {
 
 export const PRODUCT = {
   name: 'SaleFast',
-  summary: 'Atendimento com IA no WhatsApp, Instagram e Messenger, com a sua equipe acompanhando cada venda.',
+  tagline: 'Seu cliente chama às dez da noite e já tem resposta.',
+  summary:
+    'A IA atende no WhatsApp, Instagram e Messenger, tira as dúvidas e mostra quem está pronto para comprar. A sua equipe entra para fechar a venda.',
   siteUrl: DOMAINS.SALEFAST_SITE_URL,
   appUrl: DOMAINS.SALEFAST_APP_URL,
 } as const
 
 export const VITRINE = {
   name: 'Vitrine',
-  summary: 'O site da sua empresa com os seus produtos: fotos, busca, filtros e contato pelo WhatsApp.',
+  tagline: 'Seu cliente se encanta antes da primeira conversa.',
+  summary:
+    'Um site bonito, com a sua marca e as fotos do que você vende. Seu cliente busca, filtra, encontra o que procura e chama no WhatsApp.',
   path: '/vitrine',
   questionsPath: '/vitrine/duvidas',
   /** A mesma Vitrine, apresentada como módulo do SaleFast. */

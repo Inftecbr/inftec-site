@@ -27,14 +27,17 @@ export function ConversationExample() {
   )
 }
 
+type ProductCardProps = { name: string; tagline?: string; text: string; media: ReactNode; action: ReactNode }
+
 /** Cartão grande de produto, com imagem, para a pessoa escolher por onde começar. */
-export function ProductCard({ name, text, media, action }: { name: string; text: string; media: ReactNode; action: ReactNode }) {
+export function ProductCard({ name, tagline, text, media, action }: ProductCardProps) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-bg-secondary">
       {media}
       <div className="flex flex-1 flex-col items-center gap-3.5 p-8 text-center">
         <h3 className="text-[1.75rem] font-bold leading-tight tracking-tight text-text-primary">{name}</h3>
-        <p className="text-[17px] leading-relaxed text-text-soft">{text}</p>
+        {tagline && <p className="text-balance text-xl font-semibold leading-snug text-text-primary">{tagline}</p>}
+        <p className="text-balance text-[17px] leading-relaxed text-text-soft">{text}</p>
         <div className="mt-auto pt-2.5">{action}</div>
       </div>
     </article>
