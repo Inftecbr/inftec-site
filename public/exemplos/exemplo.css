@@ -7,8 +7,10 @@ body { padding-bottom: 64px; }
 /* No celular, o painel de filtros ocupa a tela toda, com o botão dele embaixo. */
 .filtrando .exemplo-barra { display: none !important; }
 .exemplo-barra p { margin: 0; text-align: center; }
-.exemplo-barra b { display: block; font-weight: 600; }
-.exemplo-barra span { color: #a9b3be; font-size: 12px; }
+.exemplo-barra nav { display: flex; gap: 4px; padding: 3px; border: 1px solid #3a4350; border-radius: 10px; }
+.exemplo-barra nav a { border-radius: 7px; }
+.exemplo-barra nav a[aria-current] { background: #f2f4f7; color: #0e1116; }
+.exemplo-escolhendo { grid-template-columns: auto auto; justify-content: center; }
 .exemplo-barra a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; color: #f2f4f7; font-weight: 600; text-decoration: none; }
 .exemplo-voltar { justify-self: start; border: 1px solid #3a4350; }
 .exemplo-quero { justify-self: end; background: #c2571f; }
@@ -18,10 +20,12 @@ body { padding-bottom: 64px; }
 .exemplo-aviso h2 { margin: 0 0 8px; font: 600 20px/1.3 system-ui, sans-serif; }
 .exemplo-aviso p { margin: 0 0 20px; }
 .exemplo-aviso button { min-height: 44px; padding: 0 28px; border: 0; border-radius: 8px; background: #16181b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-@media (max-width: 520px) {
-  .exemplo-barra { display: flex; justify-content: space-between; padding-inline: 12px; }
+@media (max-width: 640px) {
+  body { padding-bottom: 124px; }
+  .exemplo-barra { grid-template-columns: auto 1fr; gap: 8px; padding-inline: 12px; }
+  .exemplo-barra nav { grid-column: 1 / -1; grid-row: 1; }
+  .exemplo-barra nav a { flex: 1; justify-content: center; padding: 0 8px; }
   .exemplo-barra a { white-space: nowrap; }
-  .exemplo-barra b { display: none; }
-  .exemplo-barra span { visibility: hidden; font-size: 0; }
-  .exemplo-barra span::before { content: 'Exemplo'; visibility: visible; font-size: 13px; }
+  .exemplo-quero { justify-self: stretch; justify-content: center; }
+  .exemplo-escolhendo p { grid-column: 1 / -1; }
 }

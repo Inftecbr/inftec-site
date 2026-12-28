@@ -3,7 +3,7 @@
  * navegador. Cada filtro lê um campo do cadastro. Quando um filtro mudar lá, mude aqui também.
  */
 const LUGAR = 'Localização'
-const ESTADOS = { MG: 'Minas Gerais', SP: 'São Paulo' }
+const ESTADOS = { MG: 'Minas Gerais', PR: 'Paraná', RJ: 'Rio de Janeiro', SC: 'Santa Catarina', SP: 'São Paulo' }
 const DO_LUGAR = ['street', 'neighborhood', 'city', 'state']
 const SEM_SENTIDO = new Set(
   'a o as os um uma de do da dos das em no na nos nas com sem para por pelo pela e ou que quero procuro ate reais mil carro carros moto motos imovel imoveis plano planos'.split(' '),
@@ -54,7 +54,7 @@ const FILTROS = {
     marca, modelo, categoria('Carroceria'), PRECO, ANO, KM,
     { key: 'cambio', label: 'Câmbio', kind: 'choice', opcoes: (p) => [nomeado(p.campos.drivetrain, ['Automático', 'Manual'])] },
     { key: 'combustivel', label: 'Combustível', kind: 'choice', opcoes: (p) => [nomeado(p.campos.drivetrain, ['Flex', 'Gasolina', 'Diesel', 'Híbrido', 'Elétrico'])] },
-    { key: 'cor', label: 'Cor', kind: 'choice', opcoes: (p) => [nomeado(p.campos.drivetrain, ['Azul', 'Cinza', 'Preto', 'Vermelho', 'Branco', 'Prata'])] },
+    { key: 'cor', label: 'Cor', kind: 'choice', opcoes: (p) => [nomeado(p.campos.drivetrain, ['Azul', 'Bege', 'Branco', 'Cinza', 'Laranja', 'Prata', 'Preto', 'Verde', 'Vermelho'])] },
     itens('opcionais', 'Opcionais', 'options'), TROCA,
   ],
   motorcycle_sales: [
@@ -66,6 +66,10 @@ const FILTROS = {
   clinic: [
     categoria('Atendimento'), escolha('especialidade', 'Especialidade', 'specialty'), escolha('profissional', 'Médico', 'professional'),
     itens('convenios', 'Convênios', 'insurance'), PRECO,
+  ],
+  physiotherapy_clinic: [
+    categoria('Atendimento'), escolha('area-de-atendimento', 'Área de atendimento', 'specialty'), escolha('profissional', 'Fisioterapeuta', 'professional'),
+    temOuNao('em-casa', 'Atendimento em casa', 'home_visit', 'Atende em casa'), itens('convenios', 'Convênios', 'insurance'), PRECO,
   ],
   saas: [
     categoria('Tipo'), escolha('publico', 'Para quem é', 'audience'), PRECO, itens('recursos', 'Recursos incluídos', 'features'),

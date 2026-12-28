@@ -2,10 +2,13 @@
 ;(() => {
   // De onde a pessoa veio, para o botão Voltar levar ao site certo.
   let origin = ''
+  let choosing = location.hash === '#escolhendo'
   try {
     const from = document.referrer && new URL(document.referrer)
     if (from && !from.pathname.startsWith('/exemplos/')) sessionStorage.setItem('exemplo-origem', /(^|\.)salefast\.com\.br$/.test(from.hostname) ? from.origin : '')
     origin = sessionStorage.getItem('exemplo-origem') ?? ''
+    if (choosing) sessionStorage.setItem('exemplo-escolhendo', '1')
+    choosing = sessionStorage.getItem('exemplo-escolhendo') === '1'
   } catch {
     // Sem memória no navegador, volta para o site da Inftec.
   }
@@ -13,10 +16,29 @@
   const bar = document.createElement('aside')
   bar.className = 'exemplo-barra'
   bar.setAttribute('aria-label', 'Site de exemplo')
-  bar.innerHTML = '<a class="exemplo-voltar">Voltar</a><p><b></b><span>Site de exemplo da Vitrine</span></p><a class="exemplo-quero">Quero um site assim</a>'
-  bar.querySelector('.exemplo-voltar').href = `${origin}/vitrine#exemplos`
-  bar.querySelector('b').textContent = document.body.dataset.exemplo
-  bar.querySelector('.exemplo-quero').href = origin ? `${origin}/#contato` : '/contato'
+  bar.innerHTML = '<a class="exemplo-voltar">Voltar</a><nav aria-label="Modelos para este negócio"></nav><a class="exemplo-quero">Quero este modelo</a>'
+  const { loja } = document.body.dataset
+  const negocio = window.EXEMPLO_MODELOS.find(({ modelos }) => modelos.some(({ slug }) => slug === loja))
+  const modelo = negocio.modelos.find(({ slug }) => slug === loja)
+  for (const { slug, estilo } of negocio.modelos) {
+    const link = document.createElement('a')
+    link.textContent = estilo
+    link.href = `/exemplos/${slug}/index.html`
+    if (slug === loja) link.setAttribute('aria-current', 'page')
+    bar.querySelector('nav').append(link)
+  }
+  if (choosing) {
+    // Aberta em outra aba, durante a contratação: a escolha continua esperando na aba de origem.
+    bar.querySelector('.exemplo-voltar').remove()
+    const note = document.createElement('p')
+    note.textContent = 'Feche esta aba para continuar a contratação.'
+    bar.querySelector('.exemplo-quero').replaceWith(note)
+    bar.classList.add('exemplo-escolhendo')
+  } else {
+    const escolha = new URLSearchParams({ negocio: negocio.segment, modelo: modelo.modelo })
+    bar.querySelector('.exemplo-voltar').href = origin ? `${origin}/vitrine#exemplos` : `/vitrine?${new URLSearchParams({ negocio: negocio.segment })}#exemplos`
+    bar.querySelector('.exemplo-quero').href = origin ? `${origin}/#contato` : `/vitrine?${escolha}#precos`
+  }
   document.body.append(bar)
 
   const NOTICES = {

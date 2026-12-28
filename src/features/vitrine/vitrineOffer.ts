@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { runtimeEnv } from '../../lib/envConfig'
+import { BUSINESS_PARAM, MODEL_PARAM, type VitrineChoice } from './vitrineModels'
 
 export type VitrineSize = { activeProducts: number; monthlyAiSearches: number; amount: number }
 export type VitrineOffer = { code: string; description: string; trialDays: number; sizes: VitrineSize[] }
@@ -62,10 +63,14 @@ export function useVitrineOffer(): VitrineOfferState {
  * Cadastro da Vitrine. Só existe quando o endereço das contas está configurado e o preço chegou;
  * antes disso, quem se interessa fala com a Inftec.
  */
-export function vitrineSignupUrl(state: VitrineOfferState, size?: VitrineSize): string | null {
+export function vitrineSignupUrl(state: VitrineOfferState, size?: VitrineSize, choice?: VitrineChoice): string | null {
   if (!runtimeEnv.vitrineAccountUrl || state.status !== 'ready') return null
   const query = new URLSearchParams({ produto: 'vitrine', plano: state.offer.code })
   if (size) query.set('produtos', String(size.activeProducts))
+  if (choice?.model) {
+    query.set(BUSINESS_PARAM, choice.business.segment)
+    query.set(MODEL_PARAM, choice.model.modelo)
+  }
   return `${runtimeEnv.vitrineAccountUrl}/cadastro?${query}`
 }
 

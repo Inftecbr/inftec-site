@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import PageMeta from '../components/PageMeta'
 import Button from '../components/ui/Button'
 import { Actions, Band, Heading, TextCard } from '../components/ui/Marketing'
-import exampleSite from '../assets/images/vitrine/imoveis.jpg'
 import { PRODUCT, VITRINE } from '../lib/constants'
 
 const conversation = [
@@ -81,7 +80,7 @@ export default function HomePage() {
             text={VITRINE.summary}
             media={
               <img
-                src={exampleSite}
+                src="/exemplos/telas/imobiliaria.webp"
                 alt="Site de exemplo de uma imobiliária"
                 width={910}
                 height={560}

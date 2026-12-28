@@ -30,14 +30,18 @@ const mix = (a, b, t) => {
   return `#${channels(a).map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
 }
 
-const SCREENS = { 'tela-azul': '#2f6fed', 'tela-verde': '#0f9d8a', 'tela-roxa': '#7a4fd0' }
-const { cena } = await import(pathToFileURL(join(VITRINE, 'tests/fake/scenes.js')).href)
-mkdirSync(join(OUT, 'fotos'), { recursive: true })
-for (const [name, color] of Object.entries(SCREENS))
-  for (const [size, width] of [['mini', 240], ['card', 720], ['page', 1400]]) {
-    const art = cena('tela', color, 0).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width * 0.75}" `)
-    await sharp(Buffer.from(art)).webp({ quality: 78 }).toFile(join(OUT, 'fotos', `${name}-${size}.webp`))
-  }
+/** As mesmas cores do inftec-core (SiteLook.cs): principal, destaque e fundo. */
+const PALETAS = {
+  cobalto: ['#2443e6', '#ffd34e', '#eef1ff'], esmeralda: ['#006b4f', '#c9f26b', '#eaf5ef'], terracota: ['#bd4420', '#ffc9a3', '#fbf0e8'],
+  rubi: ['#ad1440', '#ffb9c9', '#fcf0f2'], petroleo: ['#0a5563', '#ffb79f', '#e8f3f4'], 'meia-noite': ['#1c2454', '#93b6ff', '#eef1f9'],
+  lima: ['#1b1c1f', '#d4f53c', '#f2f3ee'], pista: ['#151517', '#ff4433', '#f4f2f1'], laranja: ['#17191d', '#ff7f1f', '#f5f3f0'],
+  lavanda: ['#5638cf', '#d9ccff', '#f3f0fd'], rose: ['#8a3355', '#f7b9c6', '#faedf0'], ceu: ['#0a63d1', '#b5dcff', '#eaf4ff'],
+}
+const ESTILOS = { classic: 'Galeria', modern: 'Showroom', elegant: 'Revista' }
+for (const loja of LOJAS) {
+  const [estilo, paleta] = loja.modelo.split('.')
+  Object.assign(loja, { style: estilo, cores: PALETAS[paleta] })
+}
 
 for (const loja of LOJAS)
   for (const product of loja.produtos)
@@ -140,7 +144,7 @@ async function build(loja) {
   const pages = { index: '/', busca: '/?order=lowest', privacidade: '/privacidade' }
   for (const { code } of loja.produtos) pages[`produto/${code}`] = `/produto/${code}`
   for (const [name, path] of Object.entries(pages)) {
-    const scripts = ['exemplo.js', ...(name === 'index' || name === 'busca' ? [`${loja.slug}/loja.js`, 'busca.js'] : [])]
+    const scripts = ['modelos.js', 'exemplo.js', ...(name === 'index' || name === 'busca' ? [`${loja.slug}/loja.js`, 'busca.js'] : [])]
     const html = adaptar(
       base,
       (await read(host, path))
@@ -150,7 +154,7 @@ async function build(loja) {
         .replaceAll('/_astro/', '/exemplos/_astro/'),
     )
       .replace('</head>', '<meta name="robots" content="noindex"><link rel="stylesheet" href="/exemplos/exemplo.css"></head>')
-      .replace('<body', `<body data-exemplo="${loja.nome}"`)
+      .replace('<body', `<body data-exemplo="${loja.nome}" data-loja="${loja.slug}"`)
       .replace('</body>', `${scripts.map((file) => `<script src="/exemplos/${file}"></script>`).join('')}</body>`)
     const target = join(folder, `${name}.html`)
     mkdirSync(dirname(target), { recursive: true })
@@ -167,6 +171,13 @@ try {
   cpSync(join(VITRINE, 'dist/client/_astro'), join(OUT, '_astro'), { recursive: true })
   for (const loja of LOJAS) await build(loja)
   await pack()
+  // Os negócios e os modelos em ordem: a página da Vitrine e a barra das lojas de exemplo usam a mesma lista.
+  const negocios = [...new Set(LOJAS.map(({ segment }) => segment))].map((segment) => {
+    const lojas = LOJAS.filter((loja) => loja.segment === segment)
+    return { segment, nome: lojas[0].nome, modelos: lojas.map(({ slug, modelo, empresa }) => ({ slug, modelo, estilo: ESTILOS[modelo.split('.')[0]], empresa })) }
+  })
+  writeFileSync(resolve(HERE, '../../src/features/vitrine/modelos.json'), `${JSON.stringify(negocios, null, 2)}\n`)
+  writeFileSync(join(OUT, 'modelos.js'), `window.EXEMPLO_MODELOS = ${JSON.stringify(negocios)}\n`)
   for (const file of ['exemplo.css', 'exemplo.js']) if (!existsSync(join(OUT, file))) throw new Error(`Falta ${file}`)
 } finally {
   vitrine.kill()
