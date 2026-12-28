@@ -6,25 +6,8 @@ import ModelChooser from '../features/vitrine/ModelChooser'
 import VitrineSignupButton from '../features/vitrine/VitrineSignupButton'
 import { formatCount, formatPrice, useVitrineOffer, type VitrineOfferState } from '../features/vitrine/vitrineOffer'
 import { BUSINESS_PARAM, MODEL_PARAM, readChoice, type VitrineChoice } from '../features/vitrine/vitrineModels'
-import { PRODUCT } from '../lib/constants'
-
-const questions = (trialDays: number | null) => [
-  { title: 'Preciso contratar o SaleFast?', text: 'Não. A Vitrine é um produto completo e você paga só por ela.' },
-  {
-    title: 'E se eu passar do limite de produtos?',
-    text: 'Nada é cobrado sozinho. O site continua no ar e você escolhe se quer mudar de tamanho para colocar mais.',
-  },
-  {
-    title: 'E quando as buscas com IA do mês acabam?',
-    text: 'A busca continua funcionando, só que sem IA, até o mês seguinte.',
-  },
-  trialDays
-    ? {
-        title: 'Quando começo a pagar?',
-        text: `Só depois dos ${trialDays} dias grátis. Se cancelar antes, não paga nada.`,
-      }
-    : { title: 'Posso mudar de tamanho depois?', text: 'Pode. Você escolhe pelo que tem hoje e muda quando precisar.' },
-]
+import { ConversationExample, ProductCard } from '../features/products/ProductCard'
+import { VITRINE } from '../lib/constants'
 
 function Prices({ state, choice }: { state: VitrineOfferState; choice: VitrineChoice }) {
   if (state.status === 'loading')
@@ -68,10 +51,10 @@ function Prices({ state, choice }: { state: VitrineOfferState; choice: VitrineCh
 
 export default function VitrinePage() {
   const offer = useVitrineOffer()
-  const trialDays = offer.status === 'ready' ? offer.offer.trialDays : null
   const navigate = useNavigate()
   const { search, hash } = useLocation()
   const choice = readChoice(new URLSearchParams(search))
+  const example = choice.model ?? choice.business.modelos[0]
   const choose = (segment: string, model?: string, section = hash) => {
     const params = new URLSearchParams({ [BUSINESS_PARAM]: segment, ...(model ? { [MODEL_PARAM]: model } : {}) })
     navigate({ search: `?${params}`, hash: section }, { replace: true })
@@ -101,7 +84,48 @@ export default function VitrinePage() {
         </Actions>
       </Band>
 
-      <Band alt id="exemplos">
+      <Band alt>
+        <Heading
+          title="Por onde você quer começar?"
+          lead="O site é o mesmo. O que muda é quem responde quando o cliente chama."
+        />
+        <div className="grid w-full gap-6 md:grid-cols-2">
+          <ProductCard
+            name="Só a Vitrine"
+            text="O cliente chama pelo site e você responde no WhatsApp da sua empresa. Você paga só a Vitrine."
+            media={
+              <img
+                src={`/exemplos/telas/${example.slug}.webp`}
+                alt={`Site de exemplo ${example.empresa}`}
+                width={910}
+                height={560}
+                loading="lazy"
+                className="aspect-[13/8] w-full object-cover"
+              />
+            }
+            action={
+              <Button variant="primaryLarge" href={choice.model ? '#precos' : '#exemplos'}>
+                {choice.model ? 'Continuar com o meu modelo' : 'Escolher o meu modelo'}
+              </Button>
+            }
+          />
+          <ProductCard
+            name="Vitrine com SaleFast"
+            text="A IA responde na hora e a sua equipe acompanha. Você paga o plano do SaleFast mais a Vitrine."
+            media={<ConversationExample />}
+            action={
+              <Button variant="primaryLarge" href={VITRINE.withSaleFastUrl} external>
+                Ver com o SaleFast
+              </Button>
+            }
+          />
+        </div>
+        <p className="text-balance text-center text-text-soft">
+          Pode começar só com a Vitrine e contratar o SaleFast depois. O site e os produtos continuam os mesmos.
+        </p>
+      </Band>
+
+      <Band id="exemplos">
         <Heading
           title="Escolha o seu negócio e o seu modelo"
           lead="São três modelos para cada tipo de negócio. Abra um deles e navegue como um cliente: veja os produtos, use a busca e os filtros."
@@ -123,7 +147,7 @@ export default function VitrinePage() {
         </p>
       </Band>
 
-      <Band>
+      <Band alt>
         <Heading title="No ar em três passos" />
         <div className="grid w-full gap-6 md:grid-cols-3">
           <TextCard title="1. Escolha o modelo">O site já nasce com ele. Depois você põe o seu logo e muda as cores, se quiser.</TextCard>
@@ -134,7 +158,7 @@ export default function VitrinePage() {
         </div>
       </Band>
 
-      <Band alt id="precos">
+      <Band id="precos">
         <Heading
           title="O preço depende de quantos produtos você tem"
           lead="Todos os tamanhos incluem até 20 mil visitas por mês. Se passar, o site continua no ar e nada é cobrado sozinho."
@@ -151,34 +175,12 @@ export default function VitrinePage() {
           </div>
         ) : null}
         <Prices state={offer} choice={choice} />
-      </Band>
-
-      <Band>
-        <Heading
-          title="Quando quiser, ligue ao SaleFast"
-          lead="A Vitrine funciona sozinha. Se um dia você contratar o SaleFast, os produtos e o site continuam os mesmos, e quem chama pelo site passa a ser atendido pela IA."
-        />
-        <div className="grid w-full gap-6 md:grid-cols-2">
-          <TextCard title="Só a Vitrine">O botão do site abre o WhatsApp da sua empresa e você responde.</TextCard>
-          <TextCard title="Vitrine com SaleFast">
-            A conversa entra no SaleFast. A IA responde na hora e a sua equipe acompanha.
-          </TextCard>
-        </div>
-        <Button variant="secondaryLarge" href={PRODUCT.siteUrl} external>
-          Conhecer o SaleFast
-        </Button>
-      </Band>
-
-      <Band alt>
-        <Heading title="Antes de começar" />
-        <div className="grid w-full gap-6 md:grid-cols-2">
-          {questions(trialDays).map(({ title, text }) => (
-            <TextCard key={title} title={title}>
-              {text}
-            </TextCard>
-          ))}
-        </div>
-        <VitrineSignupButton offer={offer} choice={choice} />
+        <Link
+          to={{ pathname: VITRINE.questionsPath, search }}
+          className="inline-flex min-h-11 items-center px-2 text-center font-semibold text-data underline"
+        >
+          Tem dúvidas antes de começar? Veja as respostas
+        </Link>
       </Band>
     </>
   )
