@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
+import { amountText } from '../../../portal/format'
 
 const fieldClass =
   'w-full rounded-lg border border-border bg-bg-secondary portal-input-density text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-data/30'
@@ -24,13 +25,13 @@ export function PortalField({
   )
 }
 
-/** Quantidades aceitam só algarismos; valores, também ponto e vírgula. */
-const REFUSED: Partial<Record<string, RegExp>> = { numeric: /\D/g, decimal: /[^\d.,]/g }
+/** Quantidades aceitam só algarismos; valores, também ponto, vírgula e "mil". */
+const ACCEPTED: Partial<Record<string, (text: string) => string>> = { numeric: (text) => text.replace(/\D/g, ''), decimal: amountText }
 
 export function PortalInput({ onChange, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  const refused = REFUSED[props.inputMode ?? '']
+  const accepted = ACCEPTED[props.inputMode ?? '']
   const change: InputHTMLAttributes<HTMLInputElement>['onChange'] = (e) => {
-    if (refused) e.target.value = e.target.value.replace(refused, '')
+    if (accepted && accepted(e.target.value) !== e.target.value) e.target.value = accepted(e.target.value)
     onChange?.(e)
   }
   return <input {...props} onChange={onChange && change} className={`${fieldClass} ${props.className ?? ''}`} />

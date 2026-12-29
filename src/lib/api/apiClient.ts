@@ -35,12 +35,18 @@ async function parseJsonBody(response: Response): Promise<unknown> {
 }
 
 /** Mensagem do core (`{ error, message }` ou ProblemDetails), em português, quando houver. */
+/** Frases que o servidor responde em inglês quando recusa o formulário antes das regras do produto. */
+const IN_PORTUGUESE: Record<string, string> = {
+  'One or more validation errors occurred.': 'Confira os campos: há um valor grande demais ou em um formato que não dá para ler.',
+  'An unexpected error occurred.': 'Algo deu errado aqui. Tente de novo em instantes.',
+}
+
 function serverMessage(body: unknown): string | undefined {
   if (typeof body !== 'object' || body === null) return undefined
   const record = body as Record<string, unknown>
   for (const key of ['message', 'detail', 'title']) {
     const value = record[key]
-    if (typeof value === 'string' && value.trim() !== '') return value
+    if (typeof value === 'string' && value.trim() !== '') return IN_PORTUGUESE[value] ?? value
   }
   return undefined
 }
