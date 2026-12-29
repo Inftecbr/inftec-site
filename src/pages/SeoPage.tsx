@@ -1,15 +1,8 @@
 import PageMeta from '../components/PageMeta'
 import Button from '../components/ui/Button'
 import { Actions, Band, Heading, TextCard } from '../components/ui/Marketing'
+import { contactPath } from '../features/contact/firstContact'
 import { COMPANY, SEO } from '../lib/constants'
-
-const message = `Olá! Quero que a minha empresa seja encontrada no Google.
-
-Endereço do site (se já tiver):
-Cidade:
-O que a empresa vende:
-`
-const contact = `mailto:${COMPANY.email}?subject=${encodeURIComponent('Quero ser encontrado no Google')}&body=${encodeURIComponent(message)}`
 
 export default function SeoPage() {
   return (
@@ -27,7 +20,7 @@ export default function SeoPage() {
           lead="SEO é o trabalho de fazer a sua empresa aparecer nas buscas do Google. A gente cuida disso no site que você já tem, mesmo que ele não tenha sido feito pela Inftec."
         />
         <Actions>
-          <Button variant="primaryLarge" href={contact} external>
+          <Button variant="primaryLarge" href={contactPath('seo')}>
             Falar com a Inftec
           </Button>
           <Button variant="secondaryLarge" href="#o-que-fazemos">
@@ -89,7 +82,7 @@ export default function SeoPage() {
           title="Vamos ver como a sua empresa aparece hoje?"
           lead="Mande o endereço do seu site, a sua cidade e o que você vende. A gente responde com o próximo passo."
         />
-        <Button variant="primaryLarge" href={contact} external>
+        <Button variant="primaryLarge" href={contactPath('seo')}>
           Falar com a Inftec
         </Button>
         <p className="text-center text-text-soft">

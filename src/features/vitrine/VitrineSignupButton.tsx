@@ -1,4 +1,5 @@
 import Button from '../../components/ui/Button'
+import { contactPath } from '../contact/firstContact'
 import type { VitrineChoice } from './vitrineModels'
 import { vitrineSignupUrl, type VitrineOfferState, type VitrineSize } from './vitrineOffer'
 
@@ -9,7 +10,7 @@ export default function VitrineSignupButton({ offer, size, choice, label }: Prop
   const url = vitrineSignupUrl(offer, size, choice)
   if (!url || offer.status !== 'ready')
     return (
-      <Button variant="primaryLarge" href="/contato">
+      <Button variant="primaryLarge" href={contactPath('vitrine')}>
         Falar com a Inftec
       </Button>
     )
