@@ -84,6 +84,18 @@ export function subscriptionPeriod(status: string | null | undefined, expiresAtU
   return `até ${billingDay(expiresAtUtc)}`
 }
 
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Quem fez: o e-mail quando existe; um identificador interno (auth0|..., google-oauth2|..., GUID) não aparece na tela. */
+export function who(value: string | null | undefined): string {
+  const text = (value ?? '').trim()
+  if (!text) return '—'
+  if (text.includes('@')) return text
+  if (/^(system|sistema|worker|scheduler)\b/i.test(text)) return 'Sistema'
+  if (text.includes('|') || GUID.test(text)) return 'Sem e-mail registrado'
+  return text
+}
+
 /** Data sem hora ("2026-10-01"): não passa por fuso, senão viraria o dia anterior no Brasil. */
 export function calendarDay(value: string): string {
   return value.slice(0, 10).split('-').reverse().join('/')

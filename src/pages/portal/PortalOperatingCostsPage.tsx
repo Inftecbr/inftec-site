@@ -5,7 +5,7 @@ import { PortalActionButton } from '../../components/portal/layout/PortalPageToo
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { OperatingCostsRequest } from '../../portal/api/schema'
-import { dateTime, parseAmount } from '../../portal/format'
+import { dateTime, parseAmount, who } from '../../portal/format'
 import { useOperatingCosts, useSaveOperatingCosts } from '../../portal/query/hooks'
 
 type CostKey = keyof OperatingCostsRequest
@@ -96,7 +96,7 @@ export default function PortalOperatingCostsPage() {
       />
       <p className="text-xs text-text-muted">
         {saved.data.updatedAtUtc
-          ? `Atualizados em ${dateTime(saved.data.updatedAtUtc)} por ${saved.data.updatedBy ?? '—'}.`
+          ? `Atualizados em ${dateTime(saved.data.updatedAtUtc)} por ${who(saved.data.updatedBy)}.`
           : 'Ainda com os números iniciais do sistema. Os custos fixos começam em zero até a equipe informar.'}
       </p>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">

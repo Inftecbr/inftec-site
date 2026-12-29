@@ -23,6 +23,7 @@ import {
   subscriptionPeriod,
   subscriptionStatus,
   tenantStatus,
+  who,
 } from '../../portal/format'
 import {
   useInvoices,
@@ -373,7 +374,7 @@ export default function PortalTenantDetailPage() {
                           value={`${date(courtesy.data.open.startsAtUtc)} até ${date(courtesy.data.open.endsAtUtc)}`}
                         />
                         <Row label="Motivo" value={courtesy.data.open.reason || '—'} />
-                        <Row label="Concedida por" value={courtesy.data.open.grantedBy || '—'} />
+                        <Row label="Concedida por" value={who(courtesy.data.open.grantedBy)} />
                       </dl>
                       <PortalActionButton
                         onClick={() => {
@@ -485,7 +486,7 @@ export default function PortalTenantDetailPage() {
                     { id: 'when', header: 'Quando', render: (a) => dateTime(a.occurredAtUtc) },
                     { id: 'what', header: 'O quê', render: (a) => actionLabel(a.action) },
                     { id: 'reason', header: 'Motivo', render: (a) => a.reason || '—' },
-                    { id: 'who', header: 'Quem', render: (a) => <span className="text-xs">{a.actor || '—'}</span> },
+                    { id: 'who', header: 'Quem', render: (a) => <span className="text-xs">{who(a.actor)}</span> },
                   ]}
                 />
               </PortalDataCard>

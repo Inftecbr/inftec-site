@@ -7,7 +7,7 @@ import PortalPageToolbar, { PortalActionButton } from '../../components/portal/l
 import { PortalDataCard, PortalErrorState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { TeamMember } from '../../portal/api/schema'
-import { dateTime } from '../../portal/format'
+import { dateTime, who } from '../../portal/format'
 import { useBackofficeMe, useTeam, useTeamMutations } from '../../portal/query/hooks'
 
 export default function PortalTeamPage() {
@@ -120,7 +120,7 @@ export default function PortalTeamPage() {
                 render: (m) => (
                   <span className="text-xs">
                     {dateTime(m.grantedAtUtc)}
-                    <span className="block text-text-muted">por {m.grantedBy || '—'}</span>
+                    <span className="block text-text-muted">por {who(m.grantedBy)}</span>
                   </span>
                 ),
               },
@@ -131,7 +131,7 @@ export default function PortalTeamPage() {
                   m.revokedAtUtc ? (
                     <span className="text-xs">
                       {dateTime(m.revokedAtUtc)}
-                      <span className="block text-text-muted">por {m.revokedBy || '—'}</span>
+                      <span className="block text-text-muted">por {who(m.revokedBy)}</span>
                     </span>
                   ) : (
                     '—'

@@ -13,7 +13,7 @@ import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { addonAmountError, dateTime, money, number, offerStatus, parseAmount, priceRuleError } from '../../portal/format'
+import { addonAmountError, dateTime, money, number, offerStatus, parseAmount, priceRuleError, who } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
 import { separateDraft, separateItems, separatePricesFrom, type SeparateDraft } from '../../portal/separatePrices'
 import {
@@ -873,7 +873,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
               ),
             },
             { id: 'price', header: 'Preço', render: (v) => priceLabel(v) },
-            { id: 'created', header: 'Criada', render: (v) => `${dateTime(v.createdAtUtc)} · ${v.createdBy ?? '—'}` },
+            { id: 'created', header: 'Criada', render: (v) => `${dateTime(v.createdAtUtc)} · ${who(v.createdBy)}` },
             {
               id: 'published',
               header: 'Publicada',
