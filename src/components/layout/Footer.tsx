@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { COMPANY, PRODUCT, VITRINE } from '../../lib/constants'
+import { COMPANY, PRODUCT, SEO, VITRINE } from '../../lib/constants'
 import { DOMAINS } from '../../config/domains'
 import { BUSINESS_PARAM, BUSINESSES } from '../../features/vitrine/vitrineModels'
 
@@ -46,6 +46,14 @@ export default function Footer() {
                 <a href={PRODUCT.siteUrl} target="_blank" rel="noopener noreferrer" className="hover:text-text-primary">
                   {PRODUCT.name} ↗
                 </a>
+              </li>
+            </ul>
+            <p className="text-xs font-medium uppercase tracking-wider text-text-muted mb-4 mt-8">Serviços</p>
+            <ul className="space-y-2 text-sm text-text-secondary">
+              <li>
+                <Link to={SEO.path} className="hover:text-text-primary">
+                  {SEO.name}
+                </Link>
               </li>
             </ul>
           </div>

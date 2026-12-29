@@ -52,6 +52,12 @@ export const VITRINE = {
   withSaleFastUrl: `${DOMAINS.SALEFAST_SITE_URL}/vitrine`,
 } as const
 
+/** Serviço feito pela equipe, para qualquer site. Sem preço publicado por enquanto. */
+export const SEO = {
+  name: 'SEO',
+  path: '/servicos/seo',
+} as const
+
 export const PORTAL_LABELS = {
   inftecPortal: 'Portal INFTEC',
   salefastApp: 'SaleFast App',

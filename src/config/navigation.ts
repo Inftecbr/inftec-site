@@ -1,4 +1,4 @@
-import { PRODUCT, VITRINE } from '../lib/constants'
+import { PRODUCT, SEO, VITRINE } from '../lib/constants'
 
 export type HeaderLink = { label: string; href: string; external?: boolean }
 export type HeaderProduct = HeaderLink & { description: string }
@@ -9,6 +9,7 @@ export const HEADER_PRODUCTS: HeaderProduct[] = [
 ]
 
 export const HEADER_LINKS: HeaderLink[] = [
+  { label: 'Serviços', href: SEO.path },
   { label: 'Empresa', href: '/empresa' },
   { label: 'Segurança', href: '/seguranca' },
   { label: 'Contato', href: '/contato' },
