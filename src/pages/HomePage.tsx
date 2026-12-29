@@ -3,6 +3,7 @@ import Button from '../components/ui/Button'
 import { Actions, Band, Heading, TextCard } from '../components/ui/Marketing'
 import { ConversationExample, ProductCard } from '../features/products/ProductCard'
 import { PRODUCT, VITRINE } from '../lib/constants'
+import { BusinessSection, CompanySection, ConnectionsSection, SecuritySection } from '../sections/home/CompanySections'
 
 export default function HomePage() {
   return (
@@ -76,6 +77,11 @@ export default function HomePage() {
           <TextCard title="Organize">Com CRM e Agendamento, nenhum negócio e nenhuma visita dependem da sua memória.</TextCard>
         </div>
       </Band>
+
+      <BusinessSection />
+      <ConnectionsSection />
+      <SecuritySection />
+      <CompanySection />
 
       <Band alt>
         <Heading title="Quer ajuda para escolher?" lead="Conte o que a sua empresa vende. A gente mostra por onde começar." />
