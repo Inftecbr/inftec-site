@@ -56,6 +56,34 @@ export function date(value: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d)
 }
 
+const billingDayFmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+})
+
+/** Dia da cobrança no fuso da cobrança (Brasília), o mesmo que o SaleFast mostra ao cliente. */
+export function billingDay(value: string | null | undefined): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? '—' : billingDayFmt.format(d)
+}
+
+/** Último dia de uso de um período que termina na virada para `endsAtUtc`: o dia antes da cobrança. */
+export function lastDayBefore(endsAtUtc: string | null | undefined): string {
+  if (!endsAtUtc) return '—'
+  const t = Date.parse(endsAtUtc)
+  return Number.isNaN(t) ? '—' : billingDayFmt.format(new Date(t - 1))
+}
+
+/** O fim da assinatura como o cliente lê no SaleFast: no teste, o último dia grátis e o dia da 1ª cobrança. */
+export function subscriptionPeriod(status: string | null | undefined, expiresAtUtc: string | null | undefined): string {
+  if ((status ?? '').toLowerCase() === 'trial')
+    return `teste grátis até ${lastDayBefore(expiresAtUtc)}, 1ª cobrança em ${billingDay(expiresAtUtc)}`
+  return `até ${billingDay(expiresAtUtc)}`
+}
+
 /** Data sem hora ("2026-10-01"): não passa por fuso, senão viraria o dia anterior no Brasil. */
 export function calendarDay(value: string): string {
   return value.slice(0, 10).split('-').reverse().join('/')

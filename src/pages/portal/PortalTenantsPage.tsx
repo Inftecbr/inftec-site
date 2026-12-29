@@ -9,7 +9,7 @@ import { PortalDataCard, PortalErrorState, PortalPageHeader } from '../../compon
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { errorMessage } from '../../lib/api/apiError'
 import type { TenantStatusFilter } from '../../portal/api/schema'
-import { date, subscriptionStatus, tenantStatus } from '../../portal/format'
+import { subscriptionPeriod, subscriptionStatus, tenantStatus } from '../../portal/format'
 import { useTenants } from '../../portal/query/hooks'
 
 const PAGE_SIZE = 25
@@ -116,7 +116,9 @@ export default function PortalTenantsPage() {
                   return (
                     <span className="flex flex-col gap-1">
                       <PortalStatusBadge label={s.label} tone={s.tone} />
-                      <span className="text-xs text-text-muted">até {date(t.activeSubscription.expiresAtUtc)}</span>
+                      <span className="text-xs text-text-muted">
+                        {subscriptionPeriod(t.activeSubscription.status, t.activeSubscription.expiresAtUtc)}
+                      </span>
                     </span>
                   )
                 },

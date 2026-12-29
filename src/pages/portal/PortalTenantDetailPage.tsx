@@ -20,6 +20,7 @@ import {
   money,
   optionalModuleState,
   sitePlanState,
+  subscriptionPeriod,
   subscriptionStatus,
   tenantStatus,
 } from '../../portal/format'
@@ -286,7 +287,7 @@ export default function PortalTenantDetailPage() {
                     label="Assinatura"
                     value={
                       overview.activeSubscription
-                        ? `${subscriptionStatus(overview.activeSubscription.status).label} · ${date(overview.activeSubscription.startAtUtc)} até ${date(overview.activeSubscription.expiresAtUtc)}`
+                        ? `${subscriptionStatus(overview.activeSubscription.status).label} · desde ${date(overview.activeSubscription.startAtUtc)}, ${subscriptionPeriod(overview.activeSubscription.status, overview.activeSubscription.expiresAtUtc)}`
                         : 'Sem assinatura'
                     }
                   />
