@@ -1,3 +1,4 @@
+import { COMPANY } from '../../lib/constants'
 import { BUSINESSES } from '../vitrine/vitrineModels'
 
 /** O número que a Inftec atende pessoalmente. */
@@ -25,6 +26,10 @@ export const BUSINESS_OPTIONS = [...BUSINESSES.map(({ nome }) => nome), 'Outro n
 export type FirstContact = { name: string; business: string; subject: SubjectId; note: string }
 
 export const whatsAppUrl = (text: string) => `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(text)}`
+
+/** O programa de e-mail abre com destinatário, assunto e texto preenchidos: nunca um e-mail vazio. */
+export const firstContactEmailUrl = (contact: FirstContact) =>
+  `mailto:${COMPANY.email}?subject=${encodeURIComponent(`Contato pelo site: ${contact.name.trim()}, ${contact.business}`)}&body=${encodeURIComponent(firstContactMessage(contact).replace(/\r?\n/g, '\r\n'))}`
 
 /** A mensagem já diz quem é, o que vende e o que procura: quem responde não precisa perguntar de novo. */
 export function firstContactMessage({ name, business, subject, note }: FirstContact): string {

@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BUSINESS_OPTIONS, firstContactMessage, readSubject, SUBJECTS, whatsAppUrl, type FirstContact } from './firstContact'
+import { BUSINESS_OPTIONS, firstContactEmailUrl, firstContactMessage, readSubject, SUBJECTS, whatsAppUrl, type FirstContact } from './firstContact'
 
 const control =
   'min-h-12 w-full rounded-lg border border-line bg-bg-deep px-4 py-3 text-base text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warning'
@@ -8,7 +8,7 @@ const label = 'text-center font-semibold text-text-primary'
 
 type Errors = Partial<Record<'name' | 'business', string>>
 
-/** Três perguntas curtas que viram uma mensagem pronta no WhatsApp. Nada é gravado nem enviado pelo site. */
+/** Três perguntas curtas que viram uma mensagem pronta, no WhatsApp ou no e-mail. Nada é gravado nem enviado pelo site. */
 export default function FirstContactForm() {
   const [params] = useSearchParams()
   const [draft, setDraft] = useState<FirstContact>(() => ({ name: '', business: '', subject: readSubject(params), note: '' }))
@@ -123,18 +123,23 @@ export default function FirstContactForm() {
         />
       </div>
 
-      <div className="flex flex-col items-center gap-3 md:col-span-2">
+      <div className="grid gap-3 md:col-span-2 md:grid-cols-2 md:gap-x-6">
         <a
           id="contato-abrir-whatsapp"
           href={whatsAppUrl(firstContactMessage(draft))}
           target="_blank"
           rel="noopener noreferrer"
           onClick={check}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-accent bg-accent px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-accent bg-accent px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Continuar no WhatsApp
         </a>
-        <p className="text-balance text-center text-text-soft">O WhatsApp abre com a sua mensagem pronta. É só tocar em enviar.</p>
+        <a href={firstContactEmailUrl(draft)} onClick={check} className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-line px-6 py-3 text-base font-semibold text-text-primary transition-colors hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Continuar por e-mail
+        </a>
+        <p className="text-balance text-center text-text-soft md:col-span-2">
+          A mensagem já vai pronta. É só tocar em enviar. Se o e-mail não abrir, copie o endereço logo abaixo.
+        </p>
       </div>
     </form>
   )
