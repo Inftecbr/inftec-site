@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { COMPANY, PRODUCT, VITRINE } from '../../lib/constants'
 import { DOMAINS } from '../../config/domains'
+import { BUSINESS_PARAM, BUSINESSES } from '../../features/vitrine/vitrineModels'
 
 const legalLinks = [
   { to: '/privacidade', label: 'Privacidade' },
@@ -13,11 +14,13 @@ export default function Footer() {
   return (
     <footer className="border-t border-border bg-bg-primary py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2 lg:col-span-1">
+        <div className="grid gap-10 grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr_1.2fr]">
+          <div className="col-span-2 lg:col-span-1">
             <p className="text-sm font-semibold text-text-primary">{COMPANY.legalName}</p>
             <p className="mt-2 text-sm text-text-secondary leading-relaxed">{COMPANY.shortDescription}</p>
             <p className="mt-4 text-xs text-text-muted">CNPJ {COMPANY.cnpj}</p>
+            <p className="mt-1 text-xs text-text-muted">{COMPANY.city}</p>
+            <p className="mt-1 text-xs text-text-muted">{COMPANY.email}</p>
           </div>
 
           <div>
@@ -44,6 +47,19 @@ export default function Footer() {
                   {PRODUCT.name} ↗
                 </a>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-text-muted mb-4">Seu negócio</p>
+            <ul className="space-y-2 text-sm text-text-secondary">
+              {BUSINESSES.map(({ segment, nome }) => (
+                <li key={segment}>
+                  <Link to={`/vitrine?${BUSINESS_PARAM}=${segment}#exemplos`} className="hover:text-text-primary">
+                    {nome}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
