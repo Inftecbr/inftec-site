@@ -14,6 +14,7 @@ import PrivacidadeExclusaoRedirect from '../pages/PrivacidadeExclusaoPage'
 import PrivacidadeResumoPage from '../pages/PrivacidadeResumoPage'
 import TermosPage from '../pages/TermosPage'
 import CookiesPage from '../pages/CookiesPage'
+import NotFoundPage from '../pages/NotFoundPage'
 import { SEO } from '../lib/constants'
 import LegacyRouteRedirect, { SolucoesLegacyRedirect } from '../pages/LegacyRouteRedirect'
 
@@ -49,6 +50,7 @@ export function publicRoutes() {
       <Route path="/termos" element={<TermosPage />} />
       <Route path="/remocao-de-dados" element={<RemocaoDadosPage />} />
       <Route path="/cookies" element={<CookiesPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </>
   )
 }
