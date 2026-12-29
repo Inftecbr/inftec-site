@@ -4,6 +4,7 @@ import HomePage from '../pages/HomePage'
 import VitrinePage from '../pages/VitrinePage'
 import VitrineDuvidasPage from '../pages/VitrineDuvidasPage'
 import ProdutosPage from '../pages/ProdutosPage'
+import SeoPage from '../pages/SeoPage'
 import SegurancaPage from '../pages/SegurancaPage'
 import EmpresaPage from '../pages/EmpresaPage'
 import ContatoPage from '../pages/ContatoPage'
@@ -13,6 +14,7 @@ import PrivacidadeExclusaoRedirect from '../pages/PrivacidadeExclusaoPage'
 import PrivacidadeResumoPage from '../pages/PrivacidadeResumoPage'
 import TermosPage from '../pages/TermosPage'
 import CookiesPage from '../pages/CookiesPage'
+import { SEO } from '../lib/constants'
 import LegacyRouteRedirect, { SolucoesLegacyRedirect } from '../pages/LegacyRouteRedirect'
 
 const EcossistemaPage = lazy(() => import('../pages/public/EcossistemaPage'))
@@ -36,6 +38,8 @@ export function publicRoutes() {
       <Route path="/produto" element={<LegacyRouteRedirect kind="internal" to="/produtos" />} />
       <Route path="/plataforma" element={<LegacyRouteRedirect kind="internal" to="/ecossistema" />} />
       <Route path="/solucoes" element={<SolucoesLegacyRedirect />} />
+      <Route path={SEO.path} element={<SeoPage />} />
+      <Route path="/servicos" element={<LegacyRouteRedirect kind="internal" to={SEO.path} />} />
       <Route path="/seguranca" element={<SegurancaPage />} />
       <Route path="/empresa" element={<EmpresaPage />} />
       <Route path="/contato" element={<ContatoPage />} />
