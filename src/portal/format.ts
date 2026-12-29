@@ -20,12 +20,31 @@ export function number(value: number, decimals = 1): string {
 
 const WITH_THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/
 const PLAIN_NUMBER = /^\d+([.,]\d+)?$/
+const AMOUNT_SCALE = /^([\d.,]+)\s*(milh(?:[aã]o|[oõ]es)|mil|mi)$/i
+const TYPED_SCALE = /(\d[\d.,]*)\s*(milh(?:[aã]o?|[oõ](?:es?)?)?|mil?|m)/i
+const amountDigits = (text: string) => text.replace(/[^\d.,-]/g, '')
 
 /**
- * Lê um valor digitado em português: "1.500", "1.500,50", "1500,5" e também "12.5".
+ * O que um campo de valor deixa digitar: algarismos, ponto, vírgula e as palavras "mil", "milhão" e "milhões".
+ * Apagar "mil" de "12 mil" deixaria R$ 12. O sinal de menos fica, para a conferência recusar.
+ */
+export function amountText(text: string): string {
+  const scale = TYPED_SCALE.exec(text)
+  if (!scale) return amountDigits(text)
+  const before = amountDigits(text.slice(0, scale.index))
+  return `${before}${scale[1]} ${scale[2]}${amountDigits(text.slice(scale.index + scale[0].length))}`
+}
+
+/**
+ * Lê um valor digitado em português: "1.500", "1.500,50", "1500,5", "12 mil" e também "12.5".
  * Ponto seguido de três algarismos separa milhar. Nulo quando está vazio, é negativo ou não dá para entender.
  */
 export function parseAmount(text: string): number | null {
+  const scaled = AMOUNT_SCALE.exec(text.trim())
+  if (scaled) {
+    const value = parseAmount(scaled[1])
+    return value === null ? null : Number((value * (scaled[2].toLowerCase() === 'mil' ? 1_000 : 1_000_000)).toFixed(6))
+  }
   const typed = text.trim()
   if (WITH_THOUSANDS.test(typed)) return Number(typed.replace(/\./g, '').replace(',', '.'))
   return PLAIN_NUMBER.test(typed) ? Number(typed.replace(',', '.')) : null
@@ -35,6 +54,46 @@ export function date(value: string | null | undefined): string {
   if (!value) return '—'
   const d = new Date(value)
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d)
+}
+
+const billingDayFmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+})
+
+/** Dia da cobrança no fuso da cobrança (Brasília), o mesmo que o SaleFast mostra ao cliente. */
+export function billingDay(value: string | null | undefined): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? '—' : billingDayFmt.format(d)
+}
+
+/** Último dia de uso de um período que termina na virada para `endsAtUtc`: o dia antes da cobrança. */
+export function lastDayBefore(endsAtUtc: string | null | undefined): string {
+  if (!endsAtUtc) return '—'
+  const t = Date.parse(endsAtUtc)
+  return Number.isNaN(t) ? '—' : billingDayFmt.format(new Date(t - 1))
+}
+
+/** O fim da assinatura como o cliente lê no SaleFast: no teste, o último dia grátis e o dia da 1ª cobrança. */
+export function subscriptionPeriod(status: string | null | undefined, expiresAtUtc: string | null | undefined): string {
+  if ((status ?? '').toLowerCase() === 'trial')
+    return `teste grátis até ${lastDayBefore(expiresAtUtc)}, 1ª cobrança em ${billingDay(expiresAtUtc)}`
+  return `até ${billingDay(expiresAtUtc)}`
+}
+
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Quem fez: o e-mail quando existe; um identificador interno (auth0|..., google-oauth2|..., GUID) não aparece na tela. */
+export function who(value: string | null | undefined): string {
+  const text = (value ?? '').trim()
+  if (!text) return '—'
+  if (text.includes('@')) return text
+  if (/^(system|sistema|worker|scheduler)\b/i.test(text)) return 'Sistema'
+  if (text.includes('|') || GUID.test(text)) return 'Sem e-mail registrado'
+  return text
 }
 
 /** Data sem hora ("2026-10-01"): não passa por fuso, senão viraria o dia anterior no Brasil. */

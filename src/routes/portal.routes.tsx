@@ -58,6 +58,8 @@ export function portalRoutes() {
           <Route path="users" element={<Navigate to="/app/team" replace />} />
           <Route path="subscriptions" element={<Navigate to="/app/tenants" replace />} />
           <Route path="integrations" element={<Navigate to="/app/diagnostics" replace />} />
+          {/* Endereço que não existe no back-office: volta para o painel em vez de uma tela vazia. */}
+          <Route path="*" element={<Navigate to="/app/dashboard" replace />} />
         </Route>
       </Route>
     </>
