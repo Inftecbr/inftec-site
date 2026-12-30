@@ -5018,6 +5018,7 @@ export interface components {
             state: string | null;
             /** Format: date-time */
             offFromUtc: string | null;
+            startsOff?: boolean;
         };
         ContractedOptionalModulesDto: {
             offerName: string | null;

@@ -818,6 +818,17 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
               goal
             )}
           />
+          {terms.modules.some((key) => key in terms.optional && terms.startsOff.includes(key)) ? (
+            <p className="mt-2 text-sm text-text-secondary" data-testid="profitability-apart-note">
+              Esta conta não inclui os itens vendidos à parte:{' '}
+              {terms.modules
+                .filter((key) => key in terms.optional && terms.startsOff.includes(key))
+                .map((key) => `${moduleName(key)} (+ ${money(parseAmount(terms.optional[key]) ?? 0)}/mês)`)
+                .join(' e ')}
+              . Eles só trazem receita e custo quando o cliente liga. O custo deles (a IA que escreve os textos e a guarda do vídeo)
+              ainda não é medido por este painel.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
