@@ -39,6 +39,8 @@ type TermsDraft = {
   modules: string[]
   /** Valor por mês dos módulos que o cliente pode desligar. */
   optional: Record<string, string>
+  /** Entre os opcionais, os vendidos à parte: fora do preço do plano, começam desligados e somam quando o cliente liga. */
+  startsOff: string[]
   quotas: Record<string, QuotaDraft>
   siteBands: SiteBandDraft[]
   /** Valor por mês de cada número de WhatsApp a mais. Nulo: o plano não vende. */
@@ -57,6 +59,7 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
     trialDays: String(version?.trialDays ?? 0),
     modules: [...(version?.modules ?? [])],
     optional: Object.fromEntries((version?.optionalModules ?? []).map((x) => [x.moduleKey ?? '', String(x.amount)])),
+    startsOff: (version?.optionalModules ?? []).filter((x) => x.startsOff).map((x) => x.moduleKey ?? ''),
     quotas: Object.fromEntries(
       (version?.quotas ?? []).map((q) => [
         q.quotaKey ?? '',
@@ -318,9 +321,9 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       ? []
       : terms.modules
           .filter((key) => key in terms.optional)
-          .map((key) => ({ moduleKey: key, amount: parseAmount(terms.optional[key]) ?? 0 }))
+          .map((key) => ({ moduleKey: key, amount: parseAmount(terms.optional[key]) ?? 0, startsOff: terms.startsOff.includes(key) }))
     if (optionalModules.some((x) => !(x.amount > 0))) {
-      toast.error('Informe o valor por mês de cada módulo que o cliente pode desligar.')
+      toast.error('Informe o valor por mês de cada módulo opcional ou vendido à parte.')
       return null
     }
     const quotas = visibleQuotaTypes()
@@ -472,8 +475,16 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
   function setOptional(key: string, amount: string | null) {
     setTerms((t) => {
       const { [key]: _removed, ...others } = t.optional
-      return { ...t, optional: amount === null ? others : { ...others, [key]: amount } }
+      return {
+        ...t,
+        optional: amount === null ? others : { ...others, [key]: amount },
+        startsOff: amount === null ? t.startsOff.filter((x) => x !== key) : t.startsOff,
+      }
     })
+  }
+
+  function setStartsOff(key: string, on: boolean) {
+    setTerms((t) => ({ ...t, startsOff: on ? [...t.startsOff.filter((x) => x !== key), key] : t.startsOff.filter((x) => x !== key) }))
   }
 
   function setQuota(key: string, patch: Partial<QuotaDraft>) {
@@ -686,6 +697,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                   moduleKeys={(modules.data ?? []).map((x) => x.key ?? '').filter((key) => key !== STOREFRONT_MODULE && terms.modules.includes(key))}
                   moduleName={moduleName}
                   onChange={setOptional}
+                  onStartsOff={setStartsOff}
                 />
               ) : null}
 
@@ -799,13 +811,24 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
               {
                 price: terms.price,
                 onRequest: terms.onRequest,
-                optionalAmounts: terms.modules.filter((key) => key in terms.optional).map((key) => terms.optional[key]),
+                optionalAmounts: terms.modules.filter((key) => key in terms.optional && !terms.startsOff.includes(key)).map((key) => terms.optional[key]),
                 quotas: Object.fromEntries(visibleQuotaTypes().map((q) => [q.key ?? '', terms.quotas[q.key ?? '']])),
                 site: siteTerms(),
               },
               goal
             )}
           />
+          {terms.modules.some((key) => key in terms.optional && terms.startsOff.includes(key)) ? (
+            <p className="mt-2 text-sm text-text-secondary" data-testid="profitability-apart-note">
+              Esta conta não inclui os itens vendidos à parte:{' '}
+              {terms.modules
+                .filter((key) => key in terms.optional && terms.startsOff.includes(key))
+                .map((key) => `${moduleName(key)} (+ ${money(parseAmount(terms.optional[key]) ?? 0)}/mês)`)
+                .join(' e ')}
+              . Eles só trazem receita e custo quando o cliente liga. O custo deles (a IA que escreve os textos e a guarda do vídeo)
+              ainda não é medido por este painel.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -905,27 +928,34 @@ function OptionalModulesFields({
   moduleKeys,
   moduleName,
   onChange,
+  onStartsOff,
 }: {
   terms: TermsDraft
   moduleKeys: string[]
   moduleName: (key: string) => string
   onChange: (key: string, amount: string | null) => void
+  onStartsOff: (key: string, on: boolean) => void
 }) {
-  const amounts = terms.modules.filter((key) => key in terms.optional).map((key) => parseAmount(terms.optional[key]) ?? 0)
+  const optionalKeys = terms.modules.filter((key) => key in terms.optional)
+  const amountOf = (key: string) => parseAmount(terms.optional[key]) ?? 0
+  const amounts = optionalKeys.filter((key) => !terms.startsOff.includes(key)).map(amountOf)
+  const apart = optionalKeys.filter((key) => terms.startsOff.includes(key))
   const price = parseAmount(terms.price) ?? 0
   const base = price - amounts.reduce((sum, amount) => sum + amount, 0)
   return (
     <div>
-      <p className="text-sm font-medium text-text-primary">Módulos que o cliente pode desligar</p>
+      <p className="text-sm font-medium text-text-primary">Módulos que o cliente pode desligar ou comprar à parte</p>
       <p className="text-xs text-text-muted mt-0.5">
-        Vêm ligados. O valor já está dentro do preço do plano e sai da mensalidade quando o cliente desliga.
+        Sem marcar "Vendido à parte", o módulo vem ligado: o valor já está dentro do preço do plano e sai da mensalidade quando o
+        cliente desliga. Marcando, ele fica fora do preço do plano, começa desligado e soma o valor à mensalidade quando o cliente liga
+        dentro do sistema.
       </p>
       <div className="mt-3 space-y-3">
         {moduleKeys.map((key) => {
           const amount = terms.optional[key]
           const optional = amount !== undefined
           return (
-            <div key={key} className="grid gap-3 sm:grid-cols-[260px_220px] sm:items-start">
+            <div key={key} className="grid gap-3 sm:grid-cols-[260px_220px_1fr] sm:items-start">
               <PortalCheck label={moduleName(key)} checked={optional} onChange={(v) => onChange(key, v ? '' : null)} />
               {optional ? (
                 <PortalField label="Valor por mês (R$)" error={addonAmountError(amount)}>
@@ -937,6 +967,13 @@ function OptionalModulesFields({
                   />
                 </PortalField>
               ) : null}
+              {optional ? (
+                <PortalCheck
+                  label={`Vendido à parte: ${moduleName(key)} começa desligado`}
+                  checked={terms.startsOff.includes(key)}
+                  onChange={(v) => onStartsOff(key, v)}
+                />
+              ) : null}
             </div>
           )
         })}
@@ -944,6 +981,12 @@ function OptionalModulesFields({
       {amounts.length > 0 && base > 0 ? (
         <p className="mt-3 text-sm text-text-secondary">
           Com tudo ligado: {money(price)}/mês. Com todos desligados: {money(base)}/mês.
+        </p>
+      ) : null}
+      {apart.length > 0 && price > 0 ? (
+        <p className="mt-2 text-sm text-text-secondary">
+          Vendidos à parte: {apart.map((key) => `${moduleName(key)} + ${money(amountOf(key))}/mês`).join(' · ')}. Com todos eles
+          ligados, o cliente paga {money(price + apart.reduce((sum, key) => sum + amountOf(key), 0))}/mês.
         </p>
       ) : null}
     </div>
@@ -980,12 +1023,20 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
         <dt className="text-text-muted text-xs">Módulos</dt>
         <dd className="text-text-primary">{(version.modules ?? []).map(moduleName).join(', ') || '—'}</dd>
       </div>
-      {version.optionalModules?.length ? (
+      {version.optionalModules?.some((x) => !x.startsOff) ? (
         <div>
           <dt className="text-text-muted text-xs">O cliente pode desligar</dt>
           <dd className="text-text-primary">
-            {version.optionalModules.map((x) => `${x.name}: ${money(x.amount)}/mês`).join(' · ')}
+            {version.optionalModules.filter((x) => !x.startsOff).map((x) => `${x.name}: ${money(x.amount)}/mês`).join(' · ')}
             <span className="block text-xs text-text-muted">Com todos desligados: {money(version.basePriceAmount)}/mês</span>
+          </dd>
+        </div>
+      ) : null}
+      {version.optionalModules?.some((x) => x.startsOff) ? (
+        <div>
+          <dt className="text-text-muted text-xs">Vendidos à parte (começam desligados)</dt>
+          <dd className="text-text-primary">
+            {version.optionalModules.filter((x) => x.startsOff).map((x) => `${x.name}: + ${money(x.amount)}/mês`).join(' · ')}
           </dd>
         </div>
       ) : null}

@@ -228,9 +228,11 @@ export function addonAmountError(amount: string): string | undefined {
   return 'Para publicar, use um múltiplo de 10 (ex.: 30).'
 }
 
-export function optionalModuleState(state: string | null | undefined, offFromUtc: string | null | undefined): string {
+/** Um item vendido à parte nasce desligado: dizer "desligado pelo cliente" seria afirmar algo que ele pode nunca ter feito. */
+export function optionalModuleState(state: string | null | undefined, offFromUtc: string | null | undefined, startsOff = false): string {
   if (state === 'turning_off') return `Ligado até a próxima cobrança. O cliente desligou a partir de ${date(offFromUtc)}`
-  return state === 'off' ? `Desligado pelo cliente desde ${date(offFromUtc)}` : 'Ligado'
+  if (state !== 'off') return 'Ligado'
+  return startsOff ? 'Vendido à parte. Desligado: não entra na mensalidade até o cliente ligar' : `Desligado pelo cliente desde ${date(offFromUtc)}`
 }
 
 type ContractedBands = { bands: { activeProducts: number; amount: number }[] | null; current: number | null; next: number | null; nextMonthUtc: string | null }

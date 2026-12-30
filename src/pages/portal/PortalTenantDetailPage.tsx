@@ -321,8 +321,8 @@ export default function PortalTenantDetailPage() {
                     {optional.data.modules.map((x) => (
                       <Row
                         key={x.key}
-                        label={`${x.name} · ${money(x.amount)}/mês`}
-                        value={optionalModuleState(x.state, x.offFromUtc)}
+                        label={`${x.name} · ${x.startsOff ? '+ ' : ''}${money(x.amount)}/mês`}
+                        value={optionalModuleState(x.state, x.offFromUtc, x.startsOff)}
                       />
                     ))}
                   </dl>

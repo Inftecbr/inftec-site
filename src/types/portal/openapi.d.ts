@@ -5018,6 +5018,7 @@ export interface components {
             state: string | null;
             /** Format: date-time */
             offFromUtc: string | null;
+            startsOff?: boolean;
         };
         ContractedOptionalModulesDto: {
             offerName: string | null;
@@ -5361,11 +5362,15 @@ export interface components {
             name: string | null;
             /** Format: double */
             amount: number;
+            startsOff?: boolean;
+            description?: string | null;
+            requires?: string | null;
         };
         OptionalModuleRequest: {
             moduleKey: string | null;
             /** Format: double */
             amount: number;
+            startsOff?: boolean;
         };
         OrganizationAuditHttpEntry: {
             /** Format: uuid */
