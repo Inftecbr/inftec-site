@@ -220,6 +220,15 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
 }
 
+/** O preço principal é o do Pix e do boleto; o do cartão pode ser maior, para cobrir a taxa. Vazio: custa o mesmo. */
+export function cardPriceError(cardPrice: string, price: string, onRequest: boolean): string | undefined {
+  const error = priceRuleError(cardPrice, onRequest)
+  if (error || onRequest || cardPrice.trim() === '') return error
+  const card = parseAmount(cardPrice)
+  const base = parseAmount(price)
+  return card !== null && base !== null && card < base ? 'Não pode ser menor que o preço no Pix e no boleto.' : undefined
+}
+
 /** Preço terminado em 7, mais ou menos múltiplos de 10, continua terminando em 7. */
 export function addonAmountError(amount: string): string | undefined {
   if (amount.trim() === '') return undefined

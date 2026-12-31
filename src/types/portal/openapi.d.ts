@@ -5286,6 +5286,8 @@ export interface components {
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
             separatePrices: components["schemas"]["SeparatePricesDto"] | null;
+            /** Format: double */
+            cardPriceAmount: number | null;
         };
         OfferVersionDto: {
             /** Format: uuid */
@@ -5309,6 +5311,8 @@ export interface components {
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
             separatePrices: components["schemas"]["SeparatePricesDto"] | null;
+            /** Format: double */
+            cardPriceAmount: number | null;
             missingQuotaKeys: string[] | null;
             /** Format: date-time */
             createdAtUtc: string;
