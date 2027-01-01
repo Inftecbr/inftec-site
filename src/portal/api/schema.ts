@@ -31,7 +31,6 @@ export type Offer = Schemas['OfferDto']
 export type OfferVersion = Schemas['OfferVersionDto']
 export type OfferQuota = Schemas['OfferQuotaDto']
 export type SiteBand = Schemas['SiteBandDto']
-export type SeparatePrices = Schemas['SeparatePricesDto']
 export type AssignPlanRequest = Schemas['AssignTenantPlanRequestDto']
 export type WhatsAppNumbersOverPlan = Schemas['WhatsAppNumbersOverPlanDto']
 export type OfferTermsRequest = Schemas['OfferTermsRequest']
@@ -57,6 +56,48 @@ export type PaymentFormRequest = {
   reason: string
   requestedAtUtc: string
 }
+
+/** Uma fatura paga. `left` é quanto dela ainda pode ser devolvido. */
+export type RefundableInvoice = {
+  id: string
+  description: string
+  amount: number
+  left: number
+  paidAtUtc: string
+  isPackage: boolean
+}
+
+export type Refund = {
+  id: string
+  invoiceId: string
+  amount: number
+  reason: string
+  /** "manual" espera a equipe transferir por fora e registrar. */
+  status: 'pending' | 'done' | 'manual'
+  kind: 'earlyEnd' | 'daysPaidTwice' | 'paidTwice' | 'ourFailure'
+  requestedAtUtc: string
+  doneAtUtc: string | null
+  /** Falso quando foi o sistema que devolveu. */
+  byStaff: boolean
+}
+
+/** `credit` é o desconto que o cliente ainda tem para as próximas cobranças. */
+export type TenantRefunds = { invoices: RefundableInvoice[]; refunds: Refund[]; credit: number }
+export type RefundRequest = { requestId: string; invoiceId: string; amount: number; reason: string }
+
+/** Um tempo em que o sistema ficou fora do ar por falha nossa. `tenantId` nulo: parou para todos. */
+export type Outage = {
+  id: string
+  startUtc: string
+  endUtc: string
+  tenantId: string | null
+  tenantName: string | null
+  description: string
+  status: 'proposed' | 'approved' | 'refused'
+  decidedAtUtc: string | null
+}
+export type OutageRequest = { start: string; end: string; tenantId: string | null; description: string }
+export type OutageCredit = { tenantId: string; tenantName: string; minutes: number; amount: number }
 
 /** Quanto a Meta cobra do cliente por mensagem do WhatsApp. As datas vêm sem hora: AAAA-MM-DD. */
 export type WhatsAppMessagePrice = { validFrom: string; amount: number; sourceUrl: string; checkedOn: string }

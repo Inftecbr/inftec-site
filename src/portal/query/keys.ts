@@ -6,6 +6,10 @@ export const portalKeys = {
   me: () => [...portalKeys.all, 'me'] as const,
   overview: () => [...portalKeys.all, 'overview'] as const,
   paymentFormRequests: () => [...portalKeys.all, 'payment-form-requests'] as const,
+  outages: {
+    all: () => [...portalKeys.all, 'outages'] as const,
+    credits: (outageId: string) => [...portalKeys.outages.all(), 'credits', outageId] as const,
+  },
   health: () => [...portalKeys.all, 'health'] as const,
   team: (includeRevoked: boolean) => [...portalKeys.all, 'team', includeRevoked] as const,
   tenants: {
@@ -15,6 +19,7 @@ export const portalKeys = {
     history: (tenantId: string) => [...portalKeys.tenants.all(), 'history', tenantId] as const,
     optionalModules: (tenantId: string) => [...portalKeys.tenants.all(), 'optional-modules', tenantId] as const,
     sitePlan: (tenantId: string) => [...portalKeys.tenants.all(), 'site-plan', tenantId] as const,
+    refunds: (tenantId: string) => [...portalKeys.tenants.all(), 'refunds', tenantId] as const,
     courtesy: (tenantId: string) => [...portalKeys.tenants.all(), 'courtesy', tenantId] as const,
   },
   invoices: {

@@ -112,6 +112,25 @@ export function dateTime(value: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d)
 }
 
+const brasiliaFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })
+
+/** Hora de Brasília, em qualquer computador: é a mesma que a equipe digita ao registrar uma parada. */
+export const brasiliaTime = (value: string): string => brasiliaFmt.format(new Date(value))
+
+/** O que um campo de data e hora traz ("2026-12-31T14:05"), lido como hora de Brasília, que não tem horário de verão. */
+export const fromBrasilia = (typed: string): string => `${typed}:00-03:00`
+
+/** "2 dias, 3 horas e 1 minuto". */
+export function duration(minutes: number): string {
+  const parts = [
+    [Math.floor(minutes / 1440), 'dia', 'dias'],
+    [Math.floor((minutes % 1440) / 60), 'hora', 'horas'],
+    [minutes % 60, 'minuto', 'minutos'],
+  ] as const
+  const text = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+  return text.length > 1 ? `${text.slice(0, -1).join(', ')} e ${text[text.length - 1]}` : (text[0] ?? '0 minutos')
+}
+
 /** Competência AAAAMM → "12/2026". */
 export function yearMonth(value: number | null | undefined): string {
   if (!value) return '—'
@@ -182,6 +201,10 @@ const ACTIONS: Record<string, string> = {
   'tenant.payment_form_change_approved': 'Aprovou outra troca da forma de pagamento',
   'tenant.payment_form_change_refused': 'Recusou outra troca da forma de pagamento',
   'tenant.optional_items_removed': 'Cliente tirou opcionais da mensalidade recusada',
+  'tenant.refund_requested': 'Devolveu dinheiro ao cliente',
+  'tenant.refund_made_by_hand': 'Registrou uma devolução feita por transferência',
+  'tenant.outage_credited': 'Cliente ganhou desconto por sistema fora do ar',
+  'tenant.credit_paid_out': 'Devolveu em dinheiro o desconto do cliente',
   'tenant.contract_ended': 'Contrato encerrado',
   'tenant.courtesy_granted': 'Concedeu cortesia',
   'tenant.courtesy_revoked': 'Encerrou a cortesia',

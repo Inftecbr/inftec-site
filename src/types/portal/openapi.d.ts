@@ -5285,7 +5285,6 @@ export interface components {
             siteBands: components["schemas"]["SiteBandDto"][] | null;
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
-            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
             /** Format: double */
             cardPriceAmount: number | null;
         };
@@ -5310,7 +5309,6 @@ export interface components {
             siteBands: components["schemas"]["SiteBandDto"][] | null;
             /** Format: double */
             extraWhatsAppNumberAmount: number | null;
-            separatePrices: components["schemas"]["SeparatePricesDto"] | null;
             /** Format: double */
             cardPriceAmount: number | null;
             missingQuotaKeys: string[] | null;
@@ -5626,14 +5624,6 @@ export interface components {
         };
         SetOrganizationProfilePermissionsCommand: {
             permissionCodes: string[] | null;
-        };
-        SeparatePricesDto: {
-            modules: {
-                [key: string]: number;
-            } | null;
-            siteBands: number[] | null;
-            /** Format: double */
-            extraWhatsAppNumber: number | null;
         };
         ShowcaseItemDto: {
             label: string | null;

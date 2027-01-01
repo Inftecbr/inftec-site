@@ -8,14 +8,12 @@ import { PortalField, PortalInput, PortalSelect, PortalTextarea } from '../../co
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import OfferProfitabilityPanel from '../../components/portal/offers/OfferProfitabilityPanel'
 import ProfitGoalFields from '../../components/portal/offers/ProfitGoalFields'
-import SeparatePricesFields from '../../components/portal/offers/SeparatePricesFields'
 import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
 import { addonAmountError, cardPriceError, dateTime, money, number, offerStatus, parseAmount, priceRuleError, who } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
-import { separateDraft, separateItems, separatePricesFrom, type SeparateDraft } from '../../portal/separatePrices'
 import {
   EMPTY_SITE_BAND,
   SITE_PRODUCT,
@@ -45,7 +43,6 @@ type TermsDraft = {
   siteBands: SiteBandDraft[]
   /** Valor por mês de cada número de WhatsApp a mais. Nulo: o plano não vende. */
   extraNumber: string | null
-  separate: SeparateDraft
   /** Preço no cartão. Vazio: custa o mesmo que no Pix e no boleto. */
   cardPrice: string
 }
@@ -71,7 +68,6 @@ function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
     ),
     siteBands: siteBandDrafts(version?.siteBands),
     extraNumber: version?.extraWhatsAppNumberAmount != null ? String(version.extraWhatsAppNumberAmount) : null,
-    separate: separateDraft(version),
   }
 }
 
@@ -311,7 +307,6 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
 
   const sellsExtraNumbers = () => canSellExtraNumbers() && terms.extraNumber !== null
 
-  const itemsToSeparate = () => separateItems({ ...terms, extraNumber: sellsExtraNumbers() ? terms.extraNumber : null }, moduleName)
 
   /** Condições prontas para a API, ou nulo depois de avisar o que falta. */
   function termsBody() {
@@ -355,11 +350,6 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error('Corrija o preço no cartão, ou deixe vazio para custar o mesmo.')
       return null
     }
-    const separate = separatePricesFrom(terms.separate, itemsToSeparate())
-    if ('error' in separate) {
-      toast.error(separate.error)
-      return null
-    }
     return {
       priceAmount: terms.onRequest ? null : price,
       cardPriceAmount: terms.onRequest ? null : parseAmount(terms.cardPrice),
@@ -369,7 +359,6 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       quotas,
       siteBands: terms.onRequest || 'error' in site ? [] : site.bands,
       extraWhatsAppNumberAmount: extraNumber,
-      separatePrices: separate.prices,
     }
   }
 
@@ -796,12 +785,6 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </div>
               ) : null}
 
-              <SeparatePricesFields
-                items={itemsToSeparate()}
-                draft={terms.separate}
-                onChange={(separate) => setTerms((t) => ({ ...t, separate }))}
-              />
-
               {savedGoal.isError ? (
                 <PortalErrorState message={errorMessage(savedGoal.error)} onRetry={() => void savedGoal.refetch()} />
               ) : (
@@ -1013,15 +996,6 @@ function OptionalModulesFields({
   )
 }
 
-function separateSummary({ separatePrices: prices, optionalModules }: OfferVersion): string {
-  if (!prices) return 'O cliente paga tudo em uma cobrança só'
-  return [
-    ...(optionalModules ?? []).map((x) => `${x.name}: ${money(prices.modules?.[x.moduleKey ?? ''])}/mês`),
-    ...(prices.siteBands ?? []).map((amount) => `Vitrine: ${money(amount)}/mês`),
-    ...(prices.extraWhatsAppNumber == null ? [] : [`Número de WhatsApp a mais: ${money(prices.extraWhatsAppNumber)}/mês cada`]),
-  ].join(' · ')
-}
-
 function VersionSummary({ version, moduleName }: { version: OfferVersion; moduleName: (key: string) => string }) {
   return (
     <dl className="p-4 space-y-3 text-sm">
@@ -1077,12 +1051,6 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
         <div>
           <dt className="text-text-muted text-xs">Número de WhatsApp a mais</dt>
           <dd className="text-text-primary">{money(version.extraWhatsAppNumberAmount)}/mês cada</dd>
-        </div>
-      ) : null}
-      {version.basePriceAmount != null && !version.modules?.includes(STOREFRONT_MODULE) ? (
-        <div>
-          <dt className="text-text-muted text-xs">Cobrança separada</dt>
-          <dd className="text-text-primary">{separateSummary(version)}</dd>
         </div>
       ) : null}
       <div>
