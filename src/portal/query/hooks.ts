@@ -78,6 +78,21 @@ export function useRefundMutations(tenantId: string) {
   }
 }
 
+/** Quem da equipe recebe os alertas de cobrança. */
+export function useBillingAlert() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.billingAlert(), queryFn: () => backofficeApi.billingAlert(client), retry: false })
+}
+
+export function useSaveBillingAlert() {
+  const client = usePortalApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (email: string) => backofficeApi.saveBillingAlert(client, email),
+    onSuccess: ({ email }) => queryClient.setQueryData(portalKeys.billingAlert(), { email }),
+  })
+}
+
 /** As vezes em que o sistema ficou fora do ar por falha nossa. */
 export function useOutages() {
   const client = usePortalApiClient()

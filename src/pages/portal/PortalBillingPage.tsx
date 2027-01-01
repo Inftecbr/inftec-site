@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import BillingAlertPanel from '../../components/portal/billing/BillingAlertPanel'
 import InvoiceGrid from '../../components/portal/billing/InvoiceGrid'
 import OutagesPanel from '../../components/portal/billing/OutagesPanel'
 import PaymentFormRequests from '../../components/portal/billing/PaymentFormRequests'
@@ -124,6 +125,8 @@ export default function PortalBillingPage() {
           />
         </PortalDataCard>
       )}
+
+      <BillingAlertPanel />
     </div>
   )
 }

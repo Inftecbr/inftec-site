@@ -14,9 +14,16 @@ const MAX_REASON = 500
 const MIN_REASON = 5
 
 const STATUS: Record<Refund['status'], { label: string; tone: Tone }> = {
-  pending: { label: 'Em andamento', tone: 'data' },
+  pending: { label: 'Na fila', tone: 'data' },
+  awaitingApproval: { label: 'Falta autorizar', tone: 'warning' },
+  accepted: { label: 'A caminho', tone: 'data' },
   done: { label: 'Devolvida', tone: 'success' },
   manual: { label: 'Falta transferir', tone: 'warning' },
+}
+
+const NEXT_STEP: Partial<Record<Refund['status'], string>> = {
+  pending: 'Será pedida ao meio de pagamento em instantes. Se ele recusar, tentamos de novo a cada hora: parte de um pagamento no cartão só volta a partir do dia seguinte.',
+  accepted: 'O meio de pagamento aceitou, e o cliente já foi avisado. No cartão, o valor aparece em uma das próximas faturas.',
 }
 
 const KIND: Record<Refund['kind'], string> = {
@@ -65,7 +72,7 @@ export default function TenantRefundsPanel({ tenantId }: { tenantId: string }) {
         amount: parseAmount(draft.amount) ?? 0,
         reason: draft.reason.trim(),
       })
-      toast.success('Devolução registrada. O cliente é avisado quando o dinheiro voltar.')
+      toast.success('Devolução registrada. O cliente é avisado quando o meio de pagamento aceitar.')
       setDraft(null)
     } catch (e) {
       toast.error(errorMessage(e))
@@ -165,6 +172,13 @@ export default function TenantRefundsPanel({ tenantId }: { tenantId: string }) {
                     Pedida em {brasiliaTime(r.requestedAtUtc)} {r.byStaff ? 'pela equipe' : 'pelo sistema'}
                     {r.doneAtUtc ? `, feita em ${brasiliaTime(r.doneAtUtc)}` : ''}
                   </p>
+                  {NEXT_STEP[r.status] ? <p className="text-xs text-text-muted">{NEXT_STEP[r.status]}</p> : null}
+                  {r.status === 'awaitingApproval' ? (
+                    <p className="pt-1 text-xs text-warning">
+                      O dinheiro ainda não saiu. Quem administra a conta precisa entrar no painel do Asaas e autorizar esta devolução. O cliente só é avisado
+                      depois disso.
+                    </p>
+                  ) : null}
                   {r.status === 'manual' ? (
                     <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-xs text-warning">Este pagamento não volta sozinho. Transfira para o cliente e registre aqui.</p>
@@ -207,7 +221,8 @@ export default function TenantRefundsPanel({ tenantId }: { tenantId: string }) {
             </p>
             <p className="break-words text-text-primary">“{draft.reason.trim()}”</p>
             <p>
-              Cartão e Pix voltam sozinhos para quem pagou. Boleto não volta: a equipe transfere e registra aqui. O acesso do cliente não muda. Não dá
+              O cartão volta sozinho para quem pagou. No Pix, o Asaas pode pedir que a equipe autorize no painel dele. Boleto não volta: a equipe transfere e
+              registra aqui. O acesso do cliente não muda. Não dá
               para desfazer.
             </p>
           </div>

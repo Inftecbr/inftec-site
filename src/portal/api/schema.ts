@@ -72,8 +72,8 @@ export type Refund = {
   invoiceId: string
   amount: number
   reason: string
-  /** "manual" espera a equipe transferir por fora e registrar. */
-  status: 'pending' | 'done' | 'manual'
+  /** "awaitingApproval" espera a equipe autorizar no painel do meio de pagamento; "manual", transferir por fora e registrar. */
+  status: 'pending' | 'awaitingApproval' | 'accepted' | 'done' | 'manual'
   kind: 'earlyEnd' | 'daysPaidTwice' | 'paidTwice' | 'ourFailure'
   requestedAtUtc: string
   doneAtUtc: string | null
@@ -98,6 +98,11 @@ export type Outage = {
 }
 export type OutageRequest = { start: string; end: string; tenantId: string | null; description: string }
 export type OutageCredit = { tenantId: string; tenantName: string; minutes: number; amount: number }
+
+/** E-mail da equipe que recebe os alertas de cobrança. Vazio: ninguém é avisado. */
+export type BillingAlert = { email: string }
+/** `sent`: se o e-mail de teste saiu. */
+export type SavedBillingAlert = BillingAlert & { sent: boolean }
 
 /** Quanto a Meta cobra do cliente por mensagem do WhatsApp. As datas vêm sem hora: AAAA-MM-DD. */
 export type WhatsAppMessagePrice = { validFrom: string; amount: number; sourceUrl: string; checkedOn: string }

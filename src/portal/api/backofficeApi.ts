@@ -9,6 +9,7 @@ import type {
   BackofficeHealth,
   BackofficeMe,
   BackofficeOverview,
+  BillingAlert,
   CatalogModule,
   CatalogProduct,
   CreateOfferRequest,
@@ -28,6 +29,7 @@ import type {
   ProfitGoal,
   QuotaType,
   RefundRequest,
+  SavedBillingAlert,
   SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   TeamMember,
@@ -124,6 +126,9 @@ export const backofficeApi = {
     data(c.post<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds/${enc(refundId)}/made`)),
   payOutCredit: (c: ApiClient, tenantId: string, requestId: string) =>
     data(c.post<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds/credit`, { requestId })),
+
+  billingAlert: (c: ApiClient) => data(c.get<BillingAlert>('/backoffice/billing-alert')),
+  saveBillingAlert: (c: ApiClient, email: string) => data(c.put<SavedBillingAlert>('/backoffice/billing-alert', { email })),
 
   outages: (c: ApiClient) => data(c.get<Outage[]>('/backoffice/outages')),
   proposeOutage: (c: ApiClient, body: OutageRequest) => data(c.post<Outage>('/backoffice/outages', body)),

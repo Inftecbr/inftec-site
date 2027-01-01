@@ -6,6 +6,7 @@ export const portalKeys = {
   me: () => [...portalKeys.all, 'me'] as const,
   overview: () => [...portalKeys.all, 'overview'] as const,
   paymentFormRequests: () => [...portalKeys.all, 'payment-form-requests'] as const,
+  billingAlert: () => [...portalKeys.all, 'billing-alert'] as const,
   outages: {
     all: () => [...portalKeys.all, 'outages'] as const,
     credits: (outageId: string) => [...portalKeys.outages.all(), 'credits', outageId] as const,
