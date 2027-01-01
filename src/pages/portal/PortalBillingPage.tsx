@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import InvoiceGrid from '../../components/portal/billing/InvoiceGrid'
+import PaymentFormRequests from '../../components/portal/billing/PaymentFormRequests'
 import PortalPagination from '../../components/portal/data/PortalPagination'
 import { PortalInput, PortalSelect } from '../../components/portal/forms/PortalFormFields'
 import PortalPageToolbar, { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
@@ -58,6 +59,8 @@ export default function PortalBillingPage() {
           </PortalActionButton>
         }
       />
+
+      <PaymentFormRequests />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Total label="Em aberto" count={totals?.pendingCount} amount={totals?.pendingAmount} loading={invoices.isLoading} />

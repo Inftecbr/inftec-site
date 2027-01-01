@@ -28,6 +28,27 @@ export function useBackofficeOverview() {
   return useQuery({ queryKey: portalKeys.overview(), queryFn: () => backofficeApi.overview(client) })
 }
 
+/** Os clientes que pedem outra troca da forma de pagamento no mesmo mês. Um inftec-core anterior responde com erro. */
+export function usePaymentFormRequests() {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.paymentFormRequests(),
+    queryFn: () => backofficeApi.paymentFormRequests(client),
+    retry: false,
+  })
+}
+
+export function useDecidePaymentFormRequest() {
+  const client = usePortalApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { tenantId: string; requestId: string; approve: boolean; note: string }) =>
+      backofficeApi.decidePaymentFormRequest(client, input.tenantId, input.requestId, input.approve, input.note),
+    // Também depois de um erro: outra pessoa da equipe pode ter respondido antes.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: portalKeys.paymentFormRequests() }),
+  })
+}
+
 export function useBackofficeHealth() {
   const client = usePortalApiClient()
   return useQuery({ queryKey: portalKeys.health(), queryFn: () => backofficeApi.health(client), staleTime: 15_000 })

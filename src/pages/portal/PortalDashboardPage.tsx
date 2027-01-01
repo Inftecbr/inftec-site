@@ -4,7 +4,7 @@ import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/
 import { PortalActionButton } from '../../components/portal/layout/PortalPageToolbar'
 import { PORTAL_MODULES } from '../../config/portalNavigation'
 import type { BackofficeOverview } from '../../portal/api/schema'
-import { useBackofficeHealth, useBackofficeOverview, useMessagePrices } from '../../portal/query/hooks'
+import { useBackofficeHealth, useBackofficeOverview, useMessagePrices, usePaymentFormRequests } from '../../portal/query/hooks'
 import { errorMessage } from '../../lib/api/apiError'
 import { calendarDay, dateTime, healthStatus, messagePrice, money } from '../../portal/format'
 
@@ -25,6 +25,7 @@ export default function PortalDashboardPage() {
   const overview = useBackofficeOverview()
   const health = useBackofficeHealth()
   const messagePrices = useMessagePrices().data
+  const paymentRequests = usePaymentFormRequests().data
   const o = overview.data
   // Um inftec-core anterior à contagem de visitas não manda a lista.
   const busySites = o?.busySites ?? []
@@ -51,6 +52,19 @@ export default function PortalDashboardPage() {
           actionLabel: 'Ver vencidas',
           actionTo: '/app/billing?situation=overdue',
         },
+        ...(paymentRequests
+          ? [
+              {
+                id: 'payment-form-requests',
+                label: 'Pedidos para trocar a forma de pagamento',
+                value: String(paymentRequests.length),
+                hint: 'O cliente troca uma vez por mês. Outra troca no mesmo mês espera a resposta da equipe',
+                ok: paymentRequests.length === 0,
+                actionLabel: 'Ver pedidos',
+                actionTo: '/app/billing',
+              },
+            ]
+          : []),
         {
           id: 'draft',
           label: 'Planos nunca publicados',

@@ -5,6 +5,7 @@ export const portalKeys = {
   all: ['portal'] as const,
   me: () => [...portalKeys.all, 'me'] as const,
   overview: () => [...portalKeys.all, 'overview'] as const,
+  paymentFormRequests: () => [...portalKeys.all, 'payment-form-requests'] as const,
   health: () => [...portalKeys.all, 'health'] as const,
   team: (includeRevoked: boolean) => [...portalKeys.all, 'team', includeRevoked] as const,
   tenants: {
