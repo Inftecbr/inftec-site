@@ -13,7 +13,7 @@ import SiteBandsFields from '../../components/portal/offers/SiteBandsFields'
 import { PortalDataCard, PortalErrorState, PortalLoadingState, PortalPageHeader } from '../../components/portal/ui'
 import { errorMessage } from '../../lib/api/apiError'
 import type { Offer, OfferVersion, QuotaType, ShowcaseItem } from '../../portal/api/schema'
-import { addonAmountError, dateTime, money, number, offerStatus, parseAmount, priceRuleError, who } from '../../portal/format'
+import { addonAmountError, cardPriceError, dateTime, money, number, offerStatus, parseAmount, priceRuleError, who } from '../../portal/format'
 import { goalDraftFrom, goalFrom, INITIAL_PROFIT_GOAL, profitabilityInput, type GoalDraft } from '../../portal/profitability'
 import { separateDraft, separateItems, separatePricesFrom, type SeparateDraft } from '../../portal/separatePrices'
 import {
@@ -46,6 +46,8 @@ type TermsDraft = {
   /** Valor por mês de cada número de WhatsApp a mais. Nulo: o plano não vende. */
   extraNumber: string | null
   separate: SeparateDraft
+  /** Preço no cartão. Vazio: custa o mesmo que no Pix e no boleto. */
+  cardPrice: string
 }
 
 const PRODUCTS_QUOTA = 'produtos'
@@ -55,6 +57,7 @@ const ATTENDANCE_MODULE = 'war_room'
 function termsFrom(version: OfferVersion | null | undefined): TermsDraft {
   return {
     price: version?.priceAmount != null ? String(version.priceAmount) : '',
+    cardPrice: version?.cardPriceAmount != null ? String(version.cardPriceAmount) : '',
     onRequest: Boolean(version?.priceOnRequest),
     trialDays: String(version?.trialDays ?? 0),
     modules: [...(version?.modules ?? [])],
@@ -348,6 +351,10 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
       toast.error('Informe o valor por mês do número de WhatsApp a mais.')
       return null
     }
+    if (cardPriceError(terms.cardPrice, terms.price, terms.onRequest)) {
+      toast.error('Corrija o preço no cartão, ou deixe vazio para custar o mesmo.')
+      return null
+    }
     const separate = separatePricesFrom(terms.separate, itemsToSeparate())
     if ('error' in separate) {
       toast.error(separate.error)
@@ -355,6 +362,7 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
     }
     return {
       priceAmount: terms.onRequest ? null : price,
+      cardPriceAmount: terms.onRequest ? null : parseAmount(terms.cardPrice),
       trialDays: Number(terms.trialDays) || 0,
       modules: terms.modules,
       optionalModules,
@@ -646,10 +654,10 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                 </div>
               ) : null}
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <PortalField
                   label="Preço por mês (R$)"
-                  hint="Regra comercial: preço inteiro terminado em 7 (ex.: 297)."
+                  hint="No Pix e no boleto. Preço inteiro terminado em 7 (ex.: 377)."
                   error={priceRuleError(terms.price, terms.onRequest)}
                 >
                   <PortalInput
@@ -657,6 +665,18 @@ export default function PortalOfferDetailPage({ isNew = false }: { isNew?: boole
                     value={terms.price}
                     disabled={terms.onRequest}
                     onChange={(e) => setTerms({ ...terms, price: e.target.value })}
+                  />
+                </PortalField>
+                <PortalField
+                  label="Preço por mês no cartão (R$)"
+                  hint="Vazio: custa o mesmo no cartão. A diferença vale só para o plano, não para os opcionais."
+                  error={cardPriceError(terms.cardPrice, terms.price, terms.onRequest)}
+                >
+                  <PortalInput
+                    inputMode="decimal"
+                    value={terms.cardPrice}
+                    disabled={terms.onRequest}
+                    onChange={(e) => setTerms({ ...terms, cardPrice: e.target.value })}
                   />
                 </PortalField>
                 <PortalField label="Dias de trial">
@@ -1014,6 +1034,9 @@ function VersionSummary({ version, moduleName }: { version: OfferVersion; module
       <div>
         <dt className="text-text-muted text-xs">Preço</dt>
         <dd className="font-medium text-text-primary">{priceLabel(version)}</dd>
+        {version.cardPriceAmount != null && version.cardPriceAmount !== version.priceAmount ? (
+          <dd className="text-xs text-text-muted">No cartão: {money(version.cardPriceAmount)}/mês</dd>
+        ) : null}
       </div>
       <div>
         <dt className="text-text-muted text-xs">Trial</dt>

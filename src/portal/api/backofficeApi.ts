@@ -19,6 +19,7 @@ import type {
   OfferTermsRequest,
   OperatingCosts,
   OperatingCostsRequest,
+  PaymentFormRequest,
   Profitability,
   ProfitabilityRequest,
   ProfitGoal,
@@ -99,6 +100,15 @@ export const backofficeApi = {
     data(
       c.post<unknown>(`/tenants/${enc(tenantId)}/billing/invoices/${enc(invoiceId)}/internal-pay`, {
         externalReference: externalReference || null,
+      })
+    ),
+
+  paymentFormRequests: (c: ApiClient) => data(c.get<PaymentFormRequest[]>('/backoffice/payment-form-requests')),
+  decidePaymentFormRequest: (c: ApiClient, tenantId: string, requestId: string, approve: boolean, note: string) =>
+    data(
+      c.post<void>(`/tenants/${enc(tenantId)}/payment-form-requests/${enc(requestId)}/decision`, {
+        approve,
+        note: note || null,
       })
     ),
 

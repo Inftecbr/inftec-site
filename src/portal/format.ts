@@ -177,6 +177,10 @@ const ACTIONS: Record<string, string> = {
   'tenant.cancellation_requested': 'Cliente cancelou o contrato',
   'tenant.cancellation_undone': 'Cliente desistiu do cancelamento',
   'tenant.card_changed': 'Cliente trocou o cartão',
+  'tenant.package_paid': 'Cliente pagou um pacote no Pix ou no boleto',
+  'tenant.payment_form_change_requested': 'Cliente pediu outra troca da forma de pagamento',
+  'tenant.payment_form_change_approved': 'Aprovou outra troca da forma de pagamento',
+  'tenant.payment_form_change_refused': 'Recusou outra troca da forma de pagamento',
   'tenant.optional_items_removed': 'Cliente tirou opcionais da mensalidade recusada',
   'tenant.contract_ended': 'Contrato encerrado',
   'tenant.courtesy_granted': 'Concedeu cortesia',
@@ -218,6 +222,15 @@ export function priceRuleError(price: string, onRequest: boolean): string | unde
   if (value === null) return 'Escreva só o número, como 297 ou 1.297.'
   if (Number.isInteger(value) && value % 10 === 7) return undefined
   return 'Para publicar, o preço precisa ser inteiro e terminar em 7.'
+}
+
+/** O preço principal é o do Pix e do boleto; o do cartão pode ser maior, para cobrir a taxa. Vazio: custa o mesmo. */
+export function cardPriceError(cardPrice: string, price: string, onRequest: boolean): string | undefined {
+  const error = priceRuleError(cardPrice, onRequest)
+  if (error || onRequest || cardPrice.trim() === '') return error
+  const card = parseAmount(cardPrice)
+  const base = parseAmount(price)
+  return card !== null && base !== null && card < base ? 'Não pode ser menor que o preço no Pix e no boleto.' : undefined
 }
 
 /** Preço terminado em 7, mais ou menos múltiplos de 10, continua terminando em 7. */

@@ -47,6 +47,17 @@ export type ProfitGoal = Schemas['ProfitGoalDto']
 export type Profitability = Schemas['ProfitabilityDto']
 export type ProfitabilityRequest = Schemas['ProfitabilityRequest']
 
+/** Pedido de quem já trocou a forma de pagamento neste mês e quer trocar de novo. */
+export type PaymentFormRequest = {
+  id: string
+  tenantId: string
+  tenantName: string | null
+  /** Para qual forma o cliente quer trocar. */
+  to: 'card' | 'package'
+  reason: string
+  requestedAtUtc: string
+}
+
 /** Quanto a Meta cobra do cliente por mensagem do WhatsApp. As datas vêm sem hora: AAAA-MM-DD. */
 export type WhatsAppMessagePrice = { validFrom: string; amount: number; sourceUrl: string; checkedOn: string }
 export type WhatsAppMessagePrices = {
