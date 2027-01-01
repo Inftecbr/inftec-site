@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import InvoiceGrid from '../../components/portal/billing/InvoiceGrid'
+import TenantRefundsPanel from '../../components/portal/billing/TenantRefundsPanel'
 import PortalDataGrid, { PortalStatusBadge } from '../../components/portal/data/PortalDataGrid'
 import { PortalModalShell } from '../../components/portal/feedback/PortalConfirmDialog'
 import { usePortalToast } from '../../components/portal/feedback/PortalToastProvider'
@@ -468,6 +469,7 @@ export default function PortalTenantDetailPage() {
                   />
                 </PortalDataCard>
               )}
+              <TenantRefundsPanel tenantId={tenantId} />
             </>
           ) : null}
 

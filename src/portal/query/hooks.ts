@@ -8,7 +8,9 @@ import type {
   OfferTermsRequest,
   OperatingCostsRequest,
   ProfitabilityRequest,
+  OutageRequest,
   ProfitGoal,
+  RefundRequest,
   SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   UpdateOfferPresentationRequest,
@@ -47,6 +49,82 @@ export function useDecidePaymentFormRequest() {
     // Também depois de um erro: outra pessoa da equipe pode ter respondido antes.
     onSettled: () => queryClient.invalidateQueries({ queryKey: portalKeys.paymentFormRequests() }),
   })
+}
+
+/** Faturas pagas, devoluções e desconto guardado de um cliente. Um inftec-core anterior responde com erro. */
+export function useTenantRefunds(tenantId: string) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.tenants.refunds(tenantId),
+    queryFn: () => backofficeApi.refunds(client, tenantId),
+    enabled: Boolean(tenantId),
+    retry: false,
+  })
+}
+
+export function useRefundMutations(tenantId: string) {
+  const client = usePortalApiClient()
+  const queryClient = useQueryClient()
+  // Também depois de um erro: o valor que dá para devolver pode ter mudado.
+  const onSettled = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: portalKeys.tenants.refunds(tenantId) }),
+      queryClient.invalidateQueries({ queryKey: portalKeys.tenants.history(tenantId) }),
+    ])
+  return {
+    refund: useMutation({ mutationFn: (body: RefundRequest) => backofficeApi.refundInvoice(client, tenantId, body), onSettled }),
+    markMade: useMutation({ mutationFn: (refundId: string) => backofficeApi.markRefundMade(client, tenantId, refundId), onSettled }),
+    payOutCredit: useMutation({ mutationFn: (requestId: string) => backofficeApi.payOutCredit(client, tenantId, requestId), onSettled }),
+  }
+}
+
+/** Quem da equipe recebe os alertas de cobrança. */
+export function useBillingAlert() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.billingAlert(), queryFn: () => backofficeApi.billingAlert(client), retry: false })
+}
+
+export function useSaveBillingAlert() {
+  const client = usePortalApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (email: string) => backofficeApi.saveBillingAlert(client, email),
+    onSuccess: ({ email }) => queryClient.setQueryData(portalKeys.billingAlert(), { email }),
+  })
+}
+
+/** As vezes em que o sistema ficou fora do ar por falha nossa. */
+export function useOutages() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.outages.all(), queryFn: () => backofficeApi.outages(client), retry: false })
+}
+
+/** Quanto cada cliente ganha de desconto com a parada. */
+export function useOutageCredits(outageId: string | undefined) {
+  const client = usePortalApiClient()
+  return useQuery({
+    queryKey: portalKeys.outages.credits(outageId ?? ''),
+    queryFn: () => backofficeApi.outageCredits(client, outageId ?? ''),
+    enabled: Boolean(outageId),
+    staleTime: 0,
+    retry: false,
+  })
+}
+
+export function useOutageMutations() {
+  const client = usePortalApiClient()
+  const queryClient = useQueryClient()
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: portalKeys.outages.all() })
+  return {
+    propose: useMutation({ mutationFn: (body: OutageRequest) => backofficeApi.proposeOutage(client, body), onSettled }),
+    decide: useMutation({
+      mutationFn: (input: { outageId: string; approve: boolean }) => backofficeApi.decideOutage(client, input.outageId, input.approve),
+      onSettled: () => {
+        void queryClient.invalidateQueries({ queryKey: portalKeys.tenants.all() })
+        return onSettled()
+      },
+    }),
+  }
 }
 
 export function useBackofficeHealth() {

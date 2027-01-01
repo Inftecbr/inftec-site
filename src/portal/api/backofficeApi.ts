@@ -9,6 +9,7 @@ import type {
   BackofficeHealth,
   BackofficeMe,
   BackofficeOverview,
+  BillingAlert,
   CatalogModule,
   CatalogProduct,
   CreateOfferRequest,
@@ -19,11 +20,16 @@ import type {
   OfferTermsRequest,
   OperatingCosts,
   OperatingCostsRequest,
+  Outage,
+  OutageCredit,
+  OutageRequest,
   PaymentFormRequest,
   Profitability,
   ProfitabilityRequest,
   ProfitGoal,
   QuotaType,
+  RefundRequest,
+  SavedBillingAlert,
   SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   TeamMember,
@@ -31,6 +37,7 @@ import type {
   TenantDetail,
   TenantLifecycleResult,
   TenantPage,
+  TenantRefunds,
   TenantStatusFilter,
   UpdateOfferPresentationRequest,
   WhatsAppMessagePrices,
@@ -111,6 +118,24 @@ export const backofficeApi = {
         note: note || null,
       })
     ),
+
+  refunds: (c: ApiClient, tenantId: string) => data(c.get<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds`)),
+  refundInvoice: (c: ApiClient, tenantId: string, body: RefundRequest) =>
+    data(c.post<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds`, body)),
+  markRefundMade: (c: ApiClient, tenantId: string, refundId: string) =>
+    data(c.post<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds/${enc(refundId)}/made`)),
+  payOutCredit: (c: ApiClient, tenantId: string, requestId: string) =>
+    data(c.post<TenantRefunds>(`/tenants/${enc(tenantId)}/refunds/credit`, { requestId })),
+
+  billingAlert: (c: ApiClient) => data(c.get<BillingAlert>('/backoffice/billing-alert')),
+  saveBillingAlert: (c: ApiClient, email: string) => data(c.put<SavedBillingAlert>('/backoffice/billing-alert', { email })),
+
+  outages: (c: ApiClient) => data(c.get<Outage[]>('/backoffice/outages')),
+  proposeOutage: (c: ApiClient, body: OutageRequest) => data(c.post<Outage>('/backoffice/outages', body)),
+  outageCredits: (c: ApiClient, outageId: string) =>
+    data(c.get<OutageCredit[]>(`/backoffice/outages/${enc(outageId)}/credits`)),
+  decideOutage: (c: ApiClient, outageId: string, approve: boolean) =>
+    data(c.post<void>(`/backoffice/outages/${enc(outageId)}/decision`, { approve })),
 
   // Catálogo
   products: (c: ApiClient) => data(c.get<CatalogProduct[]>('/catalog/products')),
