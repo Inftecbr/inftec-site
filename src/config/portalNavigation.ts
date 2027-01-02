@@ -41,7 +41,10 @@ export const PORTAL_NAV_GROUPS: PortalNavGroup[] = [
   {
     id: 'team',
     label: 'Acesso',
-    items: [{ to: '/app/team', label: 'Equipe INFTEC', shortLabel: 'Eqp' }],
+    items: [
+      { to: '/app/profiles', label: 'Perfis das empresas', shortLabel: 'Perf' },
+      { to: '/app/team', label: 'Equipe INFTEC', shortLabel: 'Eqp' },
+    ],
   },
   {
     id: 'system',
@@ -67,6 +70,7 @@ export const PORTAL_APP_ROUTES = [
   '/app/costs',
   '/app/whatsapp-price',
   '/app/billing',
+  '/app/profiles',
   '/app/team',
   '/app/diagnostics',
   '/app/settings',

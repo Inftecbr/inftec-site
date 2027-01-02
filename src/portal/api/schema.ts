@@ -117,3 +117,18 @@ export type SaveWhatsAppMessagePriceRequest = Omit<WhatsAppMessagePrice, 'checke
 
 export type InvoiceSituation = 'pending' | 'overdue' | 'paid' | 'cancelled'
 export type TenantStatusFilter = 'trial' | 'active' | 'suspended' | 'expired'
+
+/** Cadastro de perfis prontos (core: ProfileTemplatesController). */
+export type ProfileTemplate = {
+  code: string
+  name: string
+  description: string
+  active: boolean
+  isProtected: boolean
+  permissionCodes: string[]
+  /** Empresas que já existem e ainda não têm este perfil. */
+  companiesWithout: number
+}
+export type ProfileTemplatePermission = { code: string; name: string; description: string; category: string }
+export type ProfileTemplates = { templates: ProfileTemplate[]; permissions: ProfileTemplatePermission[] }
+export type SaveProfileTemplateRequest = Pick<ProfileTemplate, 'name' | 'description' | 'active' | 'permissionCodes'>
