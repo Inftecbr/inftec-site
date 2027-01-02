@@ -11,6 +11,7 @@ import type {
   OutageRequest,
   ProfitGoal,
   RefundRequest,
+  SaveProfileTemplateRequest,
   SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   UpdateOfferPresentationRequest,
@@ -359,6 +360,27 @@ export const useSaveMessagePrice = () =>
 export const useConfirmMessagePrice = () => useMessagePriceChange<void>((client) => backofficeApi.confirmMessagePrice(client))
 export const useDeleteMessagePrice = () =>
   useMessagePriceChange<string>((client, validFrom) => backofficeApi.deleteMessagePrice(client, validFrom))
+
+// ---- Perfis que cada empresa nova recebe ----
+
+export function useProfileTemplates() {
+  const client = usePortalApiClient()
+  return useQuery({ queryKey: portalKeys.profileTemplates(), queryFn: () => backofficeApi.profileTemplates(client) })
+}
+
+export function useProfileTemplateMutations() {
+  const client = usePortalApiClient()
+  const qc = useQueryClient()
+  const onSuccess = () => void qc.invalidateQueries({ queryKey: portalKeys.profileTemplates() })
+  return {
+    save: useMutation({
+      mutationFn: (input: { code: string | null; body: SaveProfileTemplateRequest }) =>
+        backofficeApi.saveProfileTemplate(client, input.code, input.body),
+      onSuccess,
+    }),
+    copy: useMutation({ mutationFn: (code: string) => backofficeApi.copyProfileTemplate(client, code), onSuccess }),
+  }
+}
 
 // ---- Lucro das ofertas ----
 

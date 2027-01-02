@@ -26,10 +26,13 @@ import type {
   PaymentFormRequest,
   Profitability,
   ProfitabilityRequest,
+  ProfileTemplate,
+  ProfileTemplates,
   ProfitGoal,
   QuotaType,
   RefundRequest,
   SavedBillingAlert,
+  SaveProfileTemplateRequest,
   SaveWhatsAppMessagePriceRequest,
   ShowcaseItem,
   TeamMember,
@@ -162,6 +165,17 @@ export const backofficeApi = {
   confirmMessagePrice: (c: ApiClient) => data(c.post<WhatsAppMessagePrices>('/whatsapp-message-prices/confirm')),
   deleteMessagePrice: (c: ApiClient, validFrom: string) =>
     data(c.delete<WhatsAppMessagePrices>(`/whatsapp-message-prices/${enc(validFrom)}`)),
+
+  // Perfis que cada empresa nova recebe
+  profileTemplates: (c: ApiClient) => data(c.get<ProfileTemplates>('/profile-templates')),
+  saveProfileTemplate: (c: ApiClient, code: string | null, body: SaveProfileTemplateRequest) =>
+    data(
+      code
+        ? c.put<ProfileTemplate>(`/profile-templates/${enc(code)}`, body)
+        : c.post<ProfileTemplate>('/profile-templates', body),
+    ),
+  copyProfileTemplate: (c: ApiClient, code: string) =>
+    data(c.post<{ companies: number }>(`/profile-templates/${enc(code)}/copy-to-companies`)),
 
   // Lucro das ofertas (interno da equipe)
   operatingCosts: (c: ApiClient) => data(c.get<OperatingCosts>('/catalog/operating-costs')),
